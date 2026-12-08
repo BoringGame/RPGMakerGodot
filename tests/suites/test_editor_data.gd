@@ -146,7 +146,7 @@ func test_treasure_item_and_gold_variants() -> void:
 	var ch: Dictionary = _compile("Treasure", _answers().Treasure).event
 	var c: Array = ch.pages[0].commands
 	assert_eq(c[2], {"type": "change_items", "item_kind": "items", "item": "potion", "operation": "increase", "amount": 2})
-	assert_eq(c[3].text, "Found 2 x Potion!")
+	assert_eq(c[3].text, "Found 2 x 治疗药水!")
 	assert_eq(c[4], {"type": "set_self_switch", "switch": "A", "value": true})
 	assert_eq(ch.pages[1].conditions, [{"kind": "self_switch", "id": "A"}])
 	assert_eq(ch.pages[1].graphic.facing, "up")
@@ -201,6 +201,19 @@ func test_missing_and_invalid_answers_error() -> void:
 	assert_false(r3.ok, "unknown item")
 	var r4 := RPGQuickEvents.compile(tpl.Inn, {"image": {"sheet": "x"}, "price": "lots"})
 	assert_false(r4.ok, "price must be a number")
+
+
+func test_quick_event_errors_are_translated() -> void:
+	RPGI18n.pin_language("zh_CN")
+	var bad_price := RPGQuickEvents.compile(tpl.Inn, {"image": {"sheet": "x"}, "price": "lots"})
+	assert_false(bad_price.ok)
+	assert_true(str(bad_price.errors[0].message).find("必须是整数") != -1, str(bad_price.errors))
+	assert_true(str(bad_price.errors[0].message).find("住一晚的价格") != -1, str(bad_price.errors))
+	var missing := RPGQuickEvents.compile(tpl.Door, {"image": {"sheet": "objects", "index": 0}})
+	assert_false(missing.ok)
+	assert_true(str(missing.errors[0].message).find("请填写") != -1, str(missing.errors))
+	assert_true(str(missing.errors[0].message).find("通向哪里") != -1, str(missing.errors))
+	RPGI18n.pin_language("en")
 
 
 func test_sound_roles_resolver() -> void:
@@ -819,6 +832,28 @@ func test_quick_event_dialog_adds_events_with_new_ids() -> void:
 	var sign := RPGEventsFile.open(path, "town").get_event("town_sign")
 	assert_eq(sign.pages[0].commands[0].text, "Beware of the dog.")
 	assert_eq(sign.editor_history.template, "Sign")
+
+
+func test_event_branch_labels_are_translated() -> void:
+	RPGI18n.pin_language("zh_CN")
+	var cle := RPGCommandListEditor.new()
+	tree.root.add_child(cle)
+	cle.setup(data, registry, "town")
+	cle.set_commands([
+		{"type": "if", "condition": {"kind": "switch", "id": "door_unlocked"}, "then": [], "else": []},
+		{"type": "call_inn", "price": 20},
+		{"type": "show_choices", "choices": [{"label": "睡觉", "then": []}]},
+	])
+	# copy_as_text renders the same branch headers as the tree (command_list_editor.gd:624).
+	var text := cle.copy_as_text()
+	assert_true(text.find(": 那么") != -1, text)
+	assert_true(text.find(": 否则") != -1, text)
+	assert_true(text.find("队伍停留时") != -1, text)
+	assert_true(text.find("队伍未停留时") != -1, text)
+	assert_true(text.find("当 [睡觉]") != -1, text)
+	cle.queue_free()
+	await frames(1)
+	RPGI18n.pin_language("en")
 
 
 func test_command_list_editor_operations() -> void:

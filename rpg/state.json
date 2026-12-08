@@ -1,17 +1,77 @@
 {
 	"schema_version": 1,
 	"switches": [
-		{"id": "intro_done", "label": "Intro finished", "folder": "story", "description": "The elder has welcomed the hero."},
-		{"id": "door_unlocked", "label": "House door unlocked", "folder": "town", "description": "Set when the hero has the house key."},
-		{"id": "key_given", "label": "Key given", "folder": "town", "description": "The elder handed over the house key."},
-		{"id": "goblin_defeated", "label": "Goblin defeated", "folder": "story", "description": "The goblin in the field is beaten."},
-		{"id": "rain", "label": "Rain is falling", "folder": "weather", "description": "Runs the rain common event."}
+		{
+			"id": "intro_done",
+			"label": "介绍完毕",
+			"description": "长者已经迎接了主角。",
+			"folder": "story"
+		},
+		{
+			"id": "door_unlocked",
+			"label": "房屋没锁",
+			"description": "主角拿到房屋钥匙时设置。",
+			"folder": "town"
+		},
+		{
+			"id": "key_given",
+			"label": "钥匙已给出",
+			"description": "长者把房屋钥匙交给了主角。",
+			"folder": "town"
+		},
+		{
+			"id": "goblin_defeated",
+			"label": "哥布林被击败",
+			"description": "绿野的哥布林已被击败。",
+			"folder": "story"
+		},
+		{
+			"id": "rain",
+			"label": "下雨了",
+			"description": "运行下雨公共事件。",
+			"folder": "weather"
+		}
 	],
 	"variables": [
-		{"id": "fish_caught", "type": "int", "default": 0, "label": "Fish caught", "folder": "minigames", "description": "Score of the fishing minigame."},
-		{"id": "fishing_result", "type": "string", "default": "", "label": "Fishing result", "folder": "minigames", "description": "Result returned by the fishing scene."},
-		{"id": "door_check", "type": "bool", "default": false, "label": "Forced the door", "folder": "town", "description": "Result of the STR roll check."},
-		{"id": "talks", "type": "int", "default": 0, "label": "Times talked to the child", "folder": "town", "description": ""},
-		{"id": "battle_outcome", "type": "string", "default": "", "label": "Last battle outcome", "folder": "story", "description": ""}
+		{
+			"id": "fish_caught",
+			"type": "int",
+			"label": "钓到的鱼",
+			"default": 0,
+			"description": "钓鱼小游戏的得分。",
+			"folder": "minigames"
+		},
+		{
+			"id": "fishing_result",
+			"type": "string",
+			"label": "钓鱼结果",
+			"default": "",
+			"description": "钓鱼场景返回的结果。",
+			"folder": "minigames"
+		},
+		{
+			"id": "door_check",
+			"type": "bool",
+			"label": "强行开门",
+			"default": false,
+			"description": "力量检定的结果。",
+			"folder": "town"
+		},
+		{
+			"id": "talks",
+			"type": "int",
+			"label": "和小孩说话的次数",
+			"default": 0,
+			"description": "",
+			"folder": "town"
+		},
+		{
+			"id": "battle_outcome",
+			"type": "string",
+			"label": "上一场战斗的结果",
+			"default": "",
+			"description": "",
+			"folder": "story"
+		}
 	]
 }

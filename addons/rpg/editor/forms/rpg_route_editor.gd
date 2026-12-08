@@ -91,7 +91,7 @@ func _init(p_data: RPGProjectData = null, p_with_options := false) -> void:
 	for spec in [["▲", _move.bind(-1), "Move up"], ["▼", _move.bind(1), "Move down"], ["Edit", func(): _edit_selected(), "Edit step"], ["✕", _remove, "Delete step"], ["Preview", func(): preview_requested.emit(get_value()), "Play the route on the map"]]:
 		var b := Button.new()
 		b.text = spec[0]
-		b.tooltip_text = spec[2]
+		b.tooltip_text = RPGI18n.T(str(spec[2]))
 		b.pressed.connect(spec[1])
 		tools.add_child(b)
 	var tabs := TabContainer.new()
@@ -103,20 +103,21 @@ func _init(p_data: RPGProjectData = null, p_with_options := false) -> void:
 		grid.name = group[0]
 		for b in group[1]:
 			var btn := Button.new()
-			btn.text = b[0]
+			btn.text = RPGI18n.T(b[0])
 			btn.pressed.connect(_add_step.bind(b[1]))
 			grid.add_child(btn)
 		var sc := ScrollContainer.new()
-		sc.name = group[0]
+		# TabContainer uses the child's name as the tab title: translate it.
+		sc.name = RPGI18n.T(str(group[0]))
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sc.add_child(grid)
 		tabs.add_child(sc)
 	_options_box = HBoxContainer.new()
 	_repeat = CheckBox.new()
-	_repeat.text = "Repeat"
+	_repeat.text = RPGI18n.T("Repeat")
 	_repeat.toggled.connect(func(on): _route["repeat"] = on; _emit())
 	_skip = CheckBox.new()
-	_skip.text = "Skip if blocked"
+	_skip.text = RPGI18n.T("Skip if blocked")
 	_skip.toggled.connect(func(on): _route["skip_if_blocked"] = on; _emit())
 	_options_box.add_child(_repeat)
 	_options_box.add_child(_skip)
@@ -148,66 +149,13 @@ func get_value() -> Variant:
 
 
 static func describe(s: Variant) -> String:
-	if not (s is Dictionary):
-		return "? %s" % str(s)
-	if s.has("step"):
-		return "Move %s" % str(s.step).replace("_", " ")
-	if s.has("turn"):
-		return "Turn %s" % str(s.turn).replace("_", " ")
-	if s.has("jump"):
-		return "Jump %s" % str(s.jump)
-	if s.has("wait"):
-		return "Wait %s s" % str(s.wait)
-	if s.has("speed"):
-		var n: Variant = s.speed
-		if typeof(n) in [TYPE_INT, TYPE_FLOAT] and int(n) >= 1 and int(n) <= 6:
-			return "Speed %s" % RPGCharacter.SPEED_LABELS[int(n) - 1]
-		return "Speed %s" % str(n)
-	if s.has("frequency"):
-		return "Frequency %s" % str(s.frequency)
-	if s.has("graphic"):
-		var g: Variant = s.graphic
-		return "Graphic %s" % (("%s #%s" % [g.get("sheet", ""), g.get("index", 0)]) if g is Dictionary else "none")
-	if s.has("opacity"):
-		return "Opacity %s" % str(s.opacity)
-	if s.has("switch"):
-		return "Switch [%s] %s" % [s.switch, "ON" if s.get("value", true) else "OFF"]
-	if s.has("sound"):
-		var snd: Variant = s.sound
-		return "Sound %s" % (snd.get("file", snd.get("role", "")) if snd is Dictionary else str(snd))
-	if s.has("slide"):
-		return "Slide %s" % str(s.slide).replace("_", " ")
-	if s.has("move_to"):
-		var target: Variant = s.move_to
-		return "Move to %s" % ("(%d, %d)" % [target[0], target[1]] if target is Array and target.size() >= 2 else str(target))
-	if s.has("call"):
-		var c: Variant = s.call
-		return "Call %s" % (str(c.get("method", "")) if c is Dictionary else str(c))
-	if s.has("speed_up"):
-		return "Speed up"
-	if s.has("speed_down"):
-		return "Speed down"
-	if s.has("frequency_up"):
-		return "Frequency up"
-	if s.has("frequency_down"):
-		return "Frequency down"
-	if s.has("opacity_up"):
-		return "Opacity up"
-	if s.has("opacity_down"):
-		return "Opacity down"
-	for k in ["walk_anim", "step_anim", "direction_fix", "through"]:
-		if s.has(k):
-			return "%s %s" % [k.replace("_", " ").capitalize(), "ON" if s[k] else "OFF"]
-	if s.has("hide"):
-		return "Hide" if s.hide else "Show"
-	return "? %s" % JSON.stringify(s)
-
+	return RPGCommand.describe_route_step(s)
 
 func _rebuild() -> void:
 	var sel := _list.get_selected_items()
 	_list.clear()
 	for s in _steps:
-		_list.add_item("◇ " + describe(s))
+		_list.add_item("◇ " + RPGI18n.T(describe(s)))
 	if not sel.is_empty() and sel[0] < _list.item_count:
 		_list.select(sel[0])
 
@@ -250,7 +198,7 @@ func _edit_step(i: int) -> void:
 	if key == "":
 		return
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Route step"
+	dlg.title = RPGI18n.T("Route step")
 	var fields: Array = STEP_FIELDS[key].duplicate(true)
 	# Jump and a coordinate move_to edit as two ints; a move_to target (event/player) is text.
 	var xy_jump := key == "jump"

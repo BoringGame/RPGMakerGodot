@@ -1,61 +1,61 @@
-# Message codes
+# 消息代码
 
-Codes in **Show Text** and the other message commands are replaced when the text appears. Where RPG Maker uses numbers, the kit uses **IDs**: `\V[apples]` rather than `\V[1]`.
+**显示文本**以及其他消息指令里的代码，会在文字出现时被替换。RPG Maker 用数字的地方，工具包用 **ID**：是 `\V[apples]` 而不是 `\V[1]`。
 
-## Built-in codes
+## 内置代码
 
-| Code | Shows / does |
+| 代码 | 显示 / 作用 |
 | --- | --- |
-| `\V[id]` | The value of variable `id` |
-| `\E[name]` | A self variable of the event showing the text: `\E[times_opened]`. Also `\E[event/name]` for another event on this map, and `\E[map/event/name]` for any event anywhere |
-| `\S[id]` | `ON` or `OFF`: the state of switch `id` |
-| `\N[actor_id]` | The name of the actor, as it is now (after *Change Name*) |
-| `\P[n]` | The name of party member *n* (1 is the leader) |
-| `\G` | The currency unit (*Database > System*) |
-| `\C[n]` | Text colour *n* from here on: 0 is normal, 1–15 the palette below |
-| `\I[n]` | Icon *n* of the icon sheet, one character wide. Left out when *System > Show icons* is off or the icon doesn't exist |
-| `\.` | Wait ¼ second |
-| `\|` | Wait 1 second |
-| `\!` | Wait until the player presses a key |
-| `\\` | A backslash |
+| `\V[id]` | 变量 `id` 的值 |
+| `\E[name]` | 显示该文本的事件自己的独立变量：`\E[times_opened]`。也可以用 `\E[event/name]` 指定本图其他事件，用 `\E[map/event/name]` 指定任意地图上的任意事件 |
+| `\S[id]` | `ON` 或 `OFF`：开关 `id` 的状态 |
+| `\N[actor_id]` | 该角色的名字（取当前值，即 *更改名字* 之后的名字） |
+| `\P[n]` | 队伍中第 *n* 名成员的名字（1 为队长） |
+| `\G` | 货币单位（*数据库 > 系统*） |
+| `\C[n]` | 从此处起的文字颜色为 *n*：0 是正常色，1–15 见下表 |
+| `\I[n]` | 图标图集中的第 *n* 号图标，占一个字符宽。当 *系统 > 显示图标* 关闭或图标不存在时不显示 |
+| `\.` | 等待 ¼ 秒 |
+| `\|` | 等待 1 秒 |
+| `\!` | 等待玩家按键 |
+| `\\` | 一个反斜杠 |
 
-RPG Maker's `\>`, `\<`, `\$` and `\^` are accepted and ignored, so text pasted from RPG Maker doesn't show them.
+RPG Maker 的 `\>`、`\<`、`\$` 和 `\^` 会被接受并忽略，所以从 RPG Maker 粘贴过来的文本不会把它们显示出来。
 
-### Colours for `\C[n]`
+### `\C[n]` 的颜色
 
-| n | Colour | n | Colour |
+| n | 颜色 | n | 颜色 |
 | --- | --- | --- | --- |
-| 0 | white (normal) | 8 | dark grey |
-| 1 | light blue | 9 | orange |
-| 2 | light red | 10 | blue |
-| 3 | light green | 11 | pink |
-| 4 | yellow | 12 | lime |
-| 5 | purple | 13 | gold |
-| 6 | cyan | 14 | lavender |
-| 7 | grey | 15 | black |
+| 0 | 白色（正常） | 8 | 深灰 |
+| 1 | 浅蓝 | 9 | 橙色 |
+| 2 | 浅红 | 10 | 蓝色 |
+| 3 | 浅绿 | 11 | 粉色 |
+| 4 | 黄色 | 12 | 青柠色 |
+| 5 | 紫色 | 13 | 金色 |
+| 6 | 青色 | 14 | 淡紫色 |
+| 7 | 灰色 | 15 | 黑色 |
 
-## Example
+## 示例
 
 ```
-\C[4]\N[hero]\C[0] found \V[apples] apples\. and \G 50!
+\C[4]\N[hero]\C[0] 找到了 \V[apples] 个苹果\. 以及 \G 50！
 ```
 
-## Codes from plugins
+## 插件提供的代码
 
-With [Message codes plus](Plugins.md#message-codes-plus-message_plus):
+使用**消息代码增强**（message_plus，见[插件](Plugins.md)）后：
 
-| Code | Effect |
+| 代码 | 作用 |
 | --- | --- |
-| `<wordwrap>`, `<nowrap>` | Word wrap on or off for this message |
-| `<br>` | New line |
-| `\{` `\}` | Text one step bigger / smaller |
-| `\FS[n]`, `\FS[]` | Text size *n*; back to normal |
-| `<b>`…`</b>`, `<i>`…`</i>` | Bold, italic |
-| `\M[name]` | A text macro from the plugin's settings |
-| `\NB[left]`, `\NB[center]`, `\NB[right]` | Where the speaker's name sits |
+| `<wordwrap>`、`<nowrap>` | 本条消息开启或关闭自动换行 |
+| `<br>` | 换行 |
+| `\{` `\}` | 文字放大 / 缩小一档 |
+| `\FS[n]`、`\FS[]` | 文字大小为 *n*；恢复默认 |
+| `<b>`…`</b>`、`<i>`…`</i>` | 粗体、斜体 |
+| `\M[name]` | 插件设置里的一个文本宏 |
+| `\NB[left]`、`\NB[center]`、`\NB[right]` | 说话者名字的位置 |
 
-With [Letter sounds](Plugins.md#letter-sounds-letter_sounds): `\LS[off]`, `\LS[on]`, `\LS[file]`, `\LS[pitch:120]`, `\LS[volume:50]`, `\LS[]`.
+使用**字母音效**（letter_sounds）后：`\LS[off]`、`\LS[on]`、`\LS[file]`、`\LS[pitch:120]`、`\LS[volume:50]`、`\LS[]`。
 
-## Your own codes
+## 你自己的代码
 
-Extensions can add codes, tags and whole-text passes with `RPG.register_text_code`, `RPG.register_text_tag` and `RPG.register_text_preprocessor`. See [For programmers](For-Programmers.md#message-codes).
+扩展可以用 `RPG.register_text_code`、`RPG.register_text_tag` 和 `RPG.register_text_preprocessor` 添加代码、标签以及整段文本的预处理。见[面向程序员](For-Programmers.md)中的“消息代码”一节。

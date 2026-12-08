@@ -4,7 +4,7 @@
 	"events": [
 		{
 			"id": "to_town_a",
-			"name": "Transfer",
+			"name": "传送",
 			"position": [0, 10],
 			"notes": "",
 			"pages": [
@@ -46,7 +46,7 @@
 		},
 		{
 			"id": "to_town_b",
-			"name": "Transfer",
+			"name": "传送",
 			"position": [0, 11],
 			"notes": "",
 			"pages": [
@@ -88,7 +88,7 @@
 		},
 		{
 			"id": "field_sign",
-			"name": "Sign",
+			"name": "告示牌",
 			"position": [3, 9],
 			"notes": "",
 			"pages": [
@@ -96,7 +96,7 @@
 					"commands": [
 						{
 							"type": "show_text",
-							"text": "Green Field\nBats nest in the dark grass to the north."
+							"text": "绿野\n北边的深草丛里栖息着蝙蝠。"
 						}
 					],
 					"conditions": [],
@@ -123,7 +123,7 @@
 		},
 		{
 			"id": "goblin",
-			"name": "Goblin",
+			"name": "哥布林",
 			"position": [26, 10],
 			"notes": "",
 			"pages": [
@@ -137,9 +137,9 @@
 						},
 						{
 							"type": "show_text",
-							"name": "Goblin",
+							"name": "哥布林",
 							"face": null,
-							"text": "Hah! Nobody passes the Goblin of the Green Field!"
+							"text": "哈哈！谁也别想通过绿野的哥布林！"
 						},
 						{
 							"type": "battle",
@@ -154,7 +154,7 @@
 								{
 									"type": "show_text",
 									"face": null,
-									"text": "The goblin drops its stolen armour and runs away!"
+									"text": "哥布林丢下偷来的盔甲逃走了！"
 								}
 							],
 							"result": "battle_outcome",
@@ -208,7 +208,7 @@
 		},
 		{
 			"id": "boulder",
-			"name": "Heavy pot",
+			"name": "大陶罐",
 			"position": [14, 11],
 			"notes": "",
 			"pages": [
@@ -217,7 +217,7 @@
 						{
 							"type": "show_text",
 							"face": null,
-							"text": "A huge pot blocks part of the road. Push it?"
+							"text": "一只大陶罐挡住了部分道路。要推开它吗？"
 						},
 						{
 							"type": "roll_check",
@@ -238,7 +238,7 @@
 								{
 									"type": "show_text",
 									"face": null,
-									"text": "It won't budge. (A strength check: try again!)"
+									"text": "它纹丝不动。（力量检定：再试一次！）"
 								}
 							],
 							"then": [
@@ -256,7 +256,7 @@
 								{
 									"type": "show_text",
 									"face": null,
-									"text": "With a mighty shove, the pot slides aside!"
+									"text": "用力一推，陶罐滑到了一边！"
 								},
 								{
 									"type": "set_self_switch",
@@ -291,7 +291,7 @@
 						{
 							"type": "show_text",
 							"face": null,
-							"text": "The pot is out of the way."
+							"text": "陶罐已经挪开了。"
 						}
 					],
 					"conditions": [
@@ -323,7 +323,7 @@
 		},
 		{
 			"id": "to_garden",
-			"name": "Transfer",
+			"name": "传送",
 			"position": [15, 1],
 			"notes": "",
 			"pages": [

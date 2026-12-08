@@ -367,7 +367,7 @@ func test_text_codes_tags_preprocessors_and_actions() -> void:
 	assert_eq(r.plain_length, "A<hi>Buprobe 0".length())
 	# A code inserting text with codes reads them (\N inside the inserted text).
 	env.rpg.register_text_code("PN", func(_a: String, _i: Dictionary) -> Variant: return "\\N[hero]")
-	assert_eq(RPGText.expand("\\PN", env.rpg).bbcode, "Alex")
+	assert_eq(RPGText.expand("\\PN", env.rpg).bbcode, "亚历克斯")
 	# Built-in letters cannot be replaced.
 	env.rpg.register_text_code("V", func(_a: String, _i: Dictionary) -> Variant: return "nope")
 	assert_eq(RPGText.expand("\\V[talks]", env.rpg).bbcode, "0")

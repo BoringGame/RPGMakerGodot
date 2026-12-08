@@ -48,12 +48,12 @@ func _init(p_kind := "switch", p_data: RPGProjectData = null, p_allow: Array = [
 	_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_button.clip_text = true
-	_button.tooltip_text = "Click to choose. Type to search."
+	_button.tooltip_text = RPGI18n.T("Click to choose. Type to search.")
 	_button.pressed.connect(_open)
 	add_child(_button)
 	_new_button = Button.new()
-	_new_button.text = "New…"
-	_new_button.tooltip_text = "Add a new %s to the project" % p_kind
+	_new_button.text = RPGI18n.T("New…")
+	_new_button.tooltip_text = RPGI18n.T("Add a new %s to the project") % RPGI18n.T(p_kind)
 	_new_button.pressed.connect(_new_definition)
 	add_child(_new_button)
 	_refresh_button()
@@ -114,7 +114,7 @@ static func allow_label(v: String) -> String:
 
 
 func _allow_label(v: String) -> String:
-	return str(allow_labels.get(v, allow_label(v)))
+	return RPGI18n.T(str(allow_labels.get(v, allow_label(v))))
 
 
 ## Why `id` does not fit here ("" when it does, or when there is no filter).
@@ -147,7 +147,7 @@ func _refresh_button() -> void:
 		return
 	var v := str(_value) if _value != null else ""
 	if v == "":
-		_button.text = "(none)"
+		_button.text = RPGI18n.T("(none)")
 		_button.remove_theme_color_override("font_color")
 	elif allow.has(v):
 		_button.text = _allow_label(v)
@@ -164,9 +164,9 @@ func _refresh_button() -> void:
 			_button.add_theme_color_override("font_color", Color(1, 0.8, 0.4))
 		else:
 			_button.remove_theme_color_override("font_color")
-		_button.tooltip_text = why if why != "" else "Click to choose. Type to search."
+		_button.tooltip_text = why if why != "" else RPGI18n.T("Click to choose. Type to search.")
 	else:
-		_button.text = "⚠ %s (missing)" % v
+		_button.text = "⚠ %s%s" % [v, RPGI18n.T(" (missing)")]
 		_button.add_theme_color_override("font_color", Color(1, 0.6, 0.3))
 
 
@@ -176,7 +176,7 @@ func _open() -> void:
 		var vb := VBoxContainer.new()
 		_popup.add_child(vb)
 		_search = LineEdit.new()
-		_search.placeholder_text = "Search…"
+		_search.placeholder_text = RPGI18n.T("Search…")
 		_search.clear_button_enabled = true
 		_search.text_changed.connect(func(_t): _fill())
 		_search.text_submitted.connect(func(_t): _choose_index(0 if _list.item_count > 0 else -1))
@@ -243,21 +243,21 @@ func _choose_index(i: int) -> void:
 
 func _new_definition() -> void:
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "New %s" % ref_kind
+	dlg.title = RPGI18n.T("New %s") % RPGI18n.T(ref_kind)
 	var vb := VBoxContainer.new()
 	var id_edit := LineEdit.new()
-	id_edit.placeholder_text = "id, e.g. door_unlocked"
+	id_edit.placeholder_text = RPGI18n.T("id, e.g. door_unlocked")
 	var label_edit := LineEdit.new()
-	label_edit.placeholder_text = "Label shown in lists"
+	label_edit.placeholder_text = RPGI18n.T("Label shown in lists")
 	var type_opt := OptionButton.new()
 	for t in ["int", "float", "bool", "string"]:
-		type_opt.add_item(t)
+		type_opt.add_item(RPGI18n.T(t))
 	var msg := Label.new()
 	msg.add_theme_color_override("font_color", Color(1, 0.5, 0.4))
-	vb.add_child(_labelled("ID", id_edit))
-	vb.add_child(_labelled("Label", label_edit))
+	vb.add_child(_labelled(RPGI18n.T("ID"), id_edit))
+	vb.add_child(_labelled(RPGI18n.T("Label"), label_edit))
 	if ref_kind == "variable":
-		vb.add_child(_labelled("Type", type_opt))
+		vb.add_child(_labelled(RPGI18n.T("Type"), type_opt))
 	vb.add_child(msg)
 	dlg.add_child(vb)
 	label_edit.text_changed.connect(func(t):
@@ -284,12 +284,12 @@ func _new_definition() -> void:
 ## Adds a switch or variable definition to the in-memory state.json. Returns "" or an error.
 static func add_definition(p_data: RPGProjectData, kind: String, id: String, label := "", var_type := "int") -> String:
 	if p_data == null:
-		return "No project is open."
+		return RPGI18n.T("No project is open.")
 	if not RPGIds.is_valid(id):
-		return "IDs use lowercase letters, digits and _, and start with a letter."
+		return RPGI18n.T("IDs use lowercase letters, digits and _, and start with a letter.")
 	var reg: Dictionary = p_data.switches if kind == "switch" else p_data.variables
 	if reg.has(id):
-		return "'%s' already exists." % id
+		return RPGI18n.TF("'%s' already exists.", [id])
 	var def := {"id": id, "label": label if label != "" else id.capitalize(), "folder": "", "description": ""}
 	var key := "switches"
 	if kind == "variable":

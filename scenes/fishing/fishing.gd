@@ -53,11 +53,11 @@ func _process(delta: float) -> void:
 		var hit := marker >= zone_start and marker <= zone_start + zone_size
 		if hit:
 			caught += 1
-			status = "Caught one!"
+			status = RPGI18n.T("Caught one!")
 			if rpg:
 				rpg.audio.play_role("decision")
 		else:
-			status = "It got away..."
+			status = RPGI18n.T("It got away...")
 			if rpg:
 				rpg.audio.play_role("buzzer")
 		flash = 0.4
@@ -77,15 +77,15 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 320, 240), Color(0.05, 0.15, 0.3, 0.92))
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(20, 40), "Fishing  -  round %d / %d" % [mini(round_index + 1, rounds), rounds], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
-	draw_string(font, Vector2(20, 60), "Press OK when the float is in the green zone.", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.8, 0.9, 1))
+	draw_string(font, Vector2(20, 40), RPGI18n.TF("Fishing  -  round %d / %d", [mini(round_index + 1, rounds), rounds]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+	draw_string(font, Vector2(20, 60), RPGI18n.T("Press OK when the float is in the green zone."), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.8, 0.9, 1))
 	var bar := Rect2(30, 110, 260, 16)
 	draw_rect(bar, Color(0.1, 0.1, 0.15))
 	draw_rect(Rect2(bar.position.x + bar.size.x * zone_start, bar.position.y, bar.size.x * zone_size, bar.size.y), Color(0.2, 0.8, 0.3))
 	draw_rect(bar, Color.WHITE, false, 1)
 	var mx := bar.position.x + bar.size.x * marker
 	draw_rect(Rect2(mx - 2, bar.position.y - 6, 4, bar.size.y + 12), Color(1, 0.4, 0.2))
-	draw_string(font, Vector2(20, 160), "Fish caught: %d" % caught, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+	draw_string(font, Vector2(20, 160), RPGI18n.TF("Fish caught: %d", [caught]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 	if flash > 0.0:
 		draw_string(font, Vector2(20, 185), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 0.6))
-	draw_string(font, Vector2(20, 225), "Cancel: leave the pond", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.7, 0.7, 0.8))
+	draw_string(font, Vector2(20, 225), RPGI18n.T("Cancel: leave the pond"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.7, 0.7, 0.8))

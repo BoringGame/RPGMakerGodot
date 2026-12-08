@@ -70,7 +70,7 @@ func _build() -> void:
 func setup(p_plugin: Object) -> void:
 	plugin = p_plugin
 	_reload()
-	(_cols[0].get_node("Title") as Label).text = "%s  (%d/%d)" % [term("battle_members", "Battle"), active.size(), plugin.max_battle()]
+	(_cols[0].get_node("Title") as Label).text = "%s  (%d/%d)" % [term("battle_members", "Battle members"), active.size(), plugin.max_battle()]
 	(_cols[1].get_node("Title") as Label).text = term("reserve", "Reserve")
 	_refresh()
 
@@ -95,7 +95,7 @@ func slots(c: int) -> Array:
 
 
 func _refresh() -> void:
-	(_cols[0].get_node("Title") as Label).text = "%s  (%d/%d)" % [term("battle_members", "Battle"), active.size(), plugin.max_battle()]
+	(_cols[0].get_node("Title") as Label).text = "%s  (%d/%d)" % [term("battle_members", "Battle members"), active.size(), plugin.max_battle()]
 	row = clampi(row, 0, slots(col).size() - 1)
 	if col == 1:
 		if row < top_row:
@@ -221,9 +221,9 @@ func _refresh_detail() -> void:
 
 func _refresh_help() -> void:
 	if picked.is_empty():
-		help.text = "Choose a member to move." if not _done else ""
+		help.text = RPGI18n.T("Choose a member to move.") if not _done else ""
 	else:
-		help.text = "Where should %s go?" % actor_name(str(picked.id))
+		help.text = RPGI18n.TF("Where should %s go?", [actor_name(str(picked.id))])
 
 
 # --- input ---------------------------------------------------------------------------------------

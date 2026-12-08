@@ -17,7 +17,7 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	var cat: String = {"key": "key items", "regular": "regular items", "all": "any items"}.get(str(args.get("category", "key")), "key items")
-	return "Select Item (%s) → [%s]" % [cat, args.get("variable", "?")]
+	return "Select Item (%s) → [%s]" % [RPGI18n.T(cat), args.get("variable", "?")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

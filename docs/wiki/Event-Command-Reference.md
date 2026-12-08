@@ -1,179 +1,176 @@
-# Event command reference
+# 事件指令参考
 
-Every built-in event command, by the category it has in the command picker. Each is edited in a form; the fields are listed here. Plugins add more commands under their own ★ categories (see [Plugins](Plugins.md)), and you can write your own ([For programmers](For-Programmers.md#custom-event-commands)).
+这里按指令选择器中的分类，列出全部内置事件指令。每条指令都在表单中编辑；下面列出其字段。插件会在自己的 ★ 分类下添加更多指令（见[插件](Plugins.md)），你也可以自己写（见[面向程序员](For-Programmers.md)中的“自定义事件指令”）。
 
-There are 94 built-in commands. The *ID* is the command's `type` in the event JSON files.
+内置指令共 94 条。*ID* 就是该指令在事件 JSON 文件中的 `type`。
 
-## Message
+## 消息
 
-| Command | ID | Fields |
+| 指令 | ID | 字段 |
 | --- | --- | --- |
-| **Input Number** | `input_number` | Store in, Digits |
-| **Key Input Processing** | `key_input` | Store in, Wait until pressed, Accepted keys, Store time in, Extra actions |
-| **Select Item** | `select_item` | Store in, Which items |
-| **Show Balloon Icon** | `show_balloon` | Character, Balloon, Wait until done |
-| **Show Choices** | `show_choices` | Choices (one with an empty label is not shown), Cursor starts on, When cancelled (*Disallow*, *A choice* with its number, *Last choice* or *Branch*; a new command starts on *Last choice*), On cancel |
-| **Show Scrolling Text** | `show_scrolling_text` | Text, Speed, No fast forward |
-| **Show Text** | `show_text` | Face, Speaker name, Text, Position, Background, Show gold window |
+| **输入数字** | `input_number` | 存入变量、位数 |
+| **按键输入处理** | `key_input` | 存入变量、等待按下、接受的按键、存入时长到、额外动作 |
+| **选择物品** | `select_item` | 存入变量、可选物品范围 |
+| **显示气泡图标** | `show_balloon` | 角色、气泡、等待至完成 |
+| **显示选项** | `show_choices` | 选项（标签为空的选项不会显示）、光标起始位置、取消时（*禁止*、*指定选项* 及其编号、*最后一项* 或 *分支*；新建指令默认为 *最后一项*）、取消时执行 |
+| **显示滚动文本** | `show_scrolling_text` | 文本、速度、禁止快进 |
+| **显示文本** | `show_text` | 头像、说话者名称、文本、位置、背景、显示金钱窗口 |
 
+**按键输入处理** 会存入下列代码——采用 RPG Maker 2003 的编号，方便移植既有游戏。
+`Menu`、`Debug`、`Through` 和 `Overlay` 是本工具包自己的动作；你在
+**额外动作** 中列出的动作会从 100 开始按你列出的顺序编号。
 
-**Key Input Processing** stores these codes — RPG Maker 2003's numbering, so games port over.
-`Menu`, `Debug`, `Through` and `Overlay` are this kit's own actions; actions you list in
-**Extra actions** count from 100 in the order you list them.
-
-| Key | Code | Key | Code |
+| 按键 | 代码 | 按键 | 代码 |
 | --- | --- | --- | --- |
-| Down | 1 | Digits 0-9 | 10-19 |
-| Left | 2 | `+` `-` `*` `/` `.` | 20-24 |
-| Right | 3 | Menu | 30 |
-| Up | 4 | Debug | 31 |
-| Confirm | 5 | Through | 32 |
-| Cancel | 6 | Overlay | 33 |
-| Shift (Dash) | 7 | Extra actions | 100, 101, ... |
+| 下 | 1 | 数字 0-9 | 10-19 |
+| 左 | 2 | `+` `-` `*` `/` `.` | 20-24 |
+| 右 | 3 | 菜单 | 30 |
+| 上 | 4 | 调试 | 31 |
+| 确定 | 5 | 穿透 | 32 |
+| 取消 | 6 | 叠加层 | 33 |
+| Shift（奔跑） | 7 | 额外动作 | 100, 101, … |
 
-When two accepted keys land in the same frame, RPG Maker 2003's priority decides: `.` `/` `*`
-`-` `+` first, then digits 9 to 0, then Shift, Cancel, Confirm, Up, Right, Left, Down; the kit's
-actions follow, then the ones you listed. Without **Wait until pressed**, a held key counts and
-"nothing held" stores 0. With it, the variable reads 0 for the whole wait and **Store time in**
-records how long the wait took, in tenths of a second.
+当两个被接受的按键出现在同一帧，按 RPG Maker 2003 的优先级决定：先是 `.` `/` `*`
+`-` `+`，然后是数字 9 到 0，再是 Shift、取消、确定、上、右、左、下；接着是本工具包
+的动作，最后是你列出的那些。不勾选 **等待按下** 时，按住的键也算，没有按键则存入 0。勾选后，变量在整个等待期间读出 0，而 **存入时长到** 会记录等待了多久，单位为十分之一秒。
 
-## Flow
+## 流程
 
-| Command | ID | Fields |
+| 指令 | ID | 字段 |
 | --- | --- | --- |
-| **Break Loop** | `break_loop` |  |
-| **Call Common Event** | `call_common_event` | Common event |
-| **Call Event** | `call_event` | Event (This event / Event ID / From a variable), Event ID, Holds the event's id, Page |
-| **Comment** | `comment` | Comment |
-| **Conditional Branch** | `if` | If, Then, Else |
-| **Despawn Event** | `despawn_event` | Event (an ID, this, or a variable holding an ID) |
-| **Erase Event** | `erase_event` |  |
-| **Exit Event Processing** | `exit_event` |  |
-| **Jump to Label** | `jump_to_label` | Label name. The label can be anywhere in the same event page or common event, inside a branch, a loop or a choice too |
-| **Label** | `label` | Label name |
-| **Loop** | `loop` | Repeat |
-| **Spawn Event** | `spawn_event` | Template event, Template map, Cell, Store its ID in |
-| **Wait** | `wait` | Seconds |
+| **跳出循环** | `break_loop` |  |
+| **调用公共事件** | `call_common_event` | 公共事件 |
+| **调用事件** | `call_event` | 事件（本事件 / 事件 ID / 从变量）、事件 ID、保存事件 id 的变量、事件页 |
+| **注释** | `comment` | 注释内容 |
+| **条件分支** | `if` | 条件、满足时、不满足时 |
+| **清除生成的事件** | `despawn_event` | 事件（一个 ID、本事件，或存有 ID 的变量） |
+| **暂时消除事件** | `erase_event` |  |
+| **中断事件处理** | `exit_event` |  |
+| **跳转到标签** | `jump_to_label` | 标签名。标签可以位于同一事件页或公共事件的任何位置，包括分支、循环或选项内部 |
+| **标签** | `label` | 标签名 |
+| **循环** | `loop` | 重复 |
+| **生成事件** | `spawn_event` | 模板事件、模板地图、格子、把它的 ID 存入 |
+| **等待** | `wait` | 秒数 |
 
-## Switches and variables
+## 开关与变量
 
-| Command | ID | Fields |
+| 指令 | ID | 字段 |
 | --- | --- | --- |
-| **Control Self Switch** | `set_self_switch` | Action, Self switch, ON, Event (blank = this event), Map (blank = this map) |
-| **Control Switch** | `set_switch` | Switch, Set to |
-| **Control Variable** | `set_variable` | Target (One variable / Range / Indirect / Self variable), Variable, From, To, Holds the target's id, Name, Event (blank = this event), Map (blank = this map), Operation, Value |
-| **Control Timer** | `control_timer` | Timer (1 / 2), Operation (Set / Start / Stop), Time (seconds), Show on screen, Position, In battle (Pause / Keep counting / Abort at 0) |
-| **Get Location Info** | `get_location_info` | Store in, Info, Layer, X, Y |
+| **独立开关操作** | `set_self_switch` | 操作、独立开关、ON、事件（留空 = 本事件）、地图（留空 = 本地图） |
+| **开关操作** | `set_switch` | 开关、设为 |
+| **变量操作** | `set_variable` | 目标（单个变量 / 范围 / 间接 / 独立变量）、变量、从、到、保存目标 id 的变量、名称、事件（留空 = 本事件）、地图（留空 = 本地图）、运算、值 |
+| **计时器操作** | `control_timer` | 计时器（1 / 2）、操作（设置 / 开始 / 停止）、时间（秒）、在屏幕上显示、显示位置、战斗中（暂停 / 继续计数 / 到 0 时中止） |
+| **获取位置信息** | `get_location_info` | 存入变量、信息类型、图层、X、Y |
 
-## Party
+## 队伍
 
-| Command | ID | Fields |
+| 指令 | ID | 字段 |
 | --- | --- | --- |
-| **Call Inn** | `call_inn` | Price, Message style (1 / 2), Ask text, Not enough gold text, Jingle, Gold window, When the party stays, When they don't stay |
-| **Change Actor Graphic** | `change_actor_graphic` | Actor, Map sprite sheet (blank = keep), Sprite index, Face sheet (blank = keep), Face index, Battler image (blank = keep) |
-| **Change Encounter** | `change_encounter` | Random encounters on |
-| **Change Gold** | `change_gold` | Operation, Amount |
-| **Change HP / SP** | `change_hp_mp` | Target (actors, or in a battle *Entire troop* / *Enemy #*), Enemy #, Resource, Operation, Amount, Allow knockout (on the map, the whole party down is Game Over, or the System's defeat handler) |
-| **Change Items** | `change_items` | Kind, Item, Operation, Amount |
-| **Change Name** | `change_name` | Actor, Name |
-| **Change Nickname** | `change_nickname` | Actor, Nickname |
-| **Change Party Member** | `change_party` | Actor, Operation, Initialize (reset level and equipment), Only for this battle |
-| **Change State** | `change_state` | Target (actors, or in a battle *Entire troop* / *Enemy #*), Enemy #, State, Operation, Ignore resist rates |
-| **Recover All** | `recover_all` | Target (actors, or in a battle *Entire troop* / *Enemy #*), Enemy # |
+| **调用旅店** | `call_inn` | 价格、消息样式（1 / 2）、询问文本、金钱不足文本、结束音乐、金钱窗口、住宿时、不住宿时 |
+| **更改角色图像** | `change_actor_graphic` | 角色、地图行走图图集（留空 = 保持）、图像序号、头像图集（留空 = 保持）、头像序号、战斗图（留空 = 保持） |
+| **遇敌开关** | `change_encounter` | 随机遇敌开启 |
+| **增减金钱** | `change_gold` | 运算、数量 |
+| **增减 HP / SP** | `change_hp_mp` | 目标（角色，或战斗中 *全体敌人* / *敌人 #*）、敌人编号、资源、运算、数量、允许击倒（地图上全队倒下即 Game Over，或交给系统的战败处理） |
+| **增减物品** | `change_items` | 种类、物品、运算、数量 |
+| **更改名字** | `change_name` | 角色、名字 |
+| **更改昵称** | `change_nickname` | 角色、昵称 |
+| **队伍成员操作** | `change_party` | 角色、操作、初始化（重置等级与装备）、仅限本场战斗 |
+| **状态操作** | `change_state` | 目标（角色，或战斗中 *全体敌人* / *敌人 #*）、敌人编号、状态、操作、无视抗性倍率 |
+| **完全恢复** | `recover_all` | 目标（角色，或战斗中 *全体敌人* / *敌人 #*）、敌人编号 |
 
-**Call Inn** runs the whole inn stay: it asks with one of the System's two inn messages (Terms records `inn_1` / `inn_2`; the *Message style* field picks between them, as in RPG Maker 2003) beside a Yes/No — cancelling counts as No. **Yes** without the price shows the System's can't-afford message (Terms `inn_no_gold`), and both that and **No** run the *When they don't stay* branch. **Yes** with the gold takes the price, fades out, plays the inn jingle (ME — the `inn_rest` sound role, or the *Jingle* field), recovers the party exactly as **Recover All** would, fades back in and runs *When the party stays*. In every message `%1` is the price and `\G` the currency unit, and the *Ask text* / *Not enough gold text* fields replace the System messages for this call alone. The *Price* is an operand, so it can come from a variable.
+**调用旅店** 会跑完整个住宿流程：用系统里的两条旅店消息之一（术语里记为 `inn_1` / `inn_2`，*消息样式* 字段用于选择，与 RPG Maker 2003 一致）在“是/否”选项旁询问——取消视作“否”。选 **是** 但钱不够时，显示系统的“买不起”消息（术语 `inn_no_gold`），这一情况和 **否** 都会走 *不住宿时* 分支。选 **是** 且钱够时，扣除价格、画面淡出、播放旅店结束音乐（ME——`inn_rest` 音效角色，或 *结束音乐* 字段）、像 **完全恢复** 一样治疗全队、画面淡入，然后执行 *住宿时* 分支。所有消息里 `%1` 是价格、`\G` 是货币单位，*询问文本* / *金钱不足文本* 字段只替换本次调用的系统消息。*价格* 是运算数，因此可以来自变量。
 
-## Actors and rules
+## 角色与规则
 
-| Command | ID | Fields |
+| 指令 | ID | 字段 |
 | --- | --- | --- |
-| **Change Class** | `change_class` | Target, Class, Keep EXP |
-| **Change EXP** | `change_exp` | Target, Operation, EXP, Show level up |
-| **Change Equipment** | `change_equipment` | Actor, Slot, Item kind, Item (blank = remove) |
-| **Change Level** | `change_level` | Target, Operation, Levels, Show level up |
-| **Change Skills** | `change_skills` | Target, Operation, Skill |
-| **Change Stat** | `change_stat` | Target, Stat, Operation, Amount |
-| **Roll Check** | `roll_check` | Who rolls, Stat, Difficulty, Store success in, Store the roll in (optional) |
+| **更改职业** | `change_class` | 目标、职业、保持经验 |
+| **更改经验** | `change_exp` | 目标、运算、经验值、显示升级 |
+| **更改装备** | `change_equipment` | 角色、装备栏、物品种类、物品（留空 = 卸下） |
+| **更改等级** | `change_level` | 目标、运算、等级数、显示升级 |
+| **更改技能** | `change_skills` | 目标、操作、技能 |
+| **更改数值** | `change_stat` | 目标、数值、运算、数量 |
+| **掷骰判定** | `roll_check` | 谁掷骰、数值、难度、成功存入、掷骰结果存入（可选） |
 
-## Movement
+## 移动
 
-| Command | ID | Fields |
+| 指令 | ID | 字段 |
 | --- | --- | --- |
-| **Change Player Followers** | `toggle_followers` | Followers visible |
-| **Change Transparency** | `change_transparency` | Player is transparent |
-| **Change Vehicle Graphic** | `change_vehicle_graphic` | Vehicle, Graphic, Music while riding (blank = keep) |
-| **Get On/Off Vehicle** | `get_on_off_vehicle` |  |
-| **Memorize Place** | `memorize_place` | Store map in, Store x in, Store y in |
-| **Scroll Map** | `scroll_map` | Direction, Tiles, Speed, Wait until done |
-| **Set Event Location** | `set_event_location` | Event, Mode, Cell [x, y], Swap with event, Facing, Keep (off, as in RPG Maker: the event is back at its editor position the next time the map loads; on: it returns to this place instead) |
-| **Set Move Route** | `move_route` | Character, Route, Repeat, Skip if blocked, Wait until done |
-| **Set Vehicle Location** | `set_vehicle_location` | Vehicle, Location, Facing |
-| **Transfer Player** | `transfer_player` | Destination, Facing, Fade, If occupied, use the nearest free cell within |
+| **更改玩家跟随者** | `toggle_followers` | 跟随者可见 |
+| **更改透明度** | `change_transparency` | 玩家透明 |
+| **更改载具图像** | `change_vehicle_graphic` | 载具、图像、乘坐时的音乐（留空 = 保持） |
+| **上下载具** | `get_on_off_vehicle` |  |
+| **记忆位置** | `memorize_place` | 地图存入、x 存入、y 存入 |
+| **滚动地图** | `scroll_map` | 方向、格数、速度、等待至完成 |
+| **设置事件位置** | `set_event_location` | 事件、方式、格子 [x, y]、与事件交换、朝向、保持（关闭时与 RPG Maker 一致：下次地图载入时事件回到编辑器中的位置；开启时：改回此处） |
+| **设置移动路线** | `move_route` | 角色、路线、循环、被阻挡时跳过、等待至完成 |
+| **设置载具位置** | `set_vehicle_location` | 载具、位置、朝向 |
+| **场所移动** | `transfer_player` | 目的地、朝向、淡入淡出、若占用则使用最近的空格（在…格内） |
 
-## Screen
+## 画面
 
-| Command | ID | Fields |
+| 指令 | ID | 字段 |
 | --- | --- | --- |
-| **Change Map Name Display** | `change_map_name_display` | Show map names |
-| **Change Parallax Background** | `change_parallax` | Image (blank = none), Loop, Horizontal scroll (0 = fixed, 1 = with the map), Vertical scroll (0 = fixed, 1 = with the map) |
-| **Change Tileset** | `change_tileset` | Tileset |
-| **Change Tile** | `change_tile` | Layer, Change (every matching tile / one cell), From tile, To tile, X, Y, Keep |
-| **Change Window Skin** | `change_windowskin` | Window skin (blank = default) |
-| **Fade In Screen** | `fade_in` | Seconds |
-| **Fade Out Screen** | `fade_out` | Seconds, Colour |
-| **Flash Screen** | `flash_screen` | Colour (r, g, b, strength), Seconds, Wait until done |
-| **Set Weather Effects** | `set_weather` | Weather, Power |
-| **Shake Screen** | `shake_screen` | Power, Seconds, Wait until done |
-| **Show Animation** | `show_animation` | Character, Animation, Wait for completion |
-| **Tint Screen** | `tint_screen` | Red %, Green %, Blue %, Seconds, Wait until done |
+| **更改地图名称显示** | `change_map_name_display` | 显示地图名称 |
+| **更改远景背景** | `change_parallax` | 图片（留空 = 无）、循环、水平滚动（0 = 固定，1 = 随地图）、垂直滚动（0 = 固定，1 = 随地图） |
+| **更改图块集** | `change_tileset` | 图块集 |
+| **更改图块** | `change_tile` | 图层、更改范围（所有匹配图块 / 指定格子）、原图块、新图块、X、Y、保持 |
+| **更改窗口皮肤** | `change_windowskin` | 窗口皮肤（留空 = 默认） |
+| **画面淡入** | `fade_in` | 秒数 |
+| **画面淡出** | `fade_out` | 秒数、颜色 |
+| **闪烁画面** | `flash_screen` | 颜色（r、g、b、强度）、秒数、等待至完成 |
+| **设置天气效果** | `set_weather` | 天气、强度 |
+| **震动画面** | `shake_screen` | 强度、秒数、等待至完成 |
+| **播放动画** | `show_animation` | 角色、动画、等待完成 |
+| **色调调整** | `tint_screen` | 红 %、绿 %、蓝 %、秒数、等待至完成 |
 
-**Change Tile** replaces tiles by their key (`lower_17`, `water_a`…) on one layer — every cell holding the *From* key, or just the cell at X, Y (the coordinates are operands, so they can come from variables). The map redraws immediately and passability follows the new tile. The exact tile you pick is painted; autotiles do not re-shape around it. Like RPG Maker 2000/2003, a change lasts until the map is reloaded (a transfer to another map and back restores the saved tiles); **Keep** also stores it in the save, so it survives reloads and loading.
+**更改图块** 按图块的 key（`lower_17`、`water_a`…）在某一图层上替换——所有使用*原图块* key 的格子，或仅 X、Y 处的那一格（坐标是运算数，因此可以来自变量）。地图会立刻重绘，通行性随之改变。所选图块会被原样绘制，自动图块不会围绕它重新成形。与 RPG Maker 2000/2003 一样，改动持续到地图重新载入为止（切到别的地图再回来会恢复已保存的图块）；**保持** 会把它也写进存档，因此能扛过重载与读档。
 
-## Pictures
+## 图片
 
-| Command | ID | Fields |
+| 指令 | ID | 字段 |
 | --- | --- | --- |
-| **Erase Picture** | `erase_picture` | Number |
-| **Move Picture** | `move_picture` | Number, X (pixels), Y (pixels), Scale %, Opacity, Seconds, Wait until done |
-| **Show Picture** | `show_picture` | Number, Picture, X (pixels), Y (pixels), Origin, Scale %, Opacity |
+| **消除图片** | `erase_picture` | 编号 |
+| **移动图片** | `move_picture` | 编号、X（像素）、Y（像素）、缩放 %、不透明度、秒数、等待至完成 |
+| **显示图片** | `show_picture` | 编号、图片、X（像素）、Y（像素）、原点、缩放 %、不透明度 |
 
-## Music and sound
+## 音乐与音效
 
-| Command | ID | Fields |
+| 指令 | ID | 字段 |
 | --- | --- | --- |
-| **Change Battle BGM** | `change_battle_bgm` | Battle music |
-| **Change Victory ME** | `change_victory_me` | Victory jingle |
-| **Fade Out BGM** | `fade_music` | Seconds |
-| **Play BGM** | `play_music` | Music |
-| **Play ME** | `play_jingle` | Jingle, Wait until done |
-| **Play SE** | `play_sound` | Sound |
-| **Stop Sound** | `stop_sound` | Stop |
+| **更改战斗 BGM** | `change_battle_bgm` | 战斗音乐 |
+| **更改胜利 ME** | `change_victory_me` | 胜利结束音乐 |
+| **BGM 淡出** | `fade_music` | 秒数 |
+| **播放 BGM** | `play_music` | 音乐 |
+| **播放 ME** | `play_jingle` | 结束音乐、等待至完成 |
+| **播放 SE** | `play_sound` | 音效 |
+| **停止音效** | `stop_sound` | 停止对象 |
 
-## Scenes
+## 场景
 
-| Command | ID | Fields |
+| 指令 | ID | 字段 |
 | --- | --- | --- |
-| **Battle Processing** | `battle` | Enemy group source (Enemy group / Enemy group named by a variable / Random encounter on this map), Enemy group, Variable, Can escape, Continue when lost, Battle scene (blank = default), Background (blank = map's), Advantage (normal / preemptive / surprise / initiative / back attack / surround / pincer — a pincer also blocks escaping; see [Lesson 7](Lesson-7-Battles.md)), Store outcome in, If won, If escaped, If lost |
-| **Change Battle Background** | `change_battle_back` | Background (blank = map default) |
-| **Change Menu / Save Access** | `change_access` | Access to, Allowed |
-| **Enemy Appear** | `enemy_appear` | Enemy, Enemy # (1 = first in the group) |
-| **Transform Enemy** | `transform_enemy` | Enemy # (1 = first in the group), Transform into, HP (keep / percent / refill), Remove its states |
-| **Force Flee** | `force_flee` | Who flees (Enemy # / Every enemy / The party), Enemy # (1 = first in the group) |
-| **Force Action** | `force_action` | Subject (Enemy # / Actor), Enemy #, Actor, Uses (skill / item), Skill, Item, Target (last / random / #), Target #, Timing (right now / at its next turn) |
-| **End Battle** | `abort_battle` | Result (abort / win / lose), Give victory rewards |
-| **Game Over** | `game_over` |  |
-| **Name Input Processing** | `name_input` | Actor, Max characters |
-| **Open Menu Screen** | `open_menu` |  |
-| **Open Save Screen** | `open_save` |  |
-| **Return to Title Screen** | `return_to_title` |  |
-| **Run Scene** | `run_scene` | Scene, Arguments, Store result in, Timeout (0 = none), If cancelled |
-| **Shop Processing** | `shop` | Goods, Buy only |
+| **战斗处理** | `battle` | 敌群来源（敌群 / 由变量指定敌群 / 本图随机遇敌）、敌群、变量、可逃跑、失败后继续、战斗场景（留空 = 默认）、背景（留空 = 本图）、优势（普通 / 先制 / 突袭 / 先制 / 背后攻击 / 包围 / 夹击——夹击同时禁止逃跑；见[第 7 课](Lesson-7-Battles.md)）、结果存入、胜利时、逃跑时、失败时 |
+| **更改战斗背景** | `change_battle_back` | 背景（留空 = 本图默认） |
+| **菜单 / 存档禁止** | `change_access` | 禁止对象、是否允许 |
+| **敌人出现** | `enemy_appear` | 敌人、敌人编号（1 = 敌群中的第一个） |
+| **敌人变身** | `transform_enemy` | 敌人编号（1 = 敌群中的第一个）、变身为、HP（保持 / 百分比 / 补满）、移除其状态 |
+| **强制逃跑** | `force_flee` | 谁逃跑（敌人 # / 所有敌人 / 队伍）、敌人编号（1 = 敌群中的第一个） |
+| **强制行动** | `force_action` | 主体（敌人 # / 角色）、敌人编号、角色、使用（技能 / 物品）、技能、物品、目标（上一个 / 随机 / 指定 #）、目标编号、时机（立即 / 下次行动时） |
+| **强制结束战斗** | `abort_battle` | 结果（中止 / 胜利 / 失败）、给予胜利奖励 |
+| **游戏结束** | `game_over` |  |
+| **名字输入处理** | `name_input` | 角色、最大字符数 |
+| **打开菜单画面** | `open_menu` |  |
+| **打开存档画面** | `open_save` |  |
+| **返回标题画面** | `return_to_title` |  |
+| **运行场景** | `run_scene` | 场景、参数、结果存入、超时（0 = 无）、取消时 |
+| **商店处理** | `shop` | 商品、仅购入 |
 
 ## Godot
 
-| Command | ID | Fields |
+| 指令 | ID | 字段 |
 | --- | --- | --- |
-| **Call Method** | `call_method` | Node, Method, Arguments, Store return value in |
-| **Emit Signal** | `emit_signal` | Signal name, Arguments |
+| **调用方法** | `call_method` | 节点、方法、参数、返回值存入 |
+| **发出信号** | `emit_signal` | 信号名、参数 |
 
-*This page is generated from the command scripts in `addons/rpg/runtime/commands/` (each command's `descriptor()`).*
+*本页由 `addons/rpg/runtime/commands/` 中的指令脚本生成（各指令的 `descriptor()`）。*

@@ -3,18 +3,18 @@
 	"maps": [
 		{
 			"id": "town",
-			"name": "Village",
-			"description": "A village with houses, a pond and paths"
+			"name": "村庄",
+			"description": "有房屋、池塘和小路的村庄"
 		},
 		{
 			"id": "field",
-			"name": "Grassland",
-			"description": "Open field with trees"
+			"name": "草原",
+			"description": "长着树木的开阔原野"
 		},
 		{
 			"id": "house_inside",
-			"name": "House interior",
-			"description": "A small room"
+			"name": "房屋内部",
+			"description": "一个小房间"
 		}
 	]
 }

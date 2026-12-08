@@ -13,7 +13,7 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	var s: Variant = args.get("sound")
-	return "Change Battle BGM: %s" % (str(s.get("file", "")) if s is Dictionary and str(s.get("file", "")) != "" else "(none)")
+	return "Change Battle BGM: %s" % (str(s.get("file", "")) if s is Dictionary and str(s.get("file", "")) != "" else RPGI18n.T("(none)"))
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

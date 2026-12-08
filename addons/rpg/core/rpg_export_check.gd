@@ -61,7 +61,7 @@ static func _fallback_problems(data: RPGProjectData, reg: RPGCommandRegistry) ->
 		reg.walk(l.list, func(cmd: Dictionary, path: String):
 			var t: String = str(cmd.get("type", ""))
 			if not reg.has_command(t):
-				problems.append({"severity": "error", "file": l.file, "record": l.where, "path": path, "blocks_export": true, "message": "Command '%s' is unavailable (%s). Enable or install its extension, or remove the command." % [t, reg.unavailable_reason(t)]}))
+				problems.append({"severity": "error", "file": l.file, "record": l.where, "path": path, "blocks_export": true, "message": RPGI18n.TF("Command '%s' is unavailable (%s). Enable or install its extension, or remove the command.", [t, reg.unavailable_reason(t)])}))
 	return problems
 
 
@@ -119,7 +119,7 @@ static func capability_problems(data: RPGProjectData, reg: RPGCommandRegistry = 
 		for c in need:
 			if not offered.has(c):
 				out.append({"severity": "error", "file": path, "record": scenes[path], "path": "", "blocks_export": true,
-					"message": "Battle scene %s needs the capability '%s', which rule system '%s' does not offer." % [path.get_file(), c, rules_id],
+					"message": RPGI18n.TF("Battle scene %s needs the capability '%s', which rule system '%s' does not offer.", [path.get_file(), c, rules_id]),
 					"fix_hint": "Pick a battle scene made for this rule system, or add the capability to the rules."})
 	if reg != null:
 		for ext_id in reg.extensions:
@@ -129,6 +129,6 @@ static func capability_problems(data: RPGProjectData, reg: RPGCommandRegistry = 
 			for c in m.get("requires_capabilities", []):
 				if not offered.has(c):
 					out.append({"severity": "error", "file": str(m.get("_dir", "")).path_join("manifest.json"), "record": "extension '%s'" % ext_id, "path": "", "blocks_export": true,
-						"message": "Extension '%s' needs the capability '%s', which rule system '%s' does not offer." % [ext_id, c, rules_id],
+						"message": RPGI18n.TF("Extension '%s' needs the capability '%s', which rule system '%s' does not offer.", [ext_id, c, rules_id]),
 						"fix_hint": "Switch to a rule system that offers it, or turn the extension off."})
 	return out

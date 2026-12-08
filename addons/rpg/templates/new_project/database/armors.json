@@ -3,11 +3,11 @@
 	"records": [
 		{
 			"id": "leather_armor",
-			"name": "Leather Armor",
+			"name": "皮甲",
 			"notes": "",
 			"armor_type": "light",
 			"custom": {},
-			"description": "Tough boiled leather.",
+			"description": "坚韧的熟皮甲。",
 			"icon": 41,
 			"params": {"mdef": 1, "pdef": 4},
 			"price": 80,
@@ -16,11 +16,11 @@
 		},
 		{
 			"id": "wooden_shield",
-			"name": "Wooden Shield",
+			"name": "木盾",
 			"notes": "",
 			"armor_type": "shield",
 			"custom": {},
-			"description": "A round shield of oak planks.",
+			"description": "橡木板制成的圆盾。",
 			"icon": 32,
 			"params": {"pdef": 3},
 			"price": 60,

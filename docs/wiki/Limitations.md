@@ -1,55 +1,55 @@
-# Limitations
+# 局限
 
-What the kit doesn't do yet, and what hasn't been verified. This list is kept honest on purpose: if something here matters to your game, plan around it or help fix it.
+这里列出工具包暂时做不到、以及尚未验证的部分。这份清单故意保持诚实：如果其中有哪一条影响到你的游戏，请提前规划，或者帮忙把它修好。
 
-## Not built
+## 未实现
 
-- **Character generator** (RPG Maker's face and sprite builder).
-- **Animation timeline editor.** Battle animations are a sprite sheet with flashes and sounds, or one of the built-in effects (slash, fire, ice, thunder, heal, hit).
-- **Converting RPG Maker projects.** The importer copies art and sound; maps, events and databases are not converted.
+- **角色生成器**（RPG Maker 的头像与行走图生成器）。
+- **动画时间轴编辑器。**战斗动画是一张带闪烁与音效的精灵图，或内置效果之一（斩击、火焰、冰、雷、治疗、打击）。
+- **转换 RPG Maker 工程。**导入器只复制美术和音效；地图、事件和数据库不会被转换。
 
-## Battles
+## 战斗
 
-- **Front view draws no actors**, as in RPG Maker 2000 and VX Ace.
-- **Side view**: weapon sprites (2003 BattleWeapon, MV weapons) are not drawn. A party mixing sources (MV sheets, 2003 BattleCharSets, walk sprites) is drawn at the tallest figure's height.
-- **Preemptive and surprise** rates are a simple form of MV's; the party abilities *Raise Preemptive* and *Cancel Surprise* are read.
-- **ATB** has no *Auto* party command.
-- **VX Ace style rules**: Change Class keeps the level. Lowering a level keeps the stats gained.
+- **正面视角不绘制角色**，与 RPG Maker 2000 和 VX Ace 一致。
+- **侧面视角**：武器精灵图（2003 BattleWeapon、MV 武器）不会绘制。混用不同来源的队伍（MV 图集、2003 BattleCharSet、行走图）会按最高的人物高度绘制。
+- **先制与突袭**概率是 MV 的简化版；队伍能力 *提高先制* 与 *无效化突袭* 会被读取。
+- **ATB** 没有 *自动* 队伍指令。
+- **VX Ace 风格规则**：更改职业保留等级。降低等级时，已获得的数值会保留。
 
-## Screens
+## 界面
 
-- **Larger screens**: VX/Ace (544×416) and MV (816×624) projects fill the screen with the map, but the menus, messages and battle screen are laid out for 320×240 and scaled up.
-- With menu icons on, some long main-menu labels are cut short.
+- **更大的画面**：VX/Ace（544×416）和 MV（816×624）项目的地图会铺满屏幕，但菜单、消息和战斗画面是按 320×240 排版的，会被放大。
+- 开启菜单图标时，主菜单中过长的一些标签会被截断。
 
-## Tiles and import
+## 图块与导入
 
-- **RPG Maker 2000/2003 ChipSets** were decoded from public descriptions and tested with the kit's own sheets and the official RTPs. An unusual third-party ChipSet may still show a layout mistake; per-tile overrides in **Tiles** can fix passability.
-- **VX/Ace A2 table legs** are not decoded.
-- **VX/Ace passability** isn't read (it is in a binary database): check imported tilesets in **Tiles**. The dialog lists every tile of the tileset under RPG Maker's tabs A (A1 to A5), B, C, D and E. The guessed defaults leave A2 tiles (mountains, forests, tables) walkable and A4 wall tops blocked, so set those there. An XP RTP (not a project) has no database, so its autotiles are only paired where the file names make it clear.
-- **MZ** has not been tried on real files.
+- **RPG Maker 2000/2003 ChipSet** 是依据公开资料解码的，并用工具包自带的图集与官方 RTP 测试过。少见的第三方 ChipSet 仍可能出现布局错误；可以用 **图块** 里的逐格覆盖修正通行性。
+- **VX/Ace 的 A2 桌子腿**未解码。
+- **VX/Ace 的通行性**不会被读取（它在二进制数据库里）：请在 **图块** 里检查导入的图块集。对话框会按 RPG Maker 的 A（A1 到 A5）、B、C、D、E 标签列出该图块集的每一格。推测的默认值会让 A2 图块（山、森林、桌子）可通行、A4 墙顶被阻挡，请在那里设置。XP 的 RTP（不是工程）没有数据库，因此它的自动图块只在文件名足够明确时才会配对。
+- **MZ** 尚未在真实文件上测试。
 
-## Image-backed maps
+## 图片地图
 
-- Navigation is painted by hand; it isn't worked out from the picture. Tall objects aren't split into base and foreground for you.
-- No picture swaps (seasons, repairs) and no streaming: the largest picture side is 8192 px by default. Shift contents is not available on these maps.
-- The editor's navigation overlay and picture reload were tested automatically and with scripted screenshots, not yet by a person on a large map.
+- 导航靠手绘，不会从图片推断。高物体也不会替你拆成底图和前景。
+- 没有图片切换（四季、修缮），也没有流式加载：图片单边默认最大 8192 px。这类地图上不能使用“整体平移”。
+- 编辑器的导航叠加层与图片重载经过自动测试和脚本截图验证，但还没有人在一张大地图上人工试过。
 
-## Plugins
+## 插件
 
-- **Lighting**: lights shine through walls (no shadows).
-- **Quests**: objectives are done or not done; there are no counted objectives ("3 / 5 wolves").
-- **Letter sounds** were checked by measurement, not yet listened to by a person.
+- **光照**：光会透过墙（没有阴影）。
+- **任务**：目标只有完成或未完成，没有计数型目标（“3 / 5 只狼”）。
+- **字母音效**经过测量校验，但还没有人真正听过。
 
-## Sound
+## 声音
 
-- **MIDI** is rendered once at import, with a General MIDI bank. Chorus, the bank's filters and LFOs are not rendered, and pan is applied per note. Pitch changes speed too (unlike RPG Maker's MIDI tempo).
+- **MIDI** 在导入时用 General MIDI 音源库渲染一次。合唱、音源库的滤波器和 LFO 不渲染，声像按音符逐个应用。改变音高也会改变速度（与 RPG Maker 的 MIDI tempo 不同）。
 
-## Not verified by hand
+## 尚未人工验证
 
-- A **physical gamepad** (the mapping was tested with simulated input), and **full screen** on real monitors.
-- Some editor parts have only been tested automatically and with scripted screenshots, not by a person: the Classes, Armour, States, Animations, Tilesets, Common events and Types tabs, and the import dialog.
-- **macOS and Linux** editors: the kit is pure GDScript and the tests are system-independent, but it has been used mostly on Windows.
+- **实体手柄**（映射是用模拟输入测试的），以及真实显示器上的**全屏**。
+- 部分编辑器功能只经过自动测试和脚本截图验证，还没有人亲手试过：职业、防具、状态、动画、图块集、公共事件和类型页，以及导入对话框。
+- **macOS 和 Linux** 上的编辑器：工具包是纯 GDScript，测试也与系统无关，但主要在 Windows 上使用过。
 
-## Two tabs, one project
+## 两个标签页，一个项目
 
-The RPG and Database tabs each keep a copy of the project data. Each re-reads changed files when shown, and saves merge new switches, variables and System fields. If a tab has unsaved changes when the other tab saves the same file, it tells you and you choose with **Reload**; it doesn't merge field by field.
+RPG 和 Database 标签页各自保存一份项目数据副本。显示时各自重新读取已改动的文件，保存时会合并新的开关、变量和系统字段。如果一个标签页有未保存改动、而另一个标签页要保存同一个文件，它会提示你，由你用 **重新载入** 决定；它不会逐字段合并。

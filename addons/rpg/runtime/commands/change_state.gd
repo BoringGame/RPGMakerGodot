@@ -18,7 +18,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Change State: %s %s %s" % [args.target, args.operation, args.get("state", "?")]
+	return "Change State: %s %s %s" % [RPGI18n.T(str(args.target)), RPGI18n.T(str(args.operation)), args.get("state", "?")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

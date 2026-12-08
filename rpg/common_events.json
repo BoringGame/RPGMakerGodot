@@ -3,7 +3,7 @@
 	"common_events": [
 		{
 			"id": "rain",
-			"name": "Rain",
+			"name": "雨天",
 			"commands": [
 				{
 					"type": "set_weather",
@@ -28,7 +28,7 @@
 		},
 		{
 			"id": "full_heal",
-			"name": "Full heal",
+			"name": "完全治愈",
 			"commands": [
 				{
 					"type": "play_sound",

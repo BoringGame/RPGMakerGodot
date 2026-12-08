@@ -72,7 +72,7 @@ func validate(args: Dictionary) -> Array:
 			continue
 		var has := args.has(k) and args[k] != null
 		if f.get("required", false) and not has:
-			problems.append({"severity": "error", "field": k, "message": "'%s' is required." % f.get("label", k)})
+			problems.append({"severity": "error", "field": k, "message": RPGI18n.TF("'%s' is required.", [RPGI18n.T(str(f.get("label", k)))])})
 			continue
 		if not has:
 			continue
@@ -80,27 +80,27 @@ func validate(args: Dictionary) -> Array:
 		match f.get("kind", ""):
 			"int", "float":
 				if typeof(v) != TYPE_INT and typeof(v) != TYPE_FLOAT and not (v is Dictionary and (v.has("variable") or v.has("pointer") or v.has("random") or v.has("game_data"))):
-					problems.append({"severity": "error", "field": k, "message": "'%s' must be a number." % f.get("label", k)})
+					problems.append({"severity": "error", "field": k, "message": RPGI18n.TF("'%s' must be a number.", [RPGI18n.T(str(f.get("label", k)))])})
 				elif typeof(v) != TYPE_DICTIONARY:
 					if f.has("min") and float(v) < float(f.min):
-						problems.append({"severity": "error", "field": k, "message": "'%s' must be at least %s." % [f.get("label", k), f.min]})
+						problems.append({"severity": "error", "field": k, "message": RPGI18n.TF("'%s' must be at least %s.", [RPGI18n.T(str(f.get("label", k))), f.min])})
 					if f.has("max") and float(v) > float(f.max):
-						problems.append({"severity": "error", "field": k, "message": "'%s' must be at most %s." % [f.get("label", k), f.max]})
+						problems.append({"severity": "error", "field": k, "message": RPGI18n.TF("'%s' must be at most %s.", [RPGI18n.T(str(f.get("label", k))), f.max])})
 			"bool":
 				if typeof(v) != TYPE_BOOL:
-					problems.append({"severity": "error", "field": k, "message": "'%s' must be true or false." % f.get("label", k)})
+					problems.append({"severity": "error", "field": k, "message": RPGI18n.TF("'%s' must be true or false.", [RPGI18n.T(str(f.get("label", k)))])})
 			"text", "multiline", "tile_key":
 				if typeof(v) != TYPE_STRING:
-					problems.append({"severity": "error", "field": k, "message": "'%s' must be text." % f.get("label", k)})
+					problems.append({"severity": "error", "field": k, "message": RPGI18n.TF("'%s' must be text.", [RPGI18n.T(str(f.get("label", k)))])})
 			"choice":
 				if not f.get("options", []).has(v):
-					problems.append({"severity": "error", "field": k, "message": "'%s' must be one of %s." % [f.get("label", k), ", ".join(PackedStringArray(f.get("options", [])))]})
+					problems.append({"severity": "error", "field": k, "message": RPGI18n.TF("'%s' must be one of %s.", [RPGI18n.T(str(f.get("label", k))), ", ".join(PackedStringArray(f.get("options", [])))])})
 			"commands":
 				if typeof(v) != TYPE_ARRAY:
-					problems.append({"severity": "error", "field": k, "message": "'%s' must be a command list." % f.get("label", k)})
+					problems.append({"severity": "error", "field": k, "message": RPGI18n.TF("'%s' must be a command list.", [RPGI18n.T(str(f.get("label", k)))])})
 			"location":
 				if not (v is Dictionary and v.has("map") and v.get("position") is Array and v.position.size() == 2):
-					problems.append({"severity": "error", "field": k, "message": "'%s' must be {map, position: [x, y]}." % f.get("label", k)})
+					problems.append({"severity": "error", "field": k, "message": RPGI18n.TF("'%s' must be {map, position: [x, y]}.", [RPGI18n.T(str(f.get("label", k)))])})
 	return problems
 
 
@@ -154,3 +154,61 @@ static func describe_location(v: Variant) -> String:
 		var p: Array = v.get("position", [0, 0])
 		return "%s (%s, %s)" % [describe_operand(v.map), describe_operand(p[0]), describe_operand(p[1])]
 	return str(v)
+
+
+## Shared description of one move-route step, used by the command summary and the editor.
+## Values that are author data (sheet names, file names, coordinates) stay untouched.
+static func describe_route_step(s: Variant) -> String:
+	if not (s is Dictionary):
+		return "? %s" % str(s)
+	if s.has("step"):
+		return RPGI18n.TF("Move %s", [RPGI18n.T(str(s.step).replace("_", " "))])
+	if s.has("turn"):
+		return RPGI18n.TF("Turn %s", [RPGI18n.T(str(s.turn).replace("_", " "))])
+	if s.has("jump"):
+		return RPGI18n.TF("Jump %s", [str(s.jump)])
+	if s.has("wait"):
+		return RPGI18n.TF("Wait %s s", [str(s.wait)])
+	if s.has("speed"):
+		var n: Variant = s.speed
+		if typeof(n) in [TYPE_INT, TYPE_FLOAT] and int(n) >= 1 and int(n) <= 6:
+			return RPGI18n.TF("Speed %s", [RPGI18n.T(str(RPGCharacter.SPEED_LABELS[int(n) - 1]))])
+		return RPGI18n.TF("Speed %s", [str(n)])
+	if s.has("frequency"):
+		return RPGI18n.TF("Frequency %s", [str(s.frequency)])
+	if s.has("graphic"):
+		var g: Variant = s.graphic
+		return RPGI18n.TF("Graphic %s", [("%s #%s" % [g.get("sheet", ""), g.get("index", 0)]) if g is Dictionary else RPGI18n.T("none")])
+	if s.has("opacity"):
+		return RPGI18n.TF("Opacity %s", [str(s.opacity)])
+	if s.has("switch"):
+		return RPGI18n.TF("Switch [%s] %s", [s.switch, RPGI18n.T("ON" if s.get("value", true) else "OFF")])
+	if s.has("sound"):
+		var snd: Variant = s.sound
+		return RPGI18n.TF("Sound %s", [snd.get("file", snd.get("role", "")) if snd is Dictionary else str(snd)])
+	if s.has("slide"):
+		return RPGI18n.TF("Slide %s", [RPGI18n.T(str(s.slide).replace("_", " "))])
+	if s.has("move_to"):
+		var target: Variant = s.move_to
+		return RPGI18n.TF("Move to %s", [("(%d, %d)" % [target[0], target[1]]) if target is Array and target.size() >= 2 else str(target)])
+	if s.has("call"):
+		var c: Variant = s.call
+		return RPGI18n.TF("Call %s", [str(c.get("method", "")) if c is Dictionary else str(c)])
+	if s.has("speed_up"):
+		return RPGI18n.T("Speed up")
+	if s.has("speed_down"):
+		return RPGI18n.T("Speed down")
+	if s.has("frequency_up"):
+		return RPGI18n.T("Frequency up")
+	if s.has("frequency_down"):
+		return RPGI18n.T("Frequency down")
+	if s.has("opacity_up"):
+		return RPGI18n.T("Opacity up")
+	if s.has("opacity_down"):
+		return RPGI18n.T("Opacity down")
+	for k in ["walk_anim", "step_anim", "direction_fix", "through"]:
+		if s.has(k):
+			return RPGI18n.TF("%s %s", [RPGI18n.T(str(k).replace("_", " ").capitalize()), RPGI18n.T("ON" if s[k] else "OFF")])
+	if s.has("hide"):
+		return RPGI18n.T("Hide" if s.hide else "Show")
+	return "? %s" % JSON.stringify(s)

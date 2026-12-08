@@ -1,67 +1,67 @@
-# Rule systems
+# 规则系统
 
-Stats, resources, damage formulas and battle maths are not built into the kit. They come from a **rule system**: a folder `rpg/rules/<name>/` with a `rules.json` (and, optionally, a `rules.gd` for anything JSON can't say). Every Database form, the menus and the battle read their stats from it.
+数值、资源、伤害公式和战斗运算是刻意不写死在工具包里的。它们来自一个**规则系统**：一个 `rpg/rules/<name>/` 文件夹，里面有 `rules.json`（以及可选的 `rules.gd`，用于 JSON 表达不了的内容）。所有数据库表单、菜单和战斗都从它读取数值。
 
-## The rule systems you get
+## 自带的规则系统
 
-| Rule system | Stats | Resources | In short |
+| 规则系统 | 数值 | 资源 | 简述 |
 | --- | --- | --- | --- |
-| **Classic** (`classic`, the default) | Max HP, Max SP, STR, DEX, AGI, INT, Attack, Physical and Magic Defense | HP, SP | RPG Maker XP style. Hit then evasion from AGI and DEX, a damage formula per skill, an EXP curve per class, escape from the party's AGI against the enemies' |
-| **VX Ace style** (`vx_ace`) | MHP, MMP, ATK, DEF, MAT, MDF, AGI, LUK | HP, MP, TP (0–100) | As in RPG Maker VX Ace: class parameter curves from level 1 to 99, damage formulas such as `a.atk * 4 - b.def * 2` with 20% variance and ×3 criticals, HIT/EVA/CRI, the basis/extra/acceleration EXP curve, and Features |
-| **OSR example** (`osr_example`, in the sample project) | STR, DEX, CON, INT, WIS, CHA, Max HP, AC, attack bonus | HP | A small old-school example: ability scores, ascending armour class, a d20 to hit, weapon dice for damage, hit dice per level, EXP tables per class |
+| **Classic**（`classic`，默认） | 最大 HP、最大 SP、STR、DEX、AGI、INT、攻击、物理防御、魔法防御 | HP、SP | RPG Maker XP 风格。命中与回避由 AGI、DEX 决定，每个技能有独立伤害公式，每个职业有经验曲线，逃跑概率按队伍 AGI 与敌人 AGI 比较 |
+| **VX Ace 风格**（`vx_ace`） | MHP、MMP、ATK、DEF、MAT、MDF、AGI、LUK | HP、MP、TP（0–100） | 与 RPG Maker VX Ace 一致：1–99 级的职业参数曲线，`a.atk * 4 - b.def * 2` 这样的伤害公式，20% 分散度、×3 会心，HIT/EVA/CRI，基准/追加/加速的经验曲线，以及特性（Features） |
+| **OSR 示例**（`osr_example`，在示例项目中） | STR、DEX、CON、INT、WIS、CHA、最大 HP、AC、攻击加值 | HP | 一个小型老派示例：属性值、递增式护甲等级、d20 命中、武器骰伤害、每级生命骰、各职业经验表 |
 
-### VX Ace style: what is covered
+### VX Ace 风格：覆盖了什么
 
-- Ace's damage formulas, variance and criticals.
-- HIT, EVA and CRI checks. As in VX Ace a class starts from *Hit Rate 95%*, *Evasion Rate 5%* and *Critical Rate 4%* (an enemy from 95% and 5%), and every other trait adds to that: a shirt with *Evasion Rate +3%* gives 8%, a Blind state with *Hit Rate -60%* leaves 35%. A class or enemy made with **New** lists the three traits so you can edit them; one that lists none uses the same values. A class or enemy that lists one of them itself uses its own value as the base.
-- Class parameter curves (level 1 value, level 99 value, a growth shape) with a graph in the Classes tab.
-- Features (the kit calls them **Traits**): Element Rate, State Rate, Ex-Parameters, Sp-Parameters, Attack State, Attack Speed, Add/Seal Skill Type, Add/Seal Skill, Equip Weapon/Armor Type, Dual Wield, Seal Equip, Fix Equip, Action Times+, Special Flags (Auto Battle, Guard, Substitute, Preserve TP), Collapse Effect, HP/MP Regen.
-- Party abilities, a trait any member carries for the whole party: Encounter Half, Encounter None, Cancel Surprise, Raise Preemptive, Gold Double, Drop Item Double.
-- Actors can use a skill type (Magic, Special) only when their class or actor adds it with an *Add Skill Type* trait, as in Ace.
-- Regeneration and each state's damage apply on the map every 20 steps.
-- Item and skill **effects** *Gain TP* (flat TP, capped at the maximum) and *Special Effect: Escape* (whoever it hits leaves the battle — an enemy just goes; a whole party escaping ends the fight as an escape).
-- MV/MZ **scopes**: *N random enemies* (1-4 picks, each re-rolled from the living), the *(dead or alive)* ally scopes, and *Everyone* (both sides).
-- MV **invocation fields**: *Speed* (joins the turn-order roll), *Repeat* (1-9 hits; a random scope re-picks its targets per repeat) and *TP Gain* (charged to the user once per use — not per target or repeat, and even on a miss — through the rules' `gain_on_use`).
-- Buffs and debuffs: the *Add Buff* / *Add Debuff* / *Remove Buff* / *Remove Debuff* effects step a stat ±25% per level (two levels max), roll debuff chances against Debuff Rate traits and the user's luck, and wear off after their turns or at battle's end. As in VX Ace the turns count down at the end of each battle turn and the buff goes at the end of the battler's next action after they run out, so *ATK up, 3 turns* covers the caster's next three actions. States set to wear off at the *End of the battler's action* work the same way: a 1-turn state a skill puts on its user lasts until that battler's next action has ended. Classic has none — its halve/double stat changes are states.
-- The remaining Ex- and Sp-Parameters: *Counter Attack* answers a physical hit with the target's own attack and *Magic Reflection* sends a magical skill back to its caster (checked per hit, counter first); *Target Rate* weights random enemy picks (0 drops a foe from the draw), *Guard Effect* divides guarded damage, *Recovery Effect* scales healing received (an item's also by the user's *Pharmacology*), and *MP Cost Rate*, *Physical/Magic Damage Rate*, *Floor Damage* rate and *Experience* rate scale their totals.
-- The rest of the trait list: *Attack State* rides every normal attack (its chance, times the target's State Rate) and *Attack Speed* joins the attack's turn-order roll; *Add Skill* / *Seal Skill* widen and hole the skill list the menus, battle input and events read; *Equip Weapon/Armor Type* say what an actor can equip, together with the class's **Can equip** lists (the types either one names; a class with no lists and no such trait equips nothing under these rules, and the shop's marks, the Equip menu and Change Equipment all use the one check), which the equipment menu and the Change Equipment command consult. The special flags: *Auto Battle* asks for no command and picks its own (a hurting friend is mended, else the strongest hit — no dice rolled), *Guard* halves damage without a guard command, *Substitute* steps in front of a friend under a quarter of HP ("Bruno covers Eric!"; a certain hit cannot be covered) and *Preserve TP* keeps TP between battles. The *Collapse Effect* picks how a side-view sprite dies: normal fade, boss, instant or none.
-- *Seal Equip*, *Dual Wield* and *Fix Equip* count from any source, a weapon or a piece of armour included. A two-handed sword with *Seal Equip: Shield* empties and locks the shield slot: the shield goes back to the bag as the sword is equipped, in the Equip menu and with Change Equipment alike. A weapon with *Dual Wield* turns the shield slot into a second weapon slot while it is worn. Whatever a change leaves unwearable comes off the same way (the second weapon when the Dual Wield piece is removed, the armour whose type a removed piece allowed). A seal from a state leaves the item in place: it stops counting until the state ends. *Fix Equip* greys the slot out in the Equip menu (a cursed ring that fixes its own slot cannot be taken off there); leave its slot blank to fix every slot, as VX's actor option *Fix Equipment*. The Change Equipment command is not held back by it, as in RPG Maker.
-- *Action Times+*: each trait is a chance of one more action that turn, rolled once per turn. In a turn-based battle every action is chosen on its own, as in VX Ace: an enemy rolls its action list once per action (conditions and ratings apply to each pick), so a boss with *Action Times+ 100%* can attack and then drain in the same round; an actor's command menu comes up once per action (the log shows *Eric (2/2)*), and an auto-battling or confused actor picks each one itself. The battler comes up once in the turn order, at the slowest of its actions' speeds, and acts them one after the other; its *End of the battler's action* states are looked at after the last one. Escaping, self-destructing and transforming end the battler's turn, and an action forced by a battle event is its only one that turn. In ATB and CTB battles the extra action follows at once and is picked then.
-- State **restrictions**: *Attack an Enemy* (berserk — a random foe, weighted by Target Rate), *Attack Anyone* (confusion — anyone on the field, itself included), *Attack an Ally* (charm — a random ally, never itself), *Cannot Use Skills* (only the Attack command) and *Cannot Act*. When several apply, the most limiting state wins, MV's ranking. A confused battler asks for no command — a monster skips its action list — and the log names the state ("Eric is driven by Confusion!"); with nobody left to attack, the battler waits out the turn.
+- Ace 的伤害公式、分散度与会心。
+- HIT、EVA 和 CRI 判定。与 VX Ace 一样，职业初始为 *命中率 95%*、*回避率 5%*、*会心率 4%*（敌人为 95% 和 5%），其余特性在此基础上叠加：一件带 *回避率 +3%* 的衬衫给到 8%，一个带 *命中率 −60%* 的失明状态则剩 35%。用 **新建** 创建的职业或敌人会列出这三项特性供你编辑；没有列出任何一项的则使用同样的数值。自身列出了其中某项的职业或敌人，会以自身的值作为基准。
+- 职业参数曲线（1 级的值、99 级的值、成长形状），在职业页有图表。
+- 特性（工具包里叫 **Traits**）：属性倍率、状态倍率、扩展参数、特殊参数、攻击附加状态、攻击速度、添加/封印技能类型、添加/封印技能、可装备武器/防具类型、二刀流、封印装备、固定装备、行动次数+、特殊标志（自动战斗、防御、代受、保持 TP）、崩溃效果、HP/MP 再生。
+- 队伍能力，即任一成员携带就作用于全队的特性：遇敌减半、不遇敌、无效化突袭、提高先制、金钱双倍、掉落物品双倍。
+- 角色只有在职业或角色通过 *添加技能类型* 特性授予时才可使用某技能类型（魔法、特殊），与 Ace 一致。
+- 再生与各状态的伤害在地图上每 20 步结算一次。
+- 物品与技能的**效果** *获得 TP*（固定 TP，不超过上限）和 *特殊效果：逃跑*（被命中的对象退出战斗——敌人直接离场；整个队伍逃跑则以逃跑方式结束战斗）。
+- MV/MZ 的**范围**：*随机 N 个敌人*（1–4 次挑选，每次都从存活者中重新抽取）、*（死亡或存活）* 类友方范围，以及 *全体*（双方）。
+- MV 的**调用字段**：*速度*（参与行动顺序掷骰）、*重复*（1–9 次命中；随机范围会在每次重复时重新选择目标）与 *TP 获得*（每次使用向使用者结算一次——不是每个目标或每次重复一次，即使未命中也算——通过规则里的 `gain_on_use`）。
+- 增益与减益：*添加增益* / *添加减益* / *移除增益* / *移除减益* 效果每级让数值 ±25%（最多两级），减益成功率会与减益抗性特性和使用者的幸运对抗，并在回合结束或战斗结束时消失。与 VX Ace 一致，回合数在每回合结束时递减，增益在该战斗者跑完回合后的下一次行动结束时消失，所以“攻击提升 3 回合”覆盖施法者接下来的三次行动。设定为 *该战斗者行动结束时* 解除的状态同理：技能施加在自己身上的 1 回合状态会撑到该战斗者下一次行动结束。Classic 没有这些——它的翻倍/减半数值变化是通过状态实现的。
+- 其余的扩展参数与特殊参数：*反击* 用目标自己的攻击回应物理命中，*魔法反射* 把魔法技能弹回施法者（每次命中都会检查，先判反击）；*被瞄准率* 为随机选敌加权（为 0 的敌人不会被抽到），*防御效果* 分摊防御时的伤害，*恢复效果* 缩放受到的治愈（对物品还叠加使用者的 *药理学*），而 *MP 消耗率*、*物理/魔法伤害率*、*地面伤害* 倍率和 *经验* 倍率各自缩放对应总量。
+- 特性列表的其余部分：*攻击附加状态* 会附加在每次普通攻击上（其概率乘以目标的状态倍率），*攻击速度* 会参与该次攻击的行动顺序掷骰；*添加技能* / *封印技能* 扩展和挖空菜单、战斗输入与事件读取的技能列表；*可装备武器/防具类型* 与职业的 **可装备** 列表共同规定角色能装备什么（两者列出的类型都算；在这些规则下，既没有列表也没有此类特性的职业什么都装备不了；商店的标记、装备菜单和“更改装备”指令都使用同一套判断），装备菜单与“更改装备”指令都会查询它。特殊标志：*自动战斗* 不询问指令而自行选择（先治受伤的同伴，否则打出最重的一击——不掷骰），*防御* 无需下达防御指令即可减半伤害，*代受* 会在 HP 低于四分之一的朋友前面挡下（“布鲁诺掩护了埃里克！”；必中攻击无法被代受），*保持 TP* 让 TP 在战斗间保留。*崩溃效果* 决定侧视精灵如何死亡：普通淡出、Boss、瞬间或没有。
+- *封印装备*、*二刀流* 和 *固定装备* 从任何来源计算，包括武器或防具自身。一把带 *封印装备：盾* 的双手剑会清空并锁住盾栏：装备这把剑时盾会退回背包，装备菜单与“更改装备”都是如此。带 *二刀流* 的武器在装备期间会把盾栏变成第二个武器栏。任何改动导致无法继续装备的东西都会以同样方式卸下（移除二刀流物品时的副手武器、移除允许某防具类型的物品时的那件防具）。来自状态的封印会让物品留在原位：它只是暂时不计入，状态结束后恢复。*固定装备* 会在装备菜单中把栏位变灰（一枚固定自身栏位的诅咒戒指无法在那里取下）；把它的栏位留空即可固定所有栏位，相当于 VX 的角色选项 *固定装备*。“更改装备”指令不受它限制，与 RPG Maker 一致。
+- *行动次数+*：每个特性都提供一次额外行动的概率，每回合掷一次。回合制战斗中每次行动都独立选择，与 VX Ace 一致：敌人每次行动都重新抽取行动列表（条件和权重对每次抽取都生效），所以带 *行动次数+ 100%* 的 Boss 同一轮里可以先攻击再吸取；角色的指令菜单每次行动都会再次弹出（日志显示 *Eric（2/2）*），自动战斗或混乱中的角色则自己逐次选择。该战斗者在行动顺序中只出现一次，以其最慢的那次行动的速度为准，然后连续行动；它的 *该战斗者行动结束时* 状态在最后一次行动之后才检查。逃跑、自爆和变身会结束该战斗者的回合，而由战斗事件强制的行动则是它当回合唯一的行动。ATB 和 CTB 战斗中，额外行动会紧接着进行，并在当时选取。
+- 状态**限制**：*攻击敌人*（狂暴——随机敌人，按被瞄准率加权）、*攻击任何人*（混乱——场上任何人，包括自己）、*攻击同伴*（魅惑——随机同伴，绝不包括自己）、*无法使用技能*（只能用攻击指令）和 *无法行动*。多个同时生效时，以限制最强的为准，即 MV 的排序。混乱的战斗者不会被询问指令——怪物会跳过行动列表——日志会点名该状态（“埃里克被混乱驱使！”）；无人可攻击时，该战斗者空过这一回合。
 
-Not covered yet: Change Class keeps the level (no separate EXP per class). Lowering a level keeps the stats gained on the way up.
+尚未覆盖：更改职业保留等级（没有按职业分开的经验）。降低等级时，上升过程中获得的数值会保留。
 
-## Switching
+## 切换
 
-On the Database tab press **Rule system: … ** at the top. The dialog:
+在数据库标签页顶部点 **规则系统：…**。对话框会：
 
-1. Lists every stat, resource, formula and command that the switch affects.
-2. Writes a backup of the project's data first.
-3. Adds the new system's missing stats to records. Nothing is deleted, and old stat **values are kept as they are, not converted** (a Classic `str` of 20 does not become an `atk`).
+1. 列出切换会影响到的每一项数值、资源、公式和指令。
+2. 先写一份项目数据备份。
+3. 把新系统缺少的数值补进记录。不会删除任何内容，旧的数值**按原样保留，不做换算**（Classic 的 `str` 为 20 不会变成 `atk`）。
 
-Switch early in a project, before you have balanced many numbers.
+请在项目早期、还没调过多少数值时就切换。
 
-## Formulas
+## 公式
 
-Damage formulas, and the formulas in `rules.json`, use a small, safe expression language (`RPGFormula`). A formula can:
+伤害公式以及 `rules.json` 里的公式，使用一套小而安全的表达式语言（`RPGFormula`）。公式可以：
 
-- do arithmetic `+ - * / %` (whole numbers stay whole; division rounds down) and compare `== != < <= > >=`;
-- combine with `and`, `or`, `not`, and choose with `if c then x else y` or `c ? x : y`;
-- read `a` (the user), `b` (the target), `v` (variables) and `s` (the skill or item used): `a.atk`, `b.mdef`, `v.apples`;
-- roll dice (`2d6`) and call `min`, `max`, `clamp`, `abs`, `floor`, `ceil`, `round`, `roll`, `rand`, `stat`, `resource` and `has_state`.
+- 做算术 `+ - * / %`（整数保持整数；除法向下取整），以及比较 `== != < <= > >=`；
+- 用 `and`、`or`、`not` 组合，用 `if c then x else y` 或 `c ? x : y` 选择；
+- 读取 `a`（使用者）、`b`（目标）、`v`（变量）和 `s`（所用技能或物品）：`a.atk`、`b.mdef`、`v.apples`；
+- 掷骰（`2d6`），并调用 `min`、`max`、`clamp`、`abs`、`floor`、`ceil`、`round`、`roll`、`rand`、`stat`、`resource` 和 `has_state`。
 
-It can't call methods or run other code, so a formula can't break the game or the editor. A formula with a mistake reports what is wrong; it never quietly gives 0.
+它不能调用方法或执行其他代码，因此公式既不会破坏游戏，也不会破坏编辑器。有错误的公式会报告问题所在，绝不会悄悄返回 0。
 
-The **Formula** condition kind (pages and Conditional Branch) evaluates a formula with `a` and `b` empty and `v` the project's variables: `v.apples >= 3` is "the party has picked at least 3 apples". A `true` result or any non-zero number passes.
+**公式**条件类型（事件页与条件分支）在 `a`、`b` 为空、`v` 为项目变量的情况下求值：`v.apples >= 3` 表示“队伍至少摘了 3 个苹果”。结果为 `true` 或任意非零数字即通过。
 
-## Battle speed (ATB and CTB)
+## 战斗速度（ATB 与 CTB）
 
-ATB gauges and the CTB turn order fill by `atb_speed`: `rules.json` `"atb": {"speed": "<formula>"}`, or else the agility stat (`agi`, or `spd` / `dex` when there is none).
+ATB 计量条与 CTB 行动顺序按 `atb_speed` 填充：`rules.json` 中的 `"atb": {"speed": "<公式>"}`，否则使用敏捷数值（`agi`；若没有则用 `spd` / `dex`）。
 
-## Capabilities
+## 能力声明
 
-A battle scene declares what it needs from the rule system (`const CAPABILITIES := [...]`), and so do extensions (`requires_capabilities` in their manifest). The playtest and export checks compare these with the rule system's `capabilities`, so a custom battle that needs, say, turn order doesn't start with rules that lack it.
+战斗场景会声明它需要规则系统提供什么（`const CAPABILITIES := [...]`），扩展也一样（在其 manifest 里的 `requires_capabilities`）。试玩与导出检查会把这些与规则系统的 `capabilities` 比对，因此一个需要行动顺序的自定义战斗，不会在缺少该能力的规则下启动。
 
-## Writing your own
+## 自己写一套
 
-Copy a folder in `rpg/rules/`, rename it and its `id`, and edit `rules.json`. The keys are: `stats`, `resources`, `life_resource`, `death_state`, `levels`, `growth`, `exp_curve`, `traits`, `buffs`, `attack`, `hit_check`, `critical`, `damage`, `turn_order`, `escape`, `roll_check` and `capabilities`. The rule system contract is described in [docs/ARCHITECTURE.md](https://github.com/barnstorm/rpgodot_mkr/blob/main/docs/ARCHITECTURE.md#rule-system-contract-runtimerules). The **Roll Check** event command uses the rule system's `roll_check` (a skill check for tabletop-style games). A `buffs` block (`params`, `step`, `max_levels`, `luck_stat`) turns the buff effects on; without one they do nothing. A `rows` block (`back_attack`, `back_defence` — 1.0 each by default) scales physical damage dealt and taken from the back row when an actor's battle commands include *Row*. `variable_division` says how **Control Variable** divides whole numbers: `"truncate"` (the default, RPG Maker 2000/2003) cuts towards zero and the remainder keeps the variable's sign, `"floor"` (VX Ace) rounds down and the remainder takes the divisor's sign. `class_equip_default` says what a class record with no **Can equip** entry at all may equip: `"any"` (the default, the Classic rules) or `"none"` (VX Ace: only the types that *Equip Weapon/Armor Type* traits name). A class that has the entry allows the types its lists name under every rule set, and the traits add to them. `state_countdown` says when the turns of states and buffs count down: `"own_timing"` (the default) counts a state at its own timing, the end of the turn or the end of its battler's action, and removes it at 0, with buffs wearing off at the end of the turn; `"turn_end"` (VX Ace, MV) counts everything down at the end of the turn and removes Action End states and buffs at the end of the battler's next action once they are at 0. `recover_revives` says whether restoring HP raises a fallen target: `true` (VX Ace, MV) for any skill or item whose target is a dead ally, `false` (the default, RPG Maker 2000/2003) leaves that to *Remove State*. `turn_repeat` says how a repeating battle turn condition (*Turn a, then every b*) treats the battle's opening, turn 0: `"from_start"` (the default, RPG Maker 2000/2003) lets it match there, `"from_first_turn"` (VX Ace, MV) never does.
+复制 `rpg/rules/` 里的一个文件夹，重命名文件夹及其 `id`，然后编辑 `rules.json`。可用的键有：`stats`、`resources`、`life_resource`、`death_state`、`levels`、`growth`、`exp_curve`、`traits`、`buffs`、`attack`、`hit_check`、`critical`、`damage`、`turn_order`、`escape`、`roll_check` 与 `capabilities`。规则系统的契约见 [docs/ARCHITECTURE.md](https://github.com/barnstorm/rpgodot_mkr/blob/main/docs/ARCHITECTURE.md#rule-system-contract-runtimerules)。**掷骰判定** 事件指令使用规则系统的 `roll_check`（用于桌面跑团风格的技能检定）。`buffs` 块（`params`、`step`、`max_levels`、`luck_stat`）会开启增益效果；没有它，增益效果什么也不做。`rows` 块（`back_attack`、`back_defence`，默认均为 1.0）会在角色的战斗指令包含 *队列* 时，缩放后排造成与承受的物理伤害。`variable_division` 规定**变量操作**如何做整数除法：`"truncate"`（默认，RPG Maker 2000/2003）向零截断、余数保持被除数符号，`"floor"`（VX Ace）向下取整、余数取除数符号。`class_equip_default` 规定完全没有 **可装备** 条目的职业记录可以装备什么：`"any"`（默认，Classic 规则）或 `"none"`（VX Ace：只允许 *可装备武器/防具类型* 特性点名的类型）。带有该条目的职业在所有规则下都允许其列表点名的类型，特性再在其上追加。`state_countdown` 规定状态与增益的回合何时递减：`"own_timing"`（默认）按状态自身的时机计数（回合结束或该战斗者行动结束），到 0 时移除，增益在回合结束时消失；`"turn_end"`（VX Ace、MV）在回合结束时统一递减，行动结束类状态与增益在递减到 0 之后、该战斗者下一次行动结束时移除。`recover_revives` 规定恢复 HP 是否能救起倒下的目标：`true`（VX Ace、MV）对任何以死亡友方为目标的技能或物品生效，`false`（默认，RPG Maker 2000/2003）把这留给 *移除状态*。`turn_repeat` 规定重复型战斗回合条件（*第 a 回合，之后每 b 回合*）如何看待战斗开场（第 0 回合）：`"from_start"`（默认，RPG Maker 2000/2003）允许它在那里命中，`"from_first_turn"`（VX Ace、MV）则永不匹配。

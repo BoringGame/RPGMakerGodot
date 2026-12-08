@@ -19,18 +19,18 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Event light %s: %s" % [args.get("event", "this"), args.get("mode", "on")]
+	return RPGI18n.TF("Event light %s: %s", [args.get("event", "this"), RPGI18n.T(str(args.get("mode", "on")))])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var l: Object = ctx.rpg.extension("lighting")
 	if l == null:
-		return RPGResult.error("Set event light: the Lighting plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Set event light: the Lighting plugin is not running."))
 	var target := str(args.get("event", "this"))
 	if target == "" or target == "this":
 		target = ctx.event_id()
 	if target == "" or target == "player":
-		return RPGResult.error("Set event light: choose an event (the player has Set player light).")
+		return RPGResult.error(RPGI18n.T("Set event light: choose an event (the player has Set player light)."))
 	l.set_event_light(ctx.map_id(), target, str(args.get("mode", "on")), {
 		"radius": float(args.get("radius", 3.0)), "colour": args.get("colour", [255, 214, 150, 255]),
 		"intensity": int(args.get("intensity", 100)), "flicker": bool(args.get("flicker", false))})

@@ -89,16 +89,16 @@ static func open_for(p_data: RPGProjectData, p_tileset_id: String, parent: Node)
 
 
 func _init() -> void:
-	title = "Tile settings"
-	ok_button_text = "Close"
+	title = RPGI18n.T("Tile settings")
+	ok_button_text = RPGI18n.T("Close")
 	dialog_hide_on_ok = false
 	min_size = Vector2i(760, 520)
 
 
 func _ready() -> void:
 	_build_ui()
-	add_button("Revert", false, "revert")
-	add_button("Save", false, "save")
+	add_button(RPGI18n.T("Revert"), false, "revert")
+	add_button(RPGI18n.T("Save"), false, "save")
 	custom_action.connect(_on_action)
 	confirmed.connect(_request_close)
 	canceled.connect(_request_close)
@@ -148,8 +148,8 @@ func _build_ui() -> void:
 	var group := ButtonGroup.new()
 	for m in MODES:
 		var b := Button.new()
-		b.text = m[1]
-		b.tooltip_text = m[2]
+		b.text = RPGI18n.T(m[1])
+		b.tooltip_text = RPGI18n.T(m[2])
 		b.toggle_mode = true
 		b.button_group = group
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -197,16 +197,16 @@ func _build_ui() -> void:
 	info.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(info)
 	var copy_btn := Button.new()
-	copy_btn.text = "Copy to selected tiles"
-	copy_btn.tooltip_text = "Copy every setting of the tile clicked last to the tiles picked with Shift/Ctrl-click"
+	copy_btn.text = RPGI18n.T("Copy to selected tiles")
+	copy_btn.tooltip_text = RPGI18n.T("Copy every setting of the tile clicked last to the tiles picked with Shift/Ctrl-click")
 	copy_btn.pressed.connect(copy_to_selection)
 	right.add_child(copy_btn)
 	var reset_btn := Button.new()
-	reset_btn.text = "Reset to default"
-	reset_btn.tooltip_text = "Remove the override of the selected tiles (right-click resets one tile)"
+	reset_btn.text = RPGI18n.T("Reset to default")
+	reset_btn.tooltip_text = RPGI18n.T("Remove the override of the selected tiles (right-click resets one tile)")
 	reset_btn.pressed.connect(reset_selection)
 	right.add_child(reset_btn)
-	right.add_child(_wrapped("Left-click: set or toggle. Shift/Ctrl-click: select. Right-click: reset. Orange corner: overridden.", 210, 0.7))
+	right.add_child(_wrapped(RPGI18n.T("Left-click: set or toggle. Shift/Ctrl-click: select. Right-click: reset. Orange corner: overridden."), 210, 0.7))
 
 	status = Label.new()
 	status.clip_text = true
@@ -217,14 +217,14 @@ func _build_ui() -> void:
 
 func _label(text: String) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = RPGI18n.T(text)
 	return l
 
 
 ## Wrapping label for a vertical box: it gets a fixed width so its wrapped height is sane.
 func _wrapped(text: String, width: int, alpha := 1.0) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = RPGI18n.T(text)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = width
 	l.modulate = Color(1, 1, 1, alpha)
@@ -243,11 +243,11 @@ func load_tileset(id: String) -> void:
 	selection.clear()
 	if id == "":
 		settings = null
-		_message = "No tilesets in the database."
+		_message = RPGI18n.T("No tilesets in the database.")
 	else:
 		settings = RPGTileSettings.open(data, id)
 		_message = "; ".join(PackedStringArray(settings.errors)) if not settings.errors.is_empty() else ""
-		title = "Tile settings: %s" % data.record("tilesets", id).get("name", id)
+		title = RPGI18n.TF("Tile settings: %s", [data.record("tilesets", id).get("name", id)])
 	_rebuild_tabs()
 	_refresh()
 
@@ -258,7 +258,7 @@ func set_edit_mode(m: String) -> void:
 		(mode_buttons[k] as Button).set_pressed_no_signal(k == m)
 	for e in MODES:
 		if e[0] == m:
-			_mode_help.text = e[2]
+			_mode_help.text = RPGI18n.T(e[2])
 	if grid != null:
 		grid.queue_redraw()
 
@@ -271,7 +271,7 @@ func _rebuild_tabs() -> void:
 	_tab_list = layout.tabs
 	columns = int(layout.columns)
 	for t in _tab_list:
-		tabs.add_tab(str(t.label))
+		tabs.add_tab(RPGI18n.T(str(t.label)))
 	for i in _tab_list.size():
 		if str(_tab_list[i].label) == keep:
 			tabs.current_tab = i
@@ -452,7 +452,7 @@ func _on_grid_input(event: InputEvent) -> void:
 				selection.erase(key)
 			else:
 				selection.append(key)
-			_message = "%d tile(s) selected" % selection.size()
+			_message = RPGI18n.TF("%d tile(s) selected", [selection.size()])
 		else:
 			selected_key = key
 			var r := tile_rect(key)
@@ -460,7 +460,7 @@ func _on_grid_input(event: InputEvent) -> void:
 	elif mb.button_index == MOUSE_BUTTON_RIGHT:
 		selected_key = key
 		settings.reset(key)
-		_message = "%s reset to its default" % key
+		_message = RPGI18n.TF("%s reset to its default", [key])
 	else:
 		return
 	grid.accept_event()
@@ -483,7 +483,7 @@ func apply_mode(key: String, uv := Vector2(0.5, 0.5)) -> void:
 		_:
 			if MODE_FLAGS.has(edit_mode):
 				settings.toggle_flag(key, MODE_FLAGS[edit_mode])
-	_message = "%s: %s" % [key, _describe(settings.effective(key))]
+	_message = RPGI18n.TF("%s: %s", [key, _describe(settings.effective(key))])
 
 
 ## Direction bit for a click inside a tile (uv 0..1), or 0 for the centre.
@@ -498,12 +498,12 @@ static func direction_at(uv: Vector2) -> int:
 
 func copy_to_selection() -> void:
 	if settings == null or selected_key == "":
-		_message = "Click the tile to copy from first."
+		_message = RPGI18n.T("Click the tile to copy from first.")
 	elif selection.is_empty():
-		_message = "Shift/Ctrl-click the tiles to copy to."
+		_message = RPGI18n.T("Shift/Ctrl-click the tiles to copy to.")
 	else:
 		settings.copy_to(selected_key, selection)
-		_message = "Copied %s to %d tile(s)" % [selected_key, selection.size()]
+		_message = RPGI18n.TF("Copied %s to %d tile(s)", [selected_key, selection.size()])
 	_refresh()
 
 
@@ -515,7 +515,7 @@ func reset_selection() -> void:
 		keys = [selected_key]
 	for k in keys:
 		settings.reset(str(k))
-	_message = "Reset %d tile(s)" % keys.size()
+	_message = RPGI18n.TF("Reset %d tile(s)", [keys.size()])
 	_refresh()
 
 
@@ -523,7 +523,7 @@ func save() -> Error:
 	if settings == null:
 		return ERR_UNCONFIGURED
 	var err := settings.save()
-	_message = ("Saved %s" % settings.path()) if err == OK else ("Save failed (error %d)" % err)
+	_message = RPGI18n.TF("Saved %s", [settings.path()]) if err == OK else RPGI18n.TF("Save failed (error %d)", [err])
 	_refresh()
 	if err == OK:
 		saved.emit(tileset_id)
@@ -534,7 +534,7 @@ func revert() -> void:
 	if settings == null:
 		return
 	settings.revert()
-	_message = "Reverted to the saved file"
+	_message = RPGI18n.T("Reverted to the saved file")
 	_refresh()
 
 
@@ -552,7 +552,7 @@ func _on_pick(i: int) -> void:
 		for j in picker.item_count:
 			if str(picker.get_item_metadata(j)) == tileset_id:
 				picker.select(j)
-		_message = "Save or revert the changes to '%s' first." % tileset_id
+		_message = RPGI18n.TF("Save or revert the changes to '%s' first.", [tileset_id])
 		_refresh()
 		return
 	load_tileset(id)
@@ -564,11 +564,11 @@ func _request_close() -> void:
 		queue_free()
 		return
 	var ask := ConfirmationDialog.new()
-	ask.title = "Unsaved tile settings"
-	ask.dialog_text = "Save the changes to the tileset '%s' before closing?" % _tileset_name()
-	ask.ok_button_text = "Save"
-	ask.cancel_button_text = "Keep editing"
-	ask.add_button("Discard", true, "discard")
+	ask.title = RPGI18n.T("Unsaved tile settings")
+	ask.dialog_text = RPGI18n.TF("Save the changes to the tileset '%s' before closing?", [_tileset_name()])
+	ask.ok_button_text = RPGI18n.T("Save")
+	ask.cancel_button_text = RPGI18n.T("Keep editing")
+	ask.add_button(RPGI18n.T("Discard"), true, "discard")
 	ask.confirmed.connect(func() -> void:
 		save()
 		ask.queue_free()
@@ -602,7 +602,7 @@ static func tile_label(key: String) -> String:
 	var kind := {"terrain": "Autotile", "water": "Water autotile", "lower": "Lower tile", "upper": "Upper tile", "anim": "Animated tile",
 		"a1": "A1 autotile", "a2": "A2 autotile", "a3": "A3 autotile", "a4": "A4 autotile", "a5": "A5 tile",
 		"b": "B tile", "c": "C tile", "d": "D tile", "e": "E tile", "autotile": "Autotile", "tile": "Tile"}.get(m.get_string(1), m.get_string(1).capitalize())
-	return "%s %d" % [kind, int(m.get_string(2))]
+	return RPGI18n.TF("%s %d", [RPGI18n.T(str(kind)), int(m.get_string(2))])
 
 
 func _refresh() -> void:
@@ -615,23 +615,23 @@ func _refresh() -> void:
 	if selected_key != "" and settings.has_key(selected_key):
 		var eff := settings.effective(selected_key)
 		var def := settings.default_settings(selected_key)
-		var lines := ["%s  (%s)" % [tile_label(selected_key), selected_key], _describe(eff)]
+		var lines := [RPGI18n.TF("%s  (%s)", [tile_label(selected_key), selected_key]), _describe(eff)]
 		if settings.is_overridden(selected_key):
-			lines.append("Overridden. Default: " + _describe(def))
+			lines.append(RPGI18n.T("Overridden. Default: ") + _describe(def))
 		else:
-			lines.append("Default value")
+			lines.append(RPGI18n.T("Default value"))
 		if settings.review.has(selected_key):
-			lines.append("Default was guessed from the pixels; check it.")
+			lines.append(RPGI18n.T("Default was guessed from the pixels; check it."))
 		info.text = "\n".join(PackedStringArray(lines))
 	else:
-		info.text = "Click a tile."
+		info.text = RPGI18n.T("Click a tile.")
 	if not selection.is_empty():
-		info.text += "\n\nSelected for copy: " + ", ".join(PackedStringArray(selection))
+		info.text += "\n\n" + RPGI18n.T("Selected for copy: ") + ", ".join(PackedStringArray(selection))
 	var overridden := 0
 	for k in settings.tiles():
 		if settings.is_overridden(str(k)):
 			overridden += 1
-	var s := "%s  |  %d overridden tile(s)%s" % [settings.path(), overridden, "  |  unsaved changes" if settings.dirty else ""]
+	var s := RPGI18n.TF("%s  |  %d overridden tile(s)%s", [settings.path(), overridden, RPGI18n.T("  |  unsaved changes") if settings.dirty else ""])
 	if _message != "":
 		s += "  |  " + _message
 	status.text = s
@@ -643,13 +643,13 @@ static func _describe(s: Dictionary) -> String:
 	for d in [[RPGTileSettings.DIR_UP, "up"], [RPGTileSettings.DIR_DOWN, "down"], [RPGTileSettings.DIR_LEFT, "left"], [RPGTileSettings.DIR_RIGHT, "right"]]:
 		if p & d[0]:
 			dirs.append(d[1])
-	var pass_text := "passable" if p == RPGTileSettings.ALL_DIRS else ("blocked" if p == 0 else "only " + "/".join(PackedStringArray(dirs)))
+	var pass_text := RPGI18n.T("passable") if p == RPGTileSettings.ALL_DIRS else (RPGI18n.T("blocked") if p == 0 else RPGI18n.T("only ") + "/".join(PackedStringArray(dirs)))
 	var flags := []
 	var f := int(s.get("flags", 0))
 	for e in [[RPGTilesetBuilder.FLAG_STAR, "star"], [RPGTilesetBuilder.FLAG_BUSH, "bush"], [RPGTilesetBuilder.FLAG_COUNTER, "counter"], [RPGTilesetBuilder.FLAG_LADDER, "ladder"], [RPGTilesetBuilder.FLAG_DAMAGE, "damage"], [RPGTilesetBuilder.FLAG_WALL, "wall"], [RPGTilesetBuilder.FLAG_EDGE, "edge"]]:
 		if f & e[0]:
 			flags.append(e[1])
-	return "%s, %s, terrain %d" % [pass_text, ", ".join(PackedStringArray(flags)) if not flags.is_empty() else "no flags", int(s.get("terrain", 0))]
+	return RPGI18n.TF("%s, %s, terrain %d", [pass_text, ", ".join(PackedStringArray(flags)) if not flags.is_empty() else RPGI18n.T("no flags"), int(s.get("terrain", 0))])
 
 
 # --- drawing -------------------------------------------------------------------------------------

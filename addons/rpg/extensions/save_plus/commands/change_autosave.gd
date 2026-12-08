@@ -18,6 +18,6 @@ func summary(args: Dictionary) -> String:
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var sp: Object = ctx.rpg.extension("save_plus")
 	if sp == null:
-		return RPGResult.error("Change autosave: the Save & autosave plus plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Change autosave: the Save & autosave plus plugin is not running."))
 	sp.set_disabled(not bool(args.get("enabled", true)))
 	return RPGResult.ok()

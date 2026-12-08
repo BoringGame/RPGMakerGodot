@@ -13,7 +13,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Input Number: [%s], %d digits" % [args.get("variable", "?"), int(args.get("digits", 3))]
+	return "Input Number: [%s], %d %s" % [args.get("variable", "?"), int(args.get("digits", 3)), RPGI18n.T("digits")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

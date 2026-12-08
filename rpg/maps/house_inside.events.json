@@ -4,7 +4,7 @@
 	"events": [
 		{
 			"id": "exit",
-			"name": "Transfer",
+			"name": "传送",
 			"position": [5, 9],
 			"notes": "",
 			"pages": [
@@ -46,7 +46,7 @@
 		},
 		{
 			"id": "house_chest",
-			"name": "Treasure",
+			"name": "宝箱",
 			"position": [2, 7],
 			"notes": "",
 			"pages": [
@@ -87,7 +87,7 @@
 						},
 						{
 							"type": "show_text",
-							"text": "Found 100 gold!"
+							"text": "找到了 100 金币！"
 						},
 						{
 							"type": "set_self_switch",
@@ -146,7 +146,7 @@
 		},
 		{
 			"id": "bed",
-			"name": "Bed",
+			"name": "床",
 			"position": [9, 3],
 			"notes": "",
 			"pages": [
@@ -155,13 +155,13 @@
 						{
 							"type": "show_text",
 							"face": null,
-							"text": "A soft bed. Rest a while?"
+							"text": "松软的床。要休息一会儿吗？"
 						},
 						{
 							"type": "show_choices",
 							"choices": [
 								{
-									"label": "Sleep",
+									"label": "睡觉",
 									"then": [
 										{
 											"type": "fade_out",
@@ -189,12 +189,12 @@
 										{
 											"type": "show_text",
 											"face": null,
-											"text": "You feel refreshed."
+											"text": "你感到神清气爽。"
 										}
 									]
 								},
 								{
-									"label": "Not now",
+									"label": "以后再说",
 									"then": []
 								}
 							]
@@ -220,7 +220,7 @@
 		},
 		{
 			"id": "mira",
-			"name": "Mira",
+			"name": "米拉",
 			"position": [3, 5],
 			"notes": "",
 			"pages": [
@@ -228,12 +228,12 @@
 					"commands": [
 						{
 							"type": "show_text",
-							"name": "Mira",
+							"name": "米拉",
 							"face": {
 								"index": 1,
 								"sheet": "hero_face"
 							},
-							"text": "I'm Mira, the elder's apprentice. You're going after the goblin? Then I'm coming too!"
+							"text": "我是米拉，长者的学徒。你要去对付哥布林？那我也去！"
 						},
 						{
 							"type": "change_party",
@@ -249,7 +249,7 @@
 						{
 							"type": "show_text",
 							"face": null,
-							"text": "\\C[3]Mira joined the party!\\C[0]"
+							"text": "\\C[3]米拉加入了队伍！\\C[0]"
 						},
 						{
 							"type": "erase_event"
@@ -300,5 +300,6 @@
 				}
 			]
 		}
-	]
+	],
+	"retired_ids": ["house_inside_treasure"]
 }

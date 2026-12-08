@@ -705,7 +705,7 @@ func test_w11_screen_masks_greys_and_makes() -> void:
 	var s: Node = env.rpg.ui.scene_stack[-1]
 	assert_true(s.has_method("make_current"), "the crafting screen is open")
 	var texts: Array = s.list.items.map(func(it): return str(it.text))
-	assert_eq(texts, ["??????", "Iron Sword"], "unknown recipe masked")
+	assert_eq(texts, ["??????", "铁剑"], "unknown recipe masked")
 	assert_false(bool(s.list.items[0].enabled))
 	assert_false(bool(s.list.items[1].enabled), "no bronze sword: greyed out")
 	assert_eq(str(s.info.get_node("Count_potion").text), "%d/2" % st.item_count("potion"))
@@ -722,7 +722,7 @@ func test_w11_screen_masks_greys_and_makes() -> void:
 	var node: Node = env.rpg.ui.open_scene(c.SCREEN)
 	node.start({}, {"rpg": env.rpg})
 	await frames(2)
-	assert_eq(str(node.list.items[0].text), "Hi-Potion")
+	assert_eq(str(node.list.items[0].text), "高级治疗药水")
 	assert_true(bool(node.list.items[0].enabled))
 	node.handle_action("ok")
 	assert_eq(node.mode, "quantity")
@@ -732,7 +732,8 @@ func test_w11_screen_masks_greys_and_makes() -> void:
 	node.handle_action("ok")
 	assert_eq(st.item_count("hi_potion"), 2)
 	assert_eq(node.made, [{"kind": "items", "id": "hi_potion", "count": 2}])
-	assert_true(str(node.help.text).contains("Made Hi-Potion x2"))
+	var made_text := str(node.help.text)
+	assert_true(made_text.contains(str(env.rpg.data.record("items", "hi_potion").name)) and made_text.contains("2"), made_text)
 	# Mouse: hovering the second row moves the cursor.
 	var row1: Rect2 = node.local_xform(node.list) * node.list.item_rect(1)
 	var move := InputEventMouseMotion.new()

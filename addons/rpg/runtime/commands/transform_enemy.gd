@@ -24,14 +24,14 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	var what := str(args.get("into", ""))
-	var label := "Transform Enemy: enemy #%d%s" % [int(args.get("enemy", 1)), (" -> " + what) if what != "" else ""]
+	var label := "Transform Enemy: %s #%d%s" % [RPGI18n.T("enemy"), int(args.get("enemy", 1)), (" -> " + what) if what != "" else ""]
 	match str(args.get("hp", "keep")):
 		"percent":
-			label += " (HP % kept)"
+			label += RPGI18n.T(" (HP % kept)")
 		"refill":
-			label += " (HP refilled)"
+			label += RPGI18n.T(" (HP refilled)")
 	if bool(args.get("clear_states", false)):
-		label += ", states removed"
+		label += RPGI18n.T(", states removed")
 	return label
 
 

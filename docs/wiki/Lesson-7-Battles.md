@@ -1,153 +1,153 @@
-# Lesson 7: Battles
+# 第 7 课：战斗
 
-In this lesson you make a monster, put it in an enemy group, make it appear in the grass, and set up a boss fight from an event. Then you choose how battles look and play: front or side view, and turn based, ATB or CTB.
+这一课我们做一个怪物，把它放进敌群，让它在草丛里出现，再从一个事件启动一场 Boss 战。之后我们来选战斗的外观和玩法：正面视角还是侧面视角，回合制、ATB 还是 CTB。
 
-## 1. A monster
+## 1. 一个怪物
 
-On the Database's **Enemies** tab, press **New**: `wolf`, *Wolf*.
+在数据库的**敌人**页点 **新建**：`wolf`，*狼*。
 
-![Database > Enemies](images/editor_db_enemies.png)
+![数据库 > 敌人](images/editor_db_enemies.png)
 
-- **Battler**: the picture (from the `Monster` folder) and a **Hue** to recolour it, so one picture can make several monsters.
-- **Level** and **Stats**: HP, SP and the rule system's stats.
-- **Experience** and **Gold** won.
-- **Item drops**: items with a chance %.
-- **Action patterns**: what it does. Each row is a skill (or one of the 2003 basic actions: *attack*, *double attack* — two hits, *guard*, *observe* — a message and nothing else, *charge up* — the next attack hits harder, *self destruct* — the monster's remaining HP as damage to the party, then it falls, *escape* — it leaves the battle and its rewards, or *transform* — it becomes the enemy picked under **Becomes**), a **Rating** (1–10: higher is chosen more often), and a **Condition**: *Always*, a **Turn** (and then every N turns), its **Own HP %** or **Own MP %** as a range (**From %** to **To %**, both ends counting: 30 to 70 is "heal only while its HP is between 30% and 70%", 0 to 50 is "at half HP or less"), *Has a state* (say, cure itself when poisoned), the **Party level** (the highest level in the party, at least N, as RPG Maker VX / VX Ace / MV mean it; *Average* is 2000 / 2003's), **Monsters present** (how many of its own side are still up — "flee when alone"), a **Variable**, or a **Switch**. MP compares the spell resource as a percent, like the MP battle-event condition. Optionally **Switch ON / Switch OFF**: switches turned on or off the moment the action is used — 2003's way of chaining phases ("after using Charge Up, switch 12 ON enables the big attack").
-- **Traits**: element rates (weak to fire), state resistances and so on.
+- **战斗图**：图片（来自 `Monster` 文件夹）以及用来换色的**色相**，这样一张图能做出好几种怪物。
+- **等级** 与 **数值**：HP、SP 以及规则系统定义的各项数值。
+- **经验** 与 **金钱**：击败后获得。
+- **掉落物品**：物品及其概率百分比。
+- **行动模式**：它会做什么。每一行是一个技能（或 2003 的基本行动之一：*攻击*、*连续攻击*——打两下、*防御*、*观察*——只显示一条消息、*蓄力*——下一次攻击更狠、*自爆*——用怪物剩余 HP 作为对队伍的伤害然后它倒下、*逃跑*——它带着自己的奖励离开战斗、*变身*——变成 **变身为** 里选定的敌人），再加上一个**权重**（1–10，越高越常被选中）和一个**条件**：*始终*、**回合**（以及之后每 N 回合）、自身 **HP %** 或 **MP %** 范围（**从 %** 到 **%**，两端都含：30 到 70 表示“只在 HP 处于 30%–70% 之间时治疗”，0 到 50 表示“半血及以下”）、*拥有状态*（比如中毒时给自己解毒）、**队伍等级**（队伍中的最高等级，至少为 N，含义同 RPG Maker VX / VX Ace / MV；*平均* 是 2000/2003 的含义）、**场上怪物数**（本方还剩几个——用于“落单就逃”）、一个**变量**，或一个**开关**。MP 按百分比比较法术资源，与 MP 战斗事件条件相同。可选的 **开关 ON / 开关 OFF**：在使用该行动的瞬间打开或关闭的开关——这是 2003 用来串联阶段的方式（“使用蓄力后，打开 12 号开关以启用大招”）。
+- **特性**：属性倍率（弱火）、状态抗性等等。
 
-## 2. An enemy group
+## 2. 一个敌群
 
-Monsters fight in **enemy groups** (RPG Maker's *troops*). On **Enemy groups**, press **New**:
+怪物在**敌群**（RPG Maker 的 *troops*）中战斗。在**敌群**页点 **新建**：
 
-![Database > Enemy groups](images/editor_db_enemy_groups.png)
+![数据库 > 敌群](images/editor_db_enemy_groups.png)
 
-1. **+ Add enemy** adds the selected enemy to the picture of the battle screen. Drag enemies to place them; **Auto-arrange** spaces them evenly. The *Backdrop* menu only changes the preview.
-2. **Autoname** names the group after its members (*Wolf x2*).
-3. **Can escape**: whether the party can run.
-4. **Appears later** on a member keeps it out of the battle at the start. A battle event brings it in with **Enemy Appear** (section 5).
-5. **Appear %** on a member gives it a chance to miss the fight (RPG Maker's random appearance), so an ambush varies from fight to fight. One that misses behaves exactly like *Appears later* — **Enemy Appear** can still bring it in — and at least one member always fights.
-6. **Battle test** on this tab starts this fight at once in a game window (save first). *Game > Battle test…* on the RPG tab lets you choose the group, the party and their levels.
+1. **+ 添加敌人** 把选中的敌人加到战斗画面里。拖动敌人来摆放；**自动排列** 会把它们均匀分布。*背景* 菜单只改变预览。
+2. **自动命名** 会用成员给它起名（*狼 x2*）。
+3. **可逃跑**：队伍是否能逃走。
+4. 成员的 **稍后出现** 让它在战斗开始时不在场，战斗事件可用 **敌人出现**（第 5 节）把它叫进来。
+5. 成员的 **出现率 %** 让它有概率缺席这场战斗（RPG Maker 的随机出现），这样每次伏击的阵容都不一样。缺席的成员行为与 *稍后出现* 完全一致——**敌人出现** 仍能把它们叫上场——并且至少会有一个成员参战。
+6. 本页的 **战斗测试** 会在游戏窗口中立刻开始这场战斗（先存档）。RPG 标签页的 *游戏 > 战斗测试…* 可以让你选择敌群、队伍及其等级。
 
-## 3. Random encounters
+## 3. 随机遇敌
 
-Open your map's **Properties** (right-click it in the map tree):
+打开地图的**属性**（在地图树中右键地图）：
 
-- **Encounter steps (average)**: about how many steps between battles.
-- **Encounters > Add enemy group**: the group, a **weight** (a group with weight 20 appears twice as often as one with 10) and, if you like, the **regions** where it appears. Paint those region numbers in Region mode ([Lesson 1](Lesson-1-Your-First-Map.md)); a group with no regions appears anywhere on the map.
+- **遇敌步数（平均）**：大约多少步遇到一次战斗。
+- **遇敌 > 添加敌群**：敌群、一个**权重**（权重 20 的敌群出现频率是权重 10 的两倍），以及可选的**区域**——它出现在哪些区域。在区域模式里涂出这些区域编号（[第 1 课](Lesson-1-Your-First-Map.md)）；不指定区域的敌群会出现在地图任何地方。
 
-When a random battle starts there is a small chance of a **preemptive** attack (the party moves first) or a **surprise** attack (the enemies do): 5% and 3% when the party's average agility is at least the enemies', else 3% and 5%.
+随机战斗开始时，有小概率发生**先制**攻击（队伍先动）或**突袭**（敌人先动）：队伍平均敏捷不低于敌人时为 5% 和 3%，否则为 3% 和 5%。
 
-The **party abilities** (VX Ace / MV) bend these rules: a trait any party member carries — on an actor, class, equipment or state — applies to the whole party. *Encounter Half* doubles the steps between battles, *Encounter None* stops random battles entirely, *Cancel Surprise* removes the ambush chance and *Raise Preemptive* quadruples the first-strike one. One member carrying the trait is enough.
+**队伍能力**（VX Ace / MV）会改变这些规则：任何队员携带的特性——来自角色、职业、装备或状态——都会作用于整个队伍。*遇敌减半* 让战斗间隔步数翻倍，*不遇敌* 完全关闭随机战斗，*无效化突袭* 去掉被伏击的概率，*提高先制* 把先手概率提高到四倍。只要有一名队员带着该特性就够了。
 
-**Battle start chances** (Database > System) add the RPG Maker 2003 openings on top of that, each with a percent chance on a random encounter:
+**战斗开始概率**（数据库 > 系统）在此基础上叠加 RPG Maker 2003 的开场方式，每种都设定一个在随机遇敌时生效的百分比：
 
-| Start | Gauges | Formation |
+| 开场 | 计量条 | 阵型 |
 | --- | --- | --- |
-| Initiative | party full, enemies empty | unchanged, "*The party strikes first!*" |
-| Back attack | enemies full, party empty | the group is mirrored and faces the other way |
-| Surround | party full, enemies empty | the group packs around the middle |
-| Pincer | enemies full, party empty | the group splits to both flanks — and there is no escaping |
+| 先制 | 我方满、敌方空 | 不变，“*队伍抢先出手！*” |
+| 背后攻击 | 敌方满、我方空 | 敌群镜像并朝向另一边 |
+| 包围 | 我方满、敌方空 | 敌群向中间聚拢 |
+| 夹击 | 敌方满、我方空 | 敌群分到两侧——而且无法逃跑 |
 
-The chances share one roll (in the order above) and the rest of the encounters start normally. All 0 (the default): the preemptive / surprise roll above runs instead, so an existing game keeps its behavior. A map can override the chances for itself (**Map properties > Override battle start chances**), and a map's `encounters.start_odds_regions` swaps them per region — `{"regions": [3, 7], "odds": {"pincer": 100}}` for pincers in the mountains; an empty `regions` list is the catch-all for everywhere else. Gauges matter under ATB / CTB; in a turn-based battle initiative and surround play like a preemptive strike, a back attack and a pincer like a surprise attack.
+这些概率共用一次抽取（按上表顺序），其余遇敌则按常规开始。全部为 0（默认值）时，改用上面的先制/突袭抽取，因此已有的游戏行为保持不变。地图可以覆盖自身的概率（**地图属性 > 覆盖战斗开始概率**），地图的 `encounters.start_odds_regions` 还能按区域替换——`{"regions": [3, 7], "odds": {"pincer": 100}}` 表示山中必定夹击；空的 `regions` 列表是其余所有地方的兜底。计量条在 ATB / CTB 下才有意义；在回合制战斗中，先制和包围等同于先制攻击，背后攻击和夹击等同于突袭。
 
-**Change Encounter** turns random battles off and on (for example during a cutscene).
+**遇敌开关** 用于开关随机战斗（例如过场动画期间）。
 
-## 4. A boss fight from an event
+## 4. 从一个事件触发 Boss 战
 
 ```
-◆ Text: Goblin King: You'll never take my crown!
-◆ Battle Processing: goblin_boss   (Can escape: off, Continue when lost: on)
-  If won
-    ◆ Text: The Goblin King falls...
-    ◆ Control Self Switch: A = ON
-  If lost
-    ◆ Text: You wake up back in the village.
-    ◆ Transfer Player: village (10, 8)
-    ◆ Recover All: whole party
+◆ 文本：哥布林王：你休想夺走我的王冠！
+◆ 战斗处理：goblin_boss   （可逃跑：关，失败后继续：开）
+  胜利时
+    ◆ 文本：哥布林王倒下了……
+    ◆ 独立开关操作：A = ON
+  失败时
+    ◆ 文本：你在村里醒来。
+    ◆ 场所移动：village (10, 8)
+    ◆ 完全恢复：全体队伍
 ```
 
-**Battle Processing** options:
+**战斗处理**的选项：
 
-| Option | Meaning |
+| 选项 | 含义 |
 | --- | --- |
-| Enemy group source | Who you fight: *Enemy group* picks one here, *Enemy group named by a variable* fights the group whose ID the variable holds (checked when the battle starts), and *Random encounter* rolls this map's own encounter list, exactly as a step-triggered battle would |
-| Can escape | Allows *Escape*; adds an *If escaped* branch |
-| Continue when lost | Without it, losing is game over; with it, the *If lost* branch runs |
-| Battle scene | Empty for the default battle, or your own scene (see [For programmers](For-Programmers.md)) |
-| Background | Empty for the map's battle background |
-| Advantage | Normal, preemptive, surprise, or one of the [2003 starts](#3-random-encounters): initiative, back attack, surround, pincer — a pincer also blocks escaping |
-| Store outcome in | A variable that gets the result |
+| 敌群来源 | 与谁战斗：*敌群* 在这里选一个；*由变量指定敌群* 与变量所存 ID 对应的敌群战斗（在战斗开始时检查）；*随机遇敌* 则按本图的遇敌列表抽取，与踩步触发的战斗完全一致 |
+| 可逃跑 | 允许*逃跑*；并增加 *逃跑时* 分支 |
+| 失败后继续 | 不勾选时失败即游戏结束；勾选后执行 *失败时* 分支 |
+| 战斗场景 | 留空为默认战斗，也可以填你自己的场景（见[面向程序员](For-Programmers.md)） |
+| 背景 | 留空则使用地图的战斗背景 |
+| 优势 | 普通、先制、突袭，或[2003 的开场方式](#3-random-encounters)之一：先制、背后攻击、包围、夹击——夹击同时会禁止逃跑 |
+| 结果存入 | 一个接收结果的变量 |
 
-**The defeat handler** (Database > System): when the party loses a battle *Continue when lost* is off for, a **Defeat handler** common event takes the place of Game Over — an inn, a "*you blacked out and crawled back*" scene. An optional **Defeat transfer** carries the party to a map first (with **Defeat facing**), then the common event runs and the event that started the battle goes on as though nothing happened. Without a handler, losing is Game Over as usual. The same handler answers a wipe on the map: a **Change HP** with *Allow knockout* (a trap) or a **Change State** that leaves the whole party down is Game Over, or the handler when there is one.
+**战败处理**（数据库 > 系统）：当队伍在未勾选 *失败后继续* 的战斗中失败时，一个**战败处理**公共事件会取代 Game Over——可以是旅店，也可以是一段“你昏了过去，爬了回来”的戏。可选的**战败传送**会先把队伍送到某张地图（并设定**战败朝向**），然后运行该公共事件，而启动战斗的那个事件会像什么都没发生一样继续。没有处理事件时，失败照旧是 Game Over。同一个处理事件也应对地图上的全灭：带 *允许击倒* 的 **增减 HP**（陷阱）或让全队倒下的 **状态操作** 都是 Game Over，若有处理事件则交给它。
 
-## 5. Battle events
+## 5. 战斗事件
 
-An enemy group's **Battle events** run *during* its battles: a boss that taunts at turn 3, calls for help below half HP, or a story fight that ends after five turns.
+敌群的**战斗事件**在其战斗*过程中*运行：第 3 回合嘲讽的 Boss、半血以下呼救的敌人，或者五回合后结束的剧情战。
 
-Each battle event page has **Conditions** (turn number, *turn end*, an enemy's HP or MP, an actor's HP or MP, an enemy's or actor's own turns taken, a command an actor used this turn, a switch, a variable), a **Span** (*once per battle*, *once per turn*, or *every check*), a priority, and **Commands**. All the usual commands work: messages, switches, Change HP / SP, Change State, music, and so on. **Tint Screen**, **Flash Screen** and **Shake Screen** act on the battle itself — the tint colours the backdrop and the battlers (not the message and status windows), the flash and the shake move the field — and the battle's screen state ends with the fight: the map's tint, flashes and shakes wait underneath and come back exactly as they were. Conditions combine with AND: a page runs only when all of them hold. *Turn end* is true only at the moment a turn ends (under ATB / CTB, when every battler has had one turn), so a page with that condition runs its commands after each turn — poison damage, regrowth, a boss gathering power.
+每个战斗事件页都有**条件**（回合数、*回合结束*、某敌人的 HP 或 MP、某角色的 HP 或 MP、某敌人或角色自身的行动回合数、某角色本回合使用的指令、一个开关、一个变量）、**持续方式**（*每场战斗一次*、*每回合一次* 或 *每次检查*）、优先级和**指令**。常用指令都能用：消息、开关、增减 HP / SP、状态操作、音乐等等。**色调调整**、**闪烁画面** 和 **震动画面** 作用于战斗本身——色调会给背景和战斗者染色（不包含消息与状态窗口），闪烁和震动会移动战场——战斗的画面状态随战斗结束而结束：地图的色调、闪烁和震动在下面等着，并以原样恢复。条件之间是“与”的关系：一个页面只有在全部成立时才运行。*回合结束* 只在回合结束的那一刻为真（ATB / CTB 下是每个战斗者都行动过一次时），所以带该条件的页面会在每回合结束后执行指令——毒伤、再生、Boss 蓄力。
 
-The **turn number** counts as RPG Maker's does. It is 0 while the battle opens and while the first commands are entered, and goes up by one each time a turn's actions begin. So a page with *Turn 0* runs as the battle opens, before the first command (an opening taunt, a boss raising its barrier), and a page with *Turn 1* runs once the first commands are entered, just before the first action. *Then every* repeats a page: *Turn 1, then every 2* is turns 1, 3, 5 and so on. With the Classic rules *Turn 0, then every 2* includes the opening (0, 2, 4, …), as in RPG Maker 2000 and 2003; with the VX Ace rules a repeating page never runs at the opening (2, 4, 6, …), as in VX Ace and MV. Under ATB and CTB the opening is turn 0 as well, and turn 1 starts right after it. Older versions of the kit ran a *Turn 1* page as the battle opened: set such a page to *Turn 0* if it should still come before the first command.
+**回合数**的算法与 RPG Maker 一致。战斗开场时以及输入第一批指令期间为 0，每当一回合的行动开始时加一。因此 *第 0 回合* 的页面会在战斗开场、第一条指令之前运行（开场嘲讽、Boss 举起护盾），*第 1 回合* 的页面会在第一批指令输入完毕、第一次行动之前运行。*之后每隔* 用来重复页面：*第 1 回合，之后每 2 回合* 就是第 1、3、5…回合。Classic 规则下 *第 0 回合，之后每 2 回合* 包含开场（0、2、4…），与 RPG Maker 2000/2003 一致；VX Ace 规则下重复页面从不在开场运行（2、4、6…），与 VX Ace 和 MV 一致。ATB 和 CTB 下开场同样是第 0 回合，第 1 回合紧接着开始。较早版本的工具包会在战斗开场时运行 *第 1 回合* 的页面：如果这类页面仍应在第一条指令之前运行，请把它改成 *第 0 回合*。
 
-The *turns taken* conditions count each battler's own turns, not the battle's: a battler that lost its turn to a state still counts it (the battle scene's *Span* still follows the battle turn). *Command used* holds when the actor took that action — *Attack*, *Skill* (optionally one skill), *Item*, *Guard*, *Escape*, *Row*, or an *Event* command — during the current battle turn, which pairs well with a page that answers a specific skill. An Event command (2003's *Link to Event*: an entry in the actor's or class's [Battle commands](Lesson-6-The-Database.md) list) matches by its own id — so a command with the id `transform` is caught by both `transform` and `event` — which is how a boss answers the hero's special move with a cutscene mid-fight. MP conditions compare the spell resource as a percent (SP in the classic ruleset, MP in VX Ace); in a ruleset with no second resource they never hold.
+*已行动回合* 类条件统计的是每个战斗者自己的回合，而不是战斗的回合：因状态而失去回合的战斗者仍然计数（战斗场景的 *持续方式* 仍按战斗回合走）。*使用的指令* 在该角色于当前战斗回合中执行了该行动时为真——*攻击*、*技能*（可指定某个技能）、*物品*、*防御*、*逃跑*、*队列*，或 *事件* 指令——很适合与响应特定技能的页面配合。事件指令（2003 的 *链接事件*：角色或职业[战斗指令](Lesson-6-The-Database.md)列表中的一项）按其自身 id 匹配——所以 id 为 `transform` 的指令会被 `transform` 和 `event` 同时捕获——Boss 就是这样在战斗中用一段过场回应主角的绝招。MP 条件按百分比比较法术资源（经典规则下是 SP，VX Ace 下是 MP）；在没有第二种资源的规则系统里它们永远不成立。
 
-In battle events (and common events they call), **Conditional Branch** gains RM2000/2003's battle checks alongside its usual ones: the turn, an enemy's HP and an actor's HP, plus *Actor can act* (present and not held back by a state), *Enemy can act*, and *Enemy is the target* — true when the action that just ran targeted that enemy alone. They are false with a warning anywhere else.
+在战斗事件（以及它们调用的公共事件）中，**条件分支** 除了常规条件外，还获得了 RM2000/2003 的战斗检查：回合数、某敌人的 HP 与某角色的 HP，以及 *角色可行动*（在场且未被状态限制）、*敌人可行动* 和 *敌人是目标*——当刚刚执行的行动只以该敌人为目标时为真。在其他场合它们为假并给出警告。
 
-**Enemy Appear** (in the *Scenes* category) brings in a member marked *Appears later*. Its picture fades in and "*Slime B appears!*" shows. Pick the enemy by its number in the group (the number on the battle picture), or *Every hidden enemy*. From then on it fights and can be targeted like the others.
+**敌人出现**（在 *场景* 分类中）会把标记为 *稍后出现* 的成员叫上场。它的图像淡入，并显示“*史莱姆 B 出现了！*”。可以按敌群中的编号（战斗图上的数字）选择敌人，或选 *所有隐藏敌人*。此后它就像其他敌人一样参战并可被攻击。
 
-The party commands reach the other side too: **Change HP / SP**, **Change State** and **Recover All** take an enemy target (*Enemy #* by its number in the group, or *Entire troop*). A change that defeats an enemy collapses it, counts it as defeated and gives its rewards; Change State respects the state's resist rates unless *Ignore resist rates* is on, and the display refreshes by itself.
+队伍指令也能作用到另一边：**增减 HP / SP**、**状态操作** 和 **完全恢复** 都可以指定敌人目标（按敌群中的编号选 *敌人 #*，或选 *全体敌人*）。导致敌人被击败的变化会让它倒下、计为已击败并给出奖励；“状态操作”会遵守状态的抗性倍率，除非勾选 *无视抗性倍率*；显示会自动刷新。
 
-**End Battle** (also in *Scenes*) stops the fight at once: *Abort* ends it like an escape with no rewards (RPG Maker's Abort Battle), *Win* takes the victory (with or without rewards) and *Lose* takes the defeat. The Battle Processing command that started the fight continues down the matching branch.
+**强制结束战斗**（同样在 *场景* 分类）立刻终止战斗：*中止* 像逃跑一样结束且没有奖励（RPG Maker 的“中止战斗”），*胜利* 走胜利流程（可带或不带奖励），*失败* 走失败流程。启动战斗的“战斗处理”指令会沿对应的分支继续。
 
-**Transform Enemy** turns one of the group's members into a different enemy. It keeps its slot — its number in the group, its position on the battle screen, its *Appears later* flag (a hidden member transforms and stays hidden) and the *A*/*B* suffix of a duplicated enemy — while its stats, actions, graphic and rewards come from the new enemy. Pick what happens to its HP: *Keep* carries it over (clamped to the new maximum, so a goblin with 150 HP turned into a 40 HP slime starts at 40), *Keep percentage* carries its share of the maximum over, or *Start at full* refills it. States are kept unless *Remove its states* is on. Enemy HP conditions and victory rewards measure the new enemy from then on.
+**敌人变身** 会把敌群中的某个成员变成另一种敌人。它保留自己的位置——在敌群中的编号、在战斗画面上的位置、*稍后出现* 标记（隐藏成员变身之后仍然隐藏），以及复制出来的敌人的 *A*/*B* 后缀——而数值、行动、图像和奖励来自新敌人。HP 的处理方式可选：*保持* 直接沿用（并限制在新上限之内，所以一只 150 HP 的哥布林变成 40 HP 的史莱姆后从 40 开始）、*保持百分比* 按最大值比例沿用，或 *恢复全满*。状态默认保留，除非勾选 *移除其状态*。此后敌人的 HP 条件和胜利奖励都按新敌人计算。
 
-**Force Flee** (2003) makes someone run instead: *Enemy #* or *Every enemy* — a fled enemy leaves the battle, takes nothing from the fight and gives no rewards, and when the last one goes the battle is won — or *The party*, which ends the battle as an escape with no chance roll, even when the group says *Can escape* is off. Useful for a monster that bolts at low HP, or a story fight the party is meant to lose without a game over.
+**强制逃跑**（2003）让某人逃跑：*敌人 #* 或 *所有敌人*——逃跑的敌人离开战斗、不再参与也不再给奖励，最后一个离开时战斗即获胜——或 *队伍*，这会以逃跑方式结束战斗且无需掷骰，即使敌群设置的是 *可逃跑* 关闭。适合低血就跑的怪物，或者一场本就该让队伍输掉但不应 Game Over 的剧情战。
 
-**Force Action** makes a battler use a skill or an item: a boss's signature move every third turn, a counterattack the moment it is hit, a story beat where the knight shields the princess. The subject is any member of the group (by its number) or any actor in the party; it does not need to know the skill, only the SP for it. Aim at its *last target*, a *random* one, or a number in the target row. *Right now* performs the action at once, outside the turn order — nobody's turn or gauge is used. *At its next turn* queues it instead: the battler uses that action when its turn comes (the player is not asked for it, and a timed battle's gauge is spent as usual). A subject that cannot act — dead, hidden or restricted — skips the command quietly, as in RPG Maker.
+**强制行动** 让某个战斗者使用技能或物品：Boss 每三回合的招牌大招、被击中瞬间的反击、骑士为公主挡下攻击这样的剧情点。主体可以是敌群中的任意成员（按编号）或队伍中的任意角色；它不需要会这个技能，只需要够用的 SP。目标可以是它的*上一个目标*、*随机* 一个，或目标行中的某个编号。*立即* 会在回合顺序之外当场执行——不占用任何人的回合或计量条。*下次行动时* 则把它排入队列：轮到这个战斗者时使用该行动（不会询问玩家，限时战斗的计量条照常消耗）。无法行动的主体——已死亡、隐藏或被限制——会安静地跳过这条指令，与 RPG Maker 一致。
 
-**Change Party Member** works during a battle: an added actor joins the field at once (status row, side-view sprite and a turn gauge under ATB / CTB), a removed one leaves the fight, and victory EXP goes to the members present at the end. *Only for this battle* adds the actor for the fight and takes them out of the party again when it ends.
+**队伍成员操作** 在战斗中同样有效：加入的角色立刻出现在场上（状态行、侧视精灵以及 ATB/CTB 下的行动计量条），被移除的角色离开战斗，胜利经验归结束时在场的成员。*仅限本场战斗* 会让该角色只打这一场，战斗结束后再移出队伍。
 
-For reinforcements, give the page an *Enemy HP* condition at 0%. When the last enemy on screen falls, the new ones appear and the battle goes on.
+要做增援，给该页面一个 *敌人 HP* 为 0% 的条件。场上最后一个敌人倒下时，新敌人出现，战斗继续。
 
-Enemy Appear, Force Flee, Transform Enemy and Force Action only work in a battle: in battle events, or in a common event they call. On a map event they stop the event with an error, and the export checks warn about it.
+敌人出现、强制逃跑、敌人变身和强制行动只在战斗内有效：在战斗事件中，或战斗事件调用的公共事件中。在地图事件里使用会以错误中止该事件，导出检查也会给出警告。
 
-## 6. Battle style
+## 6. 战斗风格
 
-Two settings decide how the default battle looks and plays. Set them on **Database > System**. An enemy group can override both (its *Battle view* and *Battle system*, "As in System" by default). A map can too, with `battle_view` / `battle_system` in its `.map.json` file (there is no field for them in the Map properties dialog).
+有两个设置决定默认战斗的外观和玩法，都在**数据库 > 系统**里设定。敌群可以覆盖这两项（它的 *战斗视角* 和 *战斗系统*，默认是“同系统”）。地图也可以，在它的 `.map.json` 文件里写 `battle_view` / `battle_system`（地图属性对话框里没有这两个字段）。
 
-### Battle view
+### 战斗视角
 
-| Front view (2000, VX Ace) | Side view (2003, MV/MZ) |
+| 正面视角（2000、VX Ace） | 侧面视角（2003、MV/MZ） |
 | --- | --- |
-| ![Front view](images/battle_front_turn.png) | ![Side view](images/battle_side_turn.png) |
+| ![正面视角](images/battle_front_turn.png) | ![侧面视角](images/battle_side_turn.png) |
 
-- **Front view**: you see the enemies; the party is in the windows.
-- **Side view**: enemies on the left, the party on the right as animated figures. Each actor's *Side-view battler* (Actors tab) is an MV `sv_actors` sheet or a 2003 BattleCharSet from an imported pack. Without one, the actor's walk sprite is used, facing left.
+- **正面视角**：你看到敌人；队伍显示在窗口里。
+- **侧面视角**：敌人在左，队伍在右侧以动画人物显示。每个角色的 *侧视战斗图*（角色页）是一张 MV 的 `sv_actors` 图，或导入素材包里的 2003 BattleCharSet。没有的话，就用角色的行走图，朝左。
 
-### Battle system
+### 战斗系统
 
-| System | How it plays |
+| 系统 | 玩法 |
 | --- | --- |
-| **Turn based** | Everyone chooses, then the round plays out by agility (2000, VX Ace, MV). |
-| **ATB** (Active Time) | Gauges fill by speed; a battler acts when its gauge is full (2003, MZ's *Time Progress*). **ATB mode**: *Wait* stops time while you choose; *Active* keeps it running. |
-| **CTB** (Turn order) | The coming turn order is shown at the top of the screen; one battler acts at a time. |
+| **回合制** | 所有人先下达指令，然后按敏捷顺序在回合内依次行动（2000、VX Ace、MV）。 |
+| **ATB**（计时制） | 计量条按速度填充；填满的战斗者行动（2003、MZ 的 *时间进度*）。**ATB 模式**：*等待* 在你选择时停止时间；*即时* 则让时间继续走。 |
+| **CTB**（行动顺序） | 屏幕顶部显示接下来的行动顺序；一次只有一个战斗者行动。 |
 
 | ATB | CTB |
 | --- | --- |
-| ![ATB](images/battle_side_atb_target.png) | ![CTB, with the turn order at the top](images/battle_side_ctb.png) |
+| ![ATB](images/battle_side_atb_target.png) | ![CTB，顶部显示行动顺序](images/battle_side_ctb.png) |
 
-Under ATB and CTB, a battle "turn" (for battle events and enemy turn conditions) ends when every battler has had one turn. With ATB, **Shift** or **Tab** passes the command to the next actor whose gauge is full.
+在 ATB 和 CTB 下，一场战斗的“回合”（对战斗事件和敌人回合条件而言）在每个战斗者都行动过一次后结束。ATB 下，**Shift** 或 **Tab** 会把指令交给下一个计量条已满的角色。
 
-The speed a gauge fills comes from the rule system (`atb_speed`, else the agility stat).
+计量条的填充速度来自规则系统（`atb_speed`，否则使用敏捷数值）。
 
-## 7. After the battle
+## 7. 战斗之后
 
-The party gets EXP, gold and drops, and actors level up, learn skills and show messages. Party abilities reach the take: *Gold Double* on any living member multiplies what a victory pays (200% doubles, and the percents multiply across members) and *Drop Item Double* the drop chance. The kit's **Victory aftermath** plugin replaces those messages with a results screen; **Enemy HP gauges**, **Party formation** and **Bestiary** also change battles. See [Plugins](Plugins.md).
+队伍获得经验、金钱和掉落，角色升级、习得技能并显示消息。队伍能力也影响结算：任意存活成员身上的 *金钱双倍* 会乘以胜利所得（200% 即翻倍，多个成员的百分比相乘），*掉落物品双倍* 则作用于掉落概率。工具包的 **胜利结算画面** 插件会用结果画面取代这些消息；**敌人 HP 计量条**、**队伍阵型** 和 **图鉴** 也会改变战斗。见[插件](Plugins.md)。
 
-## Try it yourself
+## 自己动手试试
 
-- Make a slime that gets angry: an action pattern *Power Strike* with the condition *Own HP %* from 0 to 50.
-- Add a battle event to the boss: at turn 2, `Show Text: "You'll pay for that!"` and give the boss a state that raises its attack.
-- Add a slime to the boss group, mark it *Appears later*, and bring it in at turn 3 with **Enemy Appear**.
-- Try every battle style on the same group with **Battle test**.
+- 做一只会发怒的史莱姆：给它一个 *强力一击* 行动，条件为 *自身 HP %* 在 0 到 50 之间。
+- 给 Boss 加一个战斗事件：第 2 回合执行 `显示文本："你会为此付出代价！"`，并给 Boss 一个提升攻击的状态。
+- 往 Boss 的敌群里加一只史莱姆，标记为 *稍后出现*，在第 3 回合用 **敌人出现** 把它叫上场。
+- 用 **战斗测试** 在同一个敌群上试遍所有战斗风格。
 
-Next: [Lesson 8: Playtest, debug and share](Lesson-8-Playtest-Debug-and-Share.md).
+下一课：[第 8 课：试玩、调试与分享](Lesson-8-Playtest-Debug-and-Share.md)。

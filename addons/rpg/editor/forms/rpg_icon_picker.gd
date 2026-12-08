@@ -37,7 +37,7 @@ func _init(p_data: RPGProjectData = null) -> void:
 	_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_button.clip_text = true
-	_button.tooltip_text = "Choose an icon from the icon sheet"
+	_button.tooltip_text = RPGI18n.T("Choose an icon from the icon sheet")
 	_button.pressed.connect(open_popup)
 	add_child(_button)
 	_refresh()
@@ -101,7 +101,7 @@ func _build_popup() -> void:
 	vb.add_child(top)
 	_search = LineEdit.new()
 	_search.name = "Search"
-	_search.placeholder_text = "Search icons by name (potion, sword, poison…) or number"
+	_search.placeholder_text = RPGI18n.T("Search icons by name (potion, sword, poison…) or number")
 	_search.clear_button_enabled = true
 	_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_search.text_changed.connect(search)
@@ -111,7 +111,7 @@ func _build_popup() -> void:
 			pick(m[0]))
 	top.add_child(_search)
 	var none := Button.new()
-	none.text = "No icon"
+	none.text = RPGI18n.T("No icon")
 	none.pressed.connect(func() -> void: pick(0))
 	top.add_child(none)
 	_info = Label.new()
@@ -138,10 +138,10 @@ func _build_popup() -> void:
 func _update_info() -> void:
 	var tex := _sheet_texture()
 	if tex == null:
-		_info.text = "No icon sheet: set System > Icon sheet, or keep the starter icons (assets/starter/System/IconSet24 and IconSet32, made by tools/generate_icons.gd)."
+		_info.text = RPGI18n.T("No icon sheet: set System > Icon sheet, or keep the starter icons (assets/starter/System/IconSet24 and IconSet32, made by tools/generate_icons.gd).")
 		return
-	var names := "Names from the starter set." if RPGIcons.is_starter_sheet(_sheet) else "This sheet has no names: search by number."
-	_info.text = "%s: %d icons of %d px. %s Click an icon to choose it." % [_sheet, RPGIcons.count(tex), RPGIcons.cell_size(tex), names]
+	var names := RPGI18n.T("Names from the starter set.") if RPGIcons.is_starter_sheet(_sheet) else RPGI18n.T("This sheet has no names: search by number.")
+	_info.text = RPGI18n.TF("%s: %d icons of %d px. %s Click an icon to choose it.", [_sheet, RPGIcons.count(tex), RPGIcons.cell_size(tex), names])
 
 
 func _sheet_texture() -> Texture2D:

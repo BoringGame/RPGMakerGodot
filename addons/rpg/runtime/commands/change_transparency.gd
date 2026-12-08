@@ -14,7 +14,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Change Transparency: %s" % ("ON" if args.get("transparent", true) else "OFF")
+	return "Change Transparency: %s" % RPGI18n.T("ON" if args.get("transparent", true) else "OFF")
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

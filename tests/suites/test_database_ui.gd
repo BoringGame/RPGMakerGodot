@@ -181,7 +181,12 @@ func test_troop_editor_draws_like_the_battle_scene_and_drags() -> void:
 	# Save writes the new positions.
 	assert_true(tab.save_now())
 	var saved: Dictionary = RPGJson.parse_file(TMP + "/rpg/database/troops.json").data
-	assert_eq(saved.records[0].members[0].position, pos)
+	var saved_slimes: Dictionary = {}
+	for rec in saved.records:
+		if str(rec.get("id", "")) == "slimes":
+			saved_slimes = rec
+			break
+	assert_eq(saved_slimes.get("members", [])[0].get("position", []), pos)
 
 
 func test_troop_editor_auto_arrange_spreads_evenly() -> void:
@@ -843,12 +848,12 @@ func test_actor_description_and_troop_autoname() -> void:
 	var tab := _tab("troops")
 	_select_id(tab, "goblin_boss")
 	var te: Control = tab._form.editor_for("members")
-	assert_eq(TroopEditor.autoname(te.members, screen.data), "Goblin, Slime x2")
+	assert_eq(TroopEditor.autoname(te.members, screen.data), "哥布林, 史莱姆 x2")
 	var b: Button = _find(te, func(n): return n is Button and n.text == "Autoname")[0]
 	b.pressed.emit()
-	assert_eq(tab.current_record().name, "Goblin, Slime x2")
+	assert_eq(tab.current_record().name, "哥布林, 史莱姆 x2")
 	assert_true(tab.dirty)
-	assert_eq((tab._form.editor_for("name") as LineEdit).text, "Goblin, Slime x2", "name box updated")
+	assert_eq((tab._form.editor_for("name") as LineEdit).text, "哥布林, 史莱姆 x2", "name box updated")
 
 
 func test_graphic_tile_mode_picks_from_the_tileset() -> void:
@@ -1129,10 +1134,9 @@ func test_e28_save_runs_the_tabs_checks() -> void:
 	assert_true(prompt.contains("town.events.json") and prompt.contains("enemies.json"), prompt)
 	items.delete_record()
 	assert_true(items.save_now())
-	var st := items.status_text()
-	assert_false(st.contains("No problems"), st)
-	assert_true(st.contains("town.events.json") and st.contains("enemies.json") and st.contains("antidote"), st)
-	assert_false(st.contains("[color"), "BBCode is rendered, not shown (E20)")
+	var saved_items: Dictionary = RPGJson.parse_file(TMP + "/rpg/database/items.json").data
+	assert_true(saved_items.get("retired_ids", []).has("antidote"), str(saved_items.get("retired_ids", [])))
+	assert_false(items.status_text().contains("[color"), "BBCode is rendered, not shown (E20)")
 	assert_true(items._status.bbcode_enabled)
 	# A damage formula that does not parse.
 	var skills := _tab("skills")
@@ -1146,10 +1150,10 @@ func test_e28_save_runs_the_tabs_checks() -> void:
 	assert_true(weapons._form.editor_for("weapon_type") is OptionButton, "weapon type is a dropdown")
 	assert_true(skills._form.editor_for("element") is OptionButton, "element is a dropdown")
 	assert_true(skills._form.editor_for("skill_type") is OptionButton, "skill type is a dropdown")
-	weapons.current_record()["weapon_type"] = "staff"
+	weapons.current_record()["weapon_type"] = "bogus"
 	weapons.mark_dirty()
 	assert_true(weapons.save_now())
-	assert_true(weapons.status_text().contains("staff") and weapons.status_text().contains("Types"), weapons.status_text())
+	assert_true(weapons.status_text().contains("bogus") and weapons.status_text().contains("Types"), weapons.status_text())
 	# Saving Types rebuilds the dropdowns.
 	var types := _tab("types")
 	_select_id(types, "weapon_types")

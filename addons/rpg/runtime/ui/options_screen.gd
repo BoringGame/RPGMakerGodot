@@ -134,30 +134,30 @@ func _build() -> void:
 
 
 func _refresh() -> void:
-	var on := "ON"
-	var off := "OFF"
+	var on := term("opt_on", "ON")
+	var off := term("opt_off", "OFF")
 	var items := [
-		{"text": "Music Volume", "right": "%d%%" % int(options.music)},
-		{"text": "Sound Volume", "right": "%d%%" % int(options.sound)},
-		{"text": "Text Speed", "right": "< %s >" % SPEED_LABELS.get(options.text_speed, "Normal")},
-		{"text": "Always Dash", "right": on if options.always_dash else off, "right_colour": colour(4) if options.always_dash else colour(0)},
-		{"text": "Full Screen", "right": on if options.fullscreen else off, "right_colour": colour(4) if options.fullscreen else colour(0)},
-		{"text": "Scaling", "right": "< %s >" % SCALE_LABELS.get(options.scale, "Fit")},
+		{"text": term("opt_music", "Music Volume"), "right": "%d%%" % int(options.music)},
+		{"text": term("opt_sound", "Sound Volume"), "right": "%d%%" % int(options.sound)},
+		{"text": term("opt_speed", "Text Speed"), "right": "< %s >" % term("opt_" + str(options.text_speed), SPEED_LABELS.get(options.text_speed, "Normal"))},
+		{"text": term("opt_dash", "Always Dash"), "right": on if options.always_dash else off, "right_colour": colour(4) if options.always_dash else colour(0)},
+		{"text": term("opt_fullscreen", "Full Screen"), "right": on if options.fullscreen else off, "right_colour": colour(4) if options.fullscreen else colour(0)},
+		{"text": term("opt_scaling", "Scaling"), "right": "< %s >" % term("opt_" + str(options.scale), SCALE_LABELS.get(options.scale, "Fit"))},
 	]
 	var helps := [
-		"Background music and jingles. Left/Right to change.",
-		"Sound effects. Left/Right to change.",
-		"How fast messages appear.",
-		"Run without holding the dash button.",
-		"Fill the screen (Alt+Enter or F4 also switch).",
-		"Fit: as large as the window allows. Pixel: whole multiples only.",
+		term("opt_help_music", "Background music and jingles. Left/Right to change."),
+		term("opt_help_sound", "Sound effects. Left/Right to change."),
+		term("opt_help_speed", "How fast messages appear."),
+		term("opt_help_dash", "Run without holding the dash button."),
+		term("opt_help_fullscreen", "Fill the screen (Alt+Enter or F4 also switch)."),
+		term("opt_help_scale", "Fit: as large as the window allows. Pixel: whole multiples only."),
 	]
 	for id in rows:
 		if ext_rows.has(id):
 			items.append(_ext_item(ext_rows[id]))
-			helps.append(str(ext_rows[id].get("help", "")))
-	items.append({"text": "Done", "colour": system_colour()})
-	helps.append("Save the options and go back.")
+			helps.append(RPGI18n.T(str(ext_rows[id].get("help", ""))))
+	items.append({"text": term("opt_done", "Done"), "colour": system_colour()})
+	helps.append(term("opt_help_done", "Save the options and go back."))
 	list.set_items(items)
 	set_gauge(gauges.music, float(options.music) / 100.0)
 	set_gauge(gauges.sound, float(options.sound) / 100.0)
@@ -172,19 +172,20 @@ func _refresh() -> void:
 ## One extension row: a bool shows ON/OFF, a choice "< label >", a slider its number.
 func _ext_item(r: Dictionary) -> Dictionary:
 	var v: Variant = options.get(r.id, r.get("default"))
+	var label := RPGI18n.T(str(r.get("label", r.key)))
 	match str(r.get("kind", "bool")):
 		"bool":
 			var b := bool(v)
-			return {"text": str(r.get("label", r.key)), "right": "ON" if b else "OFF", "right_colour": colour(4) if b else colour(0)}
+			return {"text": label, "right": term("opt_on", "ON") if b else term("opt_off", "OFF"), "right_colour": colour(4) if b else colour(0)}
 		"choice":
 			var opts: Array = r.get("options", [])
 			var labels: Array = r.get("option_labels", opts)
 			var i := opts.find(v)
-			var shown := str(labels[i]) if i >= 0 and i < labels.size() else str(v)
-			return {"text": str(r.get("label", r.key)), "right": "< %s >" % shown}
+			var shown := RPGI18n.T(str(labels[i])) if i >= 0 and i < labels.size() else str(v)
+			return {"text": label, "right": "< %s >" % shown}
 		_:
 			var fmt := str(r.get("format", "%d" if float(r.get("step", 1)) == floorf(float(r.get("step", 1))) else "%.1f"))
-			return {"text": str(r.get("label", r.key)), "right": (fmt % (float(v) if fmt.contains("f") else int(v))) + str(r.get("suffix", ""))}
+			return {"text": label, "right": (fmt % (float(v) if fmt.contains("f") else int(v))) + RPGI18n.T(str(r.get("suffix", "")))}
 
 
 func handle_action(a: String) -> void:

@@ -199,7 +199,7 @@ func _add_nav_page() -> void:
 	var ng := _add_page("N", navs, 4)
 	ng.nav_mode = true
 	ng.refresh_size()
-	ng.tooltip_text = "Walkable, blocked, then cells open on some sides only (lines show the open sides, bars the closed ones)"
+	ng.tooltip_text = RPGI18n.T("Walkable, blocked, then cells open on some sides only (lines show the open sides, bars the closed ones)")
 
 
 func _add_page(title: String, cells: Array, cols: int) -> Grid:

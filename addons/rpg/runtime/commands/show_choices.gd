@@ -13,7 +13,7 @@ static func descriptor() -> Dictionary:
 	return {
 		"type": "show_choices", "schema_version": 1, "category": "message", "label": "Show Choices",
 		"fields": [
-			{"key": "choices", "kind": "list", "label": "Choices", "default": [{"label": "Yes", "then": []}, {"label": "No", "then": []}],
+			{"key": "choices", "kind": "list", "label": "Choices", "default": [{"label": RPGI18n.T("Yes"), "then": []}, {"label": RPGI18n.T("No"), "then": []}],
 				"item_fields": [{"key": "label", "kind": "text", "label": "Label"}, {"key": "then", "kind": "commands", "label": "When chosen"},
 					{"key": "show_switch", "kind": "ref", "ref": "switch", "default": "", "label": "Shown only while switch is ON", "help": "Empty: always shown."},
 					{"key": "enable_switch", "kind": "ref", "ref": "switch", "default": "", "label": "Can be picked only while switch is ON", "help": "Empty: always enabled. Otherwise the choice is greyed out and buzzes."}]},
@@ -39,7 +39,7 @@ func child_lists(args: Dictionary) -> Array:
 	var out := []
 	var choices: Array = args.get("choices", [])
 	for i in choices.size():
-		out.append({"label": "When [%s]" % choices[i].get("label", ""), "key": "choices/%d/then" % i, "list": choices[i].get("then", [])})
+		out.append({"label": RPGI18n.TF("When [%s]", [str(choices[i].get("label", ""))]), "key": "choices/%d/then" % i, "list": choices[i].get("then", [])})
 	if args.get("cancel", "disallow") == "branch":
 		out.append({"label": "When cancelled", "key": "cancel_then", "list": args.get("cancel_then", [])})
 	return out

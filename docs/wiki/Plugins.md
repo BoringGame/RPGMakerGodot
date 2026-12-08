@@ -1,131 +1,131 @@
-# Plugins
+# 插件
 
-The kit ships twelve plugins, written for it from scratch and built on the same [extension hooks](For-Programmers.md#extensions) you can use yourself. Each adds features many RPG Maker games get from community plugins: better menus and messages, a quest log, lighting, crafting, battle extras.
+工具包自带十二个插件，全部为本工具包从头编写，建立在你也同样可以使用的[扩展钩子](For-Programmers.md)之上。每个插件都补上了一块许多 RPG Maker 游戏要靠社区插件才能实现的功能：更好的菜单与消息、任务日志、光照、合成、战斗强化等等。
 
-## Turning a plugin on
+## 开启插件
 
-Every plugin is **off** until you turn it on:
+每个插件默认都是**关闭**的：
 
-1. Open **Tools > Extensions**.
-2. Tick the plugin and press **Apply** (this writes `rpg/project.json`).
-3. Select it to see its settings; change them and press **Save settings** (this writes `rpg/extensions.json`).
+1. 打开 **工具 > 扩展**。
+2. 勾选插件并点 **应用**（这会写入 `rpg/project.json`）。
+3. 选中它可以看到设置；修改后点 **保存设置**（这会写入 `rpg/extensions.json`）。
 
-![Tools > Extensions](images/plugins_tools_extensions.png)
+![工具 > 扩展](images/plugins_tools_extensions.png)
 
-Plugin commands appear in the command picker under their own **★** categories. A command whose plugin is off fails with a clear message, and the export checks list it. A build from **Tools > Deploy** with *Leave out unused assets* leaves out the plugins your project doesn't use.
+插件指令会以各自的 **★** 分类出现在指令选择器中。插件关闭时，对应指令会以明确的消息失败，导出检查也会列出它。用 *工具 > 导出部署* 并勾选 *排除未使用的素材* 构建时，项目没用到的插件不会被打包进去。
 
-A project folder `extensions/<id>/` with the same ID as a kit plugin takes its place, so you can copy a plugin into your project and change it.
+如果项目里的 `extensions/<id>/` 文件夹与某个自带插件 ID 相同，它会取代自带插件，因此你可以把插件复制进项目再改。
 
-The full list of every setting is in the [plugins README](https://github.com/barnstorm/rpgodot_mkr/blob/main/addons/rpg/extensions/README.md).
+全部设置的完整清单见[插件 README](https://github.com/barnstorm/rpgodot_mkr/blob/main/addons/rpg/extensions/README.md)。
 
-## Menus and messages
+## 菜单与消息
 
-### Menu & options plus (`menu_plus`)
+### 菜单与设置增强（`menu_plus`）
 
-![An extra main-menu entry](images/plugins_menu_entry.png)
+![一个额外的主菜单项](images/plugins_menu_entry.png)
 
-- Reorder or hide the main menu's commands (Items, Skills, Equip, Status, Options, Save, Game End).
-- Add entries that run a common event or open a scene, shown or usable only while a switch is ON.
-- A party of one skips choosing the actor for Skills, Equip and Status.
-- Extra rows on the Options screen (on/off, a choice, a slider), copied into a switch or variable.
+- 重排或隐藏主菜单的指令（物品、技能、装备、状态、设置、存档、结束游戏）。
+- 添加运行公共事件或打开场景的菜单项，可限定为仅在某个开关为 ON 时显示或可用。
+- 队伍只有一人时，技能、装备、状态会跳过选择角色这一步。
+- 在设置画面增加额外行（开关、选项、滑条），并把结果写入开关或变量。
 
-  ![Plugin rows on the Options screen](images/plugins_options_rows.png)
+  ![设置画面上的插件行](images/plugins_options_rows.png)
 
-- Command: *Change menu entry* (show, hide, grey out or enable a command for the rest of the game).
+- 指令：*更改菜单项*（在游戏剩余过程中显示、隐藏、变灰或启用某个指令）。
 
-### Message codes plus (`message_plus`)
+### 消息代码增强（`message_plus`）
 
-![Word wrap, sizes, bold, italic and coloured keywords](images/plugins_message_codes.png)
+![自动换行、字号、粗体、斜体与彩色关键词](images/plugins_message_codes.png)
 
-- `<wordwrap>` and `<nowrap>`, `<br>` for a new line.
-- `\{` and `\}` for bigger and smaller text, `\FS[n]` for a size.
-- `<b>` bold and `<i>` italic.
-- Keywords coloured automatically wherever they appear, actor names too.
-- `\M[name]` text macros, and `\NB[left|center|right]` for the name box.
-- Command: *Change message style*.
+- `<wordwrap>` 与 `<nowrap>`，`<br>` 换行。
+- `\{` 与 `\}` 放大与缩小文字，`\FS[n]` 指定字号。
+- `<b>` 粗体、`<i>` 斜体。
+- 关键词（包括角色名）无论出现在哪里都会自动着色。
+- `\M[name]` 文本宏，`\NB[left|center|right]` 设定名字框位置。
+- 指令：*更改消息样式*。
 
-### Letter sounds (`letter_sounds`)
+### 字母音效（`letter_sounds`）
 
-A short blip as text types, with a little pitch and volume variation. Spaces and punctuation are silent. Each actor can have their own sound (a *Letter sound* field on Actors). Codes `\LS[off]`, `\LS[on]`, `\LS[file]`, `\LS[pitch:120]`, `\LS[volume:50]`. Players can turn it off on the Options screen. Command: *Change letter sound*.
+文字逐字打出时发出短促音效，音高和音量略有变化。空格与标点不出声。每个角色可以有自己的音效（角色页的 *字母音效* 字段）。代码：`\LS[off]`、`\LS[on]`、`\LS[file]`、`\LS[pitch:120]`、`\LS[volume:50]`。玩家可以在设置画面关掉它。指令：*更改字母音效*。
 
-### Gab window (`gab`)
+### 气泡对话（`gab`）
 
-![A gab on the map](images/plugins_gab.png)
+![地图上的气泡对话](images/plugins_gab.png)
 
-Short lines ("Brr, it's cold.") that slide in, stay a moment and fade without stopping the player, also over battles. They queue up; a repeat of the line already showing is skipped. Commands: *Show gab*, *Clear gabs*, *Wait for gabs*.
+简短的一句话（“呼，好冷。”）滑入、停留片刻再淡出，不打断玩家，也能覆盖在战斗画面上。它们会排队；与正在显示的那条相同的内容会被跳过。指令：*显示气泡对话*、*清除气泡对话*、*等待气泡对话*。
 
-### Save & autosave plus (`save_plus`)
+### 保存与自动存档增强（`save_plus`）
 
-![The Autosaved note](images/plugins_autosave_toast.png)
+![“已自动存档”提示](images/plugins_autosave_toast.png)
 
-- Autosave after map transfers, after battles, or when the menu opens; an *Autosave* option for players; an "Autosaved" note.
-- The number of save slots (the last one is the *Auto* slot).
-- Commands: *Set save description* (a line on the save screen instead of the map name), *Request autosave*, *Change autosave*.
+- 在场景切换后、战斗后或打开菜单时自动存档；给玩家的 *自动存档* 选项；一条“已自动存档”提示。
+- 存档位数量（最后一个是 *自动* 存档位）。
+- 指令：*设置存档说明*（在存档画面显示一行文字而非地图名）、*请求自动存档*、*更改自动存档*。
 
-## Adventure
+## 冒险
 
-### Quest journal (`quests`)
+### 任务日志（`quests`）
 
-| Journal | Tracker |
+| 日志 | 追踪器 |
 | --- | --- |
-| ![Quest journal](images/plugins_quests_journal.png) | ![Quest tracker on the map](images/plugins_quests_tracker.png) |
+| ![任务日志](images/plugins_quests_journal.png) | ![地图上的任务追踪器](images/plugins_quests_tracker.png) |
 
-- A **Quests** tab in the Database: name, category, icon, giver, location, description, objectives (some hidden until an event shows them) and rewards.
-- A *Quests* journal in the main menu with Active, Completed and Failed tabs. OK tracks a quest.
-- A tracker on the map with the tracked quest's open objectives, and notes when a quest or objective changes.
-- Condition *Quest* (event pages and Conditional Branch).
-- Commands: *Set quest status*, *Set objective state*, *Track quest*, *Open quest journal*.
+- 数据库里新增 **任务** 页：名称、分类、图标、发布者、地点、描述、目标（部分可隐藏，直到某事件将其揭示）以及奖励。
+- 主菜单中的 *任务* 日志，分为进行中、已完成、已失败三页。按确定键可追踪某个任务。
+- 地图上的追踪器，显示所追踪任务尚未完成的目标，并在任务或目标变化时给出提示。
+- 条件 *任务*（事件页与条件分支）。
+- 指令：*设置任务状态*、*设置目标状态*、*追踪任务*、*打开任务日志*。
 
-Your events decide when a quest starts, finishes or fails; the plugin keeps and shows the state.
+任务何时开始、完成或失败由你的事件决定；插件只负责保存并显示状态。
 
-### Lighting and time of day (`lighting`)
+### 光照与昼夜（`lighting`）
 
-| A dark map with lights | Dusk outdoors |
+| 带光源的黑暗地图 | 户外的黄昏 |
 | --- | --- |
-| ![Dark map](images/plugins_lighting_dark_320x240.png) | ![Dusk tint](images/plugins_lighting_dusk_320x240.png) |
+| ![黑暗地图](images/plugins_lighting_dark_320x240.png) | ![黄昏色调](images/plugins_lighting_dusk_320x240.png) |
 
-- **Dark maps** (Map properties > Plugin fields, or *Set darkness*), with soft **lights** on event pages (radius, colour, brightness, flicker), a light around the player and an optional flashlight cone.
-- A **game clock** that tints outdoor maps by the hour (indoor maps are left alone), a clock on screen, and a *Time of day* condition.
-- Commands: *Set darkness*, *Set player light*, *Set event light*, *Set time of day*, *Advance time*, *Pause time*.
+- **黑暗地图**（地图属性 > 插件字段，或 *设置黑暗度*），可在事件页上添加柔和的**光源**（半径、颜色、亮度、闪烁），玩家周围也可有光，并可选一个手电筒光锥。
+- 一个**游戏时钟**，按小时给户外地图上色（室内地图不受影响），屏幕上可显示时钟，并提供 *时段* 条件。
+- 指令：*设置黑暗度*、*设置玩家光源*、*设置事件光源*、*设置时段*、*推进时间*、*暂停时间*。
 
-### Item crafting (`crafting`)
+### 物品合成（`crafting`）
 
-![The crafting screen](images/plugins_crafting.png)
+![合成画面](images/plugins_crafting.png)
 
-- A recipe on any item, weapon or armour (*Custom fields > Can be crafted*): ingredients and amounts, how many one craft makes, a category, and a switch that hides it.
-- A *Crafting* screen in the main menu, or *Open crafting* for some categories only (a forge, a kitchen), with have/need counts and a quantity.
-- Recipes stay hidden as `??????` until the party has held every ingredient.
+- 在任意物品、武器或防具上写配方（*自定义字段 > 可合成*）：材料及数量、一次合成产出多少、所属分类，以及一个用于隐藏它的开关。
+- 主菜单中的 *合成* 画面，或者用 *打开合成* 只开放某些分类（铁匠铺、厨房），显示持有/需要数量并可一次合成多个。
+- 在队伍集齐所有材料之前，配方会显示为 `??????`。
 
-## Battle
+## 战斗
 
-### Enemy HP gauges and popups (`enemy_gauges`)
+### 敌人 HP 计量条与弹出数字（`enemy_gauges`）
 
-| Gauges | Styled popups |
+| 计量条 | 自定义弹出数字 |
 | --- | --- |
-| ![HP gauges](images/plugins_gauges_front.png) | ![Damage popups](images/plugins_popups_front.png) |
+| ![HP 计量条](images/plugins_gauges_front.png) | ![伤害弹出](images/plugins_popups_front.png) |
 
-HP bars under enemies (always, while targeted, or once that kind of enemy has been defeated), with numbers if you like. Bosses can hide theirs. Critical hits, misses and recovery get their own popups.
+敌人下方的 HP 条（始终显示、仅被瞄准时显示，或该类敌人被击败一次后显示），可选显示数字。Boss 可以隐藏自己的血条。会心、未命中和恢复也各有弹出提示。
 
-### Victory aftermath (`victory_aftermath`)
+### 胜利结算画面（`victory_aftermath`）
 
-| Results | Level up |
+| 结算 | 升级 |
 | --- | --- |
-| ![Results](images/plugins_aftermath_results_front.png) | ![Level up](images/plugins_aftermath_levelup_front.png) |
+| ![结算](images/plugins_aftermath_results_front.png) | ![升级](images/plugins_aftermath_levelup_front.png) |
 
-One results screen after a won battle (EXP bars filling per actor, gold, items), then a level-up screen per actor with old and new stats, new skills and a quote (*Level-up quotes* on Actors).
+战斗胜利后先是一个结算画面（每个角色的经验条增长、金钱、物品），然后是每个角色的升级画面，显示新旧数值、新技能和一句台词（角色页的 *升级台词*）。
 
-### Party formation (`party_formation`)
+### 队伍阵型（`party_formation`）
 
-![Formation screen](images/plugins_formation.png)
+![阵型画面](images/plugins_formation.png)
 
-Battle members and a reserve. A *Formation* screen to swap them, locked and required members, and the number of battle members (1–4). Reserve members can get a share of the EXP. Commands: *Open formation*, *Change formation member*, *Change battle members*.
+出战成员与替补。一个 *阵型* 画面用于交换，可设定锁定与必需成员，以及出战人数（1–4）。替补成员也可以分到经验。指令：*打开阵型*、*更改阵型成员*、*更改出战成员*。
 
-### Bestiary (`bestiary`)
+### 图鉴（`bestiary`）
 
-![Bestiary](images/plugins_bestiary.png)
+![图鉴](images/plugins_bestiary.png)
 
-An enemy book in the menu: categories, completion, the picture, stats, weaknesses, drops and lore, masked until the enemy has been seen or defeated. Commands: *Open bestiary*, *Reveal enemy*.
+菜单里的一本怪物图鉴：分类、完成度、图像、数值、弱点、掉落和设定文字；在看见或击败该敌人之前会被遮住。指令：*打开图鉴*、*揭示敌人*。
 
-## Saves
+## 存档
 
-Every plugin that keeps state (quests, lighting, crafting, formation, bestiary, menu changes…) stores it in the save file in its own section, and a new game clears it. A save made before a plugin was turned on still loads.
+所有保存状态的插件（任务、光照、合成、阵型、图鉴、菜单改动……）都会把数据存在存档文件里各自的区块中，新游戏会清空它们。插件开启之前做的存档依然可以读取。

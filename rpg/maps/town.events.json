@@ -4,7 +4,7 @@
 	"events": [
 		{
 			"id": "elder",
-			"name": "Elder",
+			"name": "长者",
 			"position": [7, 9],
 			"notes": "",
 			"pages": [
@@ -12,30 +12,30 @@
 					"commands": [
 						{
 							"type": "show_text",
-							"name": "Elder",
+							"name": "长者",
 							"face": {
 								"index": 6,
 								"sheet": "hero_face"
 							},
-							"text": "Ah, you're finally awake! Welcome to Riverside, \\N[hero]."
+							"text": "啊，你终于醒了！欢迎来到河岸镇，\\N[hero]。"
 						},
 						{
 							"type": "show_text",
-							"name": "Elder",
+							"name": "长者",
 							"face": {
 								"index": 6,
 								"sheet": "hero_face"
 							},
-							"text": "A goblin has been seen on the road east of the village.\\.\\. Would you look into it?"
+							"text": "村子东边的路上出现了哥布林……你能去查查吗？"
 						},
 						{
 							"type": "show_text",
-							"name": "Elder",
+							"name": "长者",
 							"face": {
 								"index": 6,
 								"sheet": "hero_face"
 							},
-							"text": "Here, take the key to my house. Rest there whenever you need."
+							"text": "给，拿着我家的钥匙。需要时随时去休息。"
 						},
 						{
 							"type": "play_sound",
@@ -53,7 +53,7 @@
 						{
 							"type": "show_text",
 							"face": null,
-							"text": "\\C[4]Received the House Key!\\C[0]"
+							"text": "\\C[4]获得了房屋钥匙！\\C[0]"
 						},
 						{
 							"type": "set_self_switch",
@@ -92,23 +92,23 @@
 							"else": [
 								{
 									"type": "show_text",
-									"name": "Elder",
+									"name": "长者",
 									"face": {
 										"index": 6,
 										"sheet": "hero_face"
 									},
-									"text": "The goblin is somewhere on the eastern road. Buy potions at the shop first!"
+									"text": "哥布林就在东边的路上。先在商店买点药水吧！"
 								}
 							],
 							"then": [
 								{
 									"type": "show_text",
-									"name": "Elder",
+									"name": "长者",
 									"face": {
 										"index": 6,
 										"sheet": "hero_face"
 									},
-									"text": "You drove off the goblin! The whole village thanks you, \\N[hero]."
+									"text": "你赶走了哥布林！全村都感谢你，\\N[hero]。"
 								}
 							]
 						}
@@ -142,7 +142,7 @@
 		},
 		{
 			"id": "elder_door",
-			"name": "Door",
+			"name": "门",
 			"position": [5, 5],
 			"notes": "",
 			"pages": [
@@ -151,7 +151,7 @@
 						{
 							"type": "show_text",
 							"face": null,
-							"text": "It's locked."
+							"text": "门锁着。"
 						}
 					],
 					"conditions": [],
@@ -257,7 +257,7 @@
 		},
 		{
 			"id": "garden_chest",
-			"name": "Treasure",
+			"name": "宝箱",
 			"position": [7, 6],
 			"notes": "",
 			"pages": [
@@ -300,7 +300,7 @@
 						},
 						{
 							"type": "show_text",
-							"text": "Found a Potion!"
+							"text": "找到了治疗药水！"
 						},
 						{
 							"type": "set_self_switch",
@@ -359,7 +359,7 @@
 		},
 		{
 			"id": "village_sign",
-			"name": "Sign",
+			"name": "告示牌",
 			"position": [13, 9],
 			"notes": "",
 			"pages": [
@@ -367,7 +367,7 @@
 					"commands": [
 						{
 							"type": "show_text",
-							"text": "Riverside Village\nEast: the Green Field road.\nWest: the elder's house."
+							"text": "河岸镇\n东边：通往绿野的路。\n西边：长者的家。"
 						}
 					],
 					"conditions": [],
@@ -394,7 +394,7 @@
 		},
 		{
 			"id": "shopkeeper",
-			"name": "Shop",
+			"name": "商店",
 			"position": [20, 6],
 			"notes": "",
 			"pages": [
@@ -402,12 +402,12 @@
 					"commands": [
 						{
 							"type": "show_text",
-							"name": "Shopkeeper",
+							"name": "店主",
 							"face": {
 								"index": 3,
 								"sheet": "hero_face"
 							},
-							"text": "Welcome! Take a look."
+							"text": "欢迎光临！随便看看。"
 						},
 						{
 							"type": "shop",
@@ -465,7 +465,7 @@
 		},
 		{
 			"id": "innkeeper",
-			"name": "Inn",
+			"name": "旅店",
 			"position": [23, 15],
 			"notes": "",
 			"pages": [
@@ -476,14 +476,14 @@
 							"left": [
 								{
 									"type": "show_text",
-									"text": "Please come again."
+									"text": "欢迎下次再来。"
 								}
 							],
 							"price": 20,
 							"stayed": [
 								{
 									"type": "show_text",
-									"text": "Good morning! Safe travels."
+									"text": "早上好！一路平安。"
 								}
 							],
 							"style": "1"
@@ -513,7 +513,7 @@
 		},
 		{
 			"id": "villager",
-			"name": "Villager",
+			"name": "村民",
 			"position": [10, 12],
 			"notes": "",
 			"pages": [
@@ -521,21 +521,21 @@
 					"commands": [
 						{
 							"type": "show_text",
-							"name": "Villager",
+							"name": "村民",
 							"face": {
 								"index": 2,
 								"sheet": "hero_face"
 							},
-							"text": "Lovely weather today, isn't it?"
+							"text": "今天天气真好，不是吗？"
 						},
 						{
 							"type": "show_text",
-							"name": "Villager",
+							"name": "村民",
 							"face": {
 								"index": 2,
 								"sheet": "hero_face"
 							},
-							"text": "They say the old pond is full of fish. Talk to the fisherman!"
+							"text": "听说老池塘里全是鱼。去问问渔夫吧！"
 						}
 					],
 					"conditions": [],
@@ -562,7 +562,7 @@
 		},
 		{
 			"id": "child",
-			"name": "Child",
+			"name": "小孩",
 			"position": [18, 14],
 			"notes": "",
 			"pages": [
@@ -585,23 +585,23 @@
 							"else": [
 								{
 									"type": "show_text",
-									"name": "Child",
+									"name": "小孩",
 									"face": {
 										"index": 7,
 										"sheet": "hero_face"
 									},
-									"text": "Hi! I'm practising my sword moves!"
+									"text": "嗨！我在练习剑术！"
 								}
 							],
 							"then": [
 								{
 									"type": "show_text",
-									"name": "Child",
+									"name": "小孩",
 									"face": {
 										"index": 7,
 										"sheet": "hero_face"
 									},
-									"text": "You've talked to me \\V[talks] times! Are you bored?"
+									"text": "你已经和我聊了 \\V[talks] 次！不腻吗？"
 								},
 								{
 									"type": "show_balloon",
@@ -635,7 +635,7 @@
 		},
 		{
 			"id": "fisherman",
-			"name": "Fisherman",
+			"name": "渔夫",
 			"position": [9, 16],
 			"notes": "",
 			"pages": [
@@ -643,18 +643,18 @@
 					"commands": [
 						{
 							"type": "show_text",
-							"name": "Fisherman",
+							"name": "渔夫",
 							"face": {
 								"index": 5,
 								"sheet": "hero_face"
 							},
-							"text": "Want to try fishing? Press OK when the float is in the green zone."
+							"text": "想试试钓鱼吗？浮标进入绿色区域时按确定。"
 						},
 						{
 							"type": "show_choices",
 							"choices": [
 								{
-									"label": "Let's fish!",
+									"label": "来钓鱼！",
 									"then": [
 										{
 											"type": "run_scene",
@@ -665,12 +665,12 @@
 											"on_cancel": [
 												{
 													"type": "show_text",
-													"name": "Fisherman",
+													"name": "渔夫",
 													"face": {
 														"index": 5,
 														"sheet": "hero_face"
 													},
-													"text": "Come back any time."
+													"text": "随时欢迎再来。"
 												}
 											],
 											"result": "fish_caught",
@@ -687,23 +687,23 @@
 											"else": [
 												{
 													"type": "show_text",
-													"name": "Fisherman",
+													"name": "渔夫",
 													"face": {
 														"index": 5,
 														"sheet": "hero_face"
 													},
-													"text": "Only \\V[fish_caught]. Keep practising!"
+													"text": "只钓到 \\V[fish_caught] 条。继续练习吧！"
 												}
 											],
 											"then": [
 												{
 													"type": "show_text",
-													"name": "Fisherman",
+													"name": "渔夫",
 													"face": {
 														"index": 5,
 														"sheet": "hero_face"
 													},
-													"text": "\\V[fish_caught] fish! Here, take this for your trouble."
+													"text": "钓到了 \\V[fish_caught] 条鱼！这些送给你，辛苦了。"
 												},
 												{
 													"type": "change_items",
@@ -717,7 +717,7 @@
 									]
 								},
 								{
-									"label": "Not now",
+									"label": "以后再说",
 									"then": []
 								}
 							]
@@ -747,7 +747,7 @@
 		},
 		{
 			"id": "to_field_a",
-			"name": "Transfer",
+			"name": "传送",
 			"position": [29, 10],
 			"notes": "",
 			"pages": [
@@ -789,7 +789,7 @@
 		},
 		{
 			"id": "to_field_b",
-			"name": "Transfer",
+			"name": "传送",
 			"position": [29, 11],
 			"notes": "",
 			"pages": [
@@ -829,5 +829,14 @@
 				}
 			]
 		}
+	],
+	"retired_ids": [
+		"event_18_8",
+		"town_inn",
+		"town_shop",
+		"town_door",
+		"town_inn_2",
+		"town_door_2",
+		"town_transfer"
 	]
 }

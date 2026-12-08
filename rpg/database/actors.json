@@ -3,7 +3,7 @@
 	"records": [
 		{
 			"id": "hero",
-			"name": "Alex",
+			"name": "亚历克斯",
 			"notes": "",
 			"base_stats": {},
 			"battler": "",
@@ -11,7 +11,12 @@
 			"charset_index": 0,
 			"class": "warrior",
 			"custom": {},
-			"equips": {"accessory": "", "body": "leather_armor", "shield": "", "weapon": "bronze_sword"},
+			"equips": {
+				"accessory": "",
+				"body": "leather_armor",
+				"shield": "",
+				"weapon": "bronze_sword"
+			},
 			"face": "hero_face",
 			"face_index": 0,
 			"initial_level": 1,
@@ -22,7 +27,7 @@
 		},
 		{
 			"id": "mira",
-			"name": "Mira",
+			"name": "米拉",
 			"notes": "",
 			"base_stats": {},
 			"battler": "",
@@ -30,7 +35,12 @@
 			"charset_index": 1,
 			"class": "mage",
 			"custom": {},
-			"equips": {"accessory": "", "body": "leather_armor", "shield": "", "weapon": ""},
+			"equips": {
+				"accessory": "",
+				"body": "leather_armor",
+				"shield": "",
+				"weapon": ""
+			},
 			"face": "hero_face",
 			"face_index": 1,
 			"initial_level": 1,
@@ -39,5 +49,6 @@
 			"skills": [],
 			"traits": []
 		}
-	]
+	],
+	"retired_ids": ["hero_2"]
 }

@@ -1,0 +1,47 @@
+{
+	"schema_version": 1,
+	"settings": {
+		"crafting": {
+			"max_quantity": 99,
+			"menu_entry": true,
+			"menu_label": "物品制造",
+			"sound": {
+				"file": "",
+				"pan": 0,
+				"pitch": 100,
+				"volume": 90
+			},
+			"unknown": "mask"
+		},
+		"menu_plus": {
+			"entries": [],
+			"hidden": [],
+			"option_rows": [],
+			"order": [],
+			"skip_single_actor": true
+		},
+		"save_plus": {
+			"after_battle": true,
+			"max_slots": 16,
+			"on_menu": false,
+			"on_transfer": true,
+			"player_option": true,
+			"toast": true,
+			"toast_seconds": 1.6,
+			"toast_text": "自动保存"
+		},
+		"victory_aftermath": {
+			"fill_seconds": 1.2,
+			"level_up_screens": true,
+			"level_up_text": "升级！",
+			"music": {
+				"file": "",
+				"pan": 0,
+				"pitch": 100,
+				"volume": 80
+			},
+			"skip_auto": true,
+			"title": "胜利！"
+		}
+	}
+}

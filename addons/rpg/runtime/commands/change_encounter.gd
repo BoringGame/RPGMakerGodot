@@ -11,7 +11,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Change Encounter: %s" % ("Enable" if args.get("enabled", false) else "Disable")
+	return "Change Encounter: %s" % RPGI18n.T("Enable" if args.get("enabled", false) else "Disable")
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

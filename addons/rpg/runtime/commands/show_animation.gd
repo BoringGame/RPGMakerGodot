@@ -20,7 +20,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Show Animation: %s, %s%s" % [args.get("target", "this"), args.get("animation", "?"), " (wait)" if args.get("wait", false) else ""]
+	return "Show Animation: %s, %s%s" % [RPGI18n.T(str(args.get("target", "this"))), args.get("animation", "?"), " (wait)" if args.get("wait", false) else ""]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

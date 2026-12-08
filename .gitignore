@@ -8,6 +8,15 @@ build/
 
 # Local machine settings
 tools/godot_path.local
+.vscode/
+
+# Runtime-generated data and assistant workspace state
+rpg/.backup/
+rpg/.schema/
+.workbuddy/
+
+# Local-only third-party MCP tooling (never committed)
+addons/godot_ai/
 
 # Crash dumps
 *.stackdump

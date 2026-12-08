@@ -68,8 +68,8 @@ func battle_popup(battler: Object, text: String, style: String, node: Variant) -
 
 func popup_settings() -> Dictionary:
 	return {
-		"critical_text": str(setting("critical_text", "Critical!")),
-		"miss_text": str(setting("miss_text", "Miss")),
+		"critical_text": str(setting("critical_text", "暴击！")),
+		"miss_text": str(setting("miss_text", "未命中")),
 		"heal_sign": bool(setting("heal_sign", true)),
 		"damage": colour("colour_damage", Color.WHITE),
 		"critical": colour("colour_critical", Color(1.0, 0.77, 0.25)),

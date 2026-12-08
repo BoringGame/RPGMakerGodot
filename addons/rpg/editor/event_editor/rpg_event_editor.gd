@@ -169,7 +169,7 @@ func setup(p_map_id: String, p_event_id: String, p_data: RPGProjectData, p_regis
 	title = _title()
 	_build_ui()
 	if file.error != "":
-		_status.text = "The events file could not be read: %s. Saving is disabled until it is fixed." % file.error
+		_status.text = RPGI18n.TF("The events file could not be read: %s. Saving is disabled until it is fixed.", [file.error])
 	_load_header()
 	_rebuild_tabs()
 	_show_page(0)
@@ -198,7 +198,7 @@ func _build_ui() -> void:
 	head.add_child(_label("ID"))
 	_id_edit = LineEdit.new()
 	_id_edit.custom_minimum_size.x = 200
-	_id_edit.tooltip_text = "Stable ID used by commands and saves. Changing it renames every reference on this map when you save."
+	_id_edit.tooltip_text = RPGI18n.T("Stable ID used by commands and saves. Changing it renames every reference on this map when you save.")
 	_id_edit.text_changed.connect(func(_t): _mark_dirty(); _check_id())
 	head.add_child(_id_edit)
 	head.add_child(_label("Name"))
@@ -207,9 +207,9 @@ func _build_ui() -> void:
 	_name_edit.text_changed.connect(func(t): event["name"] = t; _mark_dirty())
 	head.add_child(_name_edit)
 	_json_toggle = Button.new()
-	_json_toggle.text = "Open JSON"
+	_json_toggle.text = RPGI18n.T("Open JSON")
 	_json_toggle.toggle_mode = true
-	_json_toggle.tooltip_text = "Show this event as text. Edits are checked before they are used."
+	_json_toggle.tooltip_text = RPGI18n.T("Show this event as text. Edits are checked before they are used.")
 	_json_toggle.toggled.connect(_on_json_toggled)
 	head.add_child(_json_toggle)
 	var notes_row := HBoxContainer.new()
@@ -228,7 +228,7 @@ func _build_ui() -> void:
 	_main_box.add_child(tools)
 	for spec in [["New page", new_page], ["Copy page", copy_page], ["Paste page", paste_page], ["Delete page", _confirm_delete_page], ["Clear page", clear_page]]:
 		var b := Button.new()
-		b.text = spec[0]
+		b.text = RPGI18n.T(spec[0])
 		b.pressed.connect(spec[1])
 		tools.add_child(b)
 	_tabs = TabBar.new()
@@ -285,13 +285,13 @@ func _build_ui() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom.add_child(_status)
 	var check := Button.new()
-	check.text = "Check"
-	check.tooltip_text = "Check this event for missing switches, maps and other problems"
+	check.text = RPGI18n.T("Check")
+	check.tooltip_text = RPGI18n.T("Check this event for missing switches, maps and other problems")
 	check.pressed.connect(func(): show_problems(check_problems()))
 	bottom.add_child(check)
 	for spec in [["OK", ok], ["Cancel", cancel], ["Apply", func(): apply()]]:
 		var b2 := Button.new()
-		b2.text = spec[0]
+		b2.text = RPGI18n.T(spec[0])
 		b2.custom_minimum_size.x = 80
 		b2.pressed.connect(spec[1])
 		bottom.add_child(b2)
@@ -299,7 +299,7 @@ func _build_ui() -> void:
 
 func _label(t: String) -> Label:
 	var l := Label.new()
-	l.text = t
+	l.text = RPGI18n.T(t)
 	return l
 
 
@@ -358,13 +358,13 @@ static func is_character_graphic(g: Variant) -> bool:
 func _mark_dirty() -> void:
 	dirty = true
 	title = _title()
-	if _status != null and _status.text == "Saved.":
+	if _status != null and _status.text == RPGI18n.T("Saved."):
 		_status.text = ""
 
 
 func _title() -> String:
 	var id := _id_edit.text if _id_edit else event_id
-	var t := "%s: %s (%s)" % ["New event" if is_new else "Event", event.get("name", ""), id]
+	var t := RPGI18n.TF("%s: %s (%s)", [RPGI18n.T("New event") if is_new else RPGI18n.T("Event"), event.get("name", ""), id])
 	return t + (" *" if dirty else "")
 
 
@@ -372,9 +372,9 @@ func _check_id() -> String:
 	var id := _id_edit.text.strip_edges()
 	var msg := ""
 	if not RPGIds.is_valid(id):
-		msg = "The ID must use lowercase letters, digits and _, and start with a letter."
+		msg = RPGI18n.T("The ID must use lowercase letters, digits and _, and start with a letter.")
 	elif (id != event_id or is_new) and (file.has_event(id) or file.retired_ids().has(id)):
-		msg = "Map '%s' already has (or had) an event '%s'. Pick another ID." % [map_id, id]
+		msg = RPGI18n.TF("Map '%s' already has (or had) an event '%s'. Pick another ID.", [map_id, id])
 	# Only an ID message is cleared here; other status messages stay.
 	if msg != "" or _id_status:
 		_status.text = msg
@@ -414,7 +414,7 @@ func paste_page() -> void:
 
 func _confirm_delete_page() -> void:
 	var dlg := ConfirmationDialog.new()
-	dlg.dialog_text = "Delete page %d and its commands?" % (_page + 1)
+	dlg.dialog_text = RPGI18n.TF("Delete page %d and its commands?", [_page + 1])
 	dlg.confirmed.connect(func(): delete_page(); dlg.queue_free())
 	dlg.canceled.connect(dlg.queue_free)
 	add_child(dlg)
@@ -479,7 +479,7 @@ func _parse_json(text: String) -> Dictionary:
 	if not r.ok:
 		return {"ok": false, "data": null, "message": RPGFormBuilder.json_error_text(r)}
 	if not (r.data is Dictionary):
-		return {"ok": false, "data": null, "message": "The event must be a JSON object ({ ... })."}
+		return {"ok": false, "data": null, "message": RPGI18n.T("The event must be a JSON object ({ ... }).")}
 	var probs := RPGValidator.event_structure(r.data, registry, "", "")
 	var errs := probs.filter(func(p): return p.severity == "error")
 	if not errs.is_empty():
@@ -487,7 +487,7 @@ func _parse_json(text: String) -> Dictionary:
 		for p in errs.slice(0, 8):
 			lines.append("%s: %s" % [p.path, p.message])
 		return {"ok": false, "data": null, "message": "\n".join(lines)}
-	return {"ok": true, "data": r.data, "message": "OK"}
+	return {"ok": true, "data": r.data, "message": RPGI18n.T("OK")}
 
 
 ## Takes the JSON text into the working copy. The last valid version stays when it is invalid.
@@ -546,7 +546,7 @@ func check_problems() -> Array:
 
 func show_problems(probs: Array) -> void:
 	if probs.is_empty():
-		_problems.text = "[color=#8f8]No problems found.[/color]"
+		_problems.text = "[color=#8f8]%s[/color]" % RPGI18n.T("No problems found.")
 		return
 	var lines := PackedStringArray()
 	for p in probs.slice(0, 12):
@@ -560,10 +560,10 @@ func show_problems(probs: Array) -> void:
 ## Writes the event. Returns true on success.
 func apply() -> bool:
 	if file.error != "":
-		_status.text = "Cannot save: %s" % file.error
+		_status.text = RPGI18n.TF("Cannot save: %s", [file.error])
 		return false
 	if not _take_json():
-		_status.text = "Fix the JSON first: %s" % _json_msg.text
+		_status.text = RPGI18n.TF("Fix the JSON first: %s", [_json_msg.text])
 		_json_status = true
 		return false
 	if _check_id() != "":
@@ -572,7 +572,7 @@ func apply() -> bool:
 	# Outside edits: start from what is on disk now; refuse silently overwriting a changed event.
 	var base := RPGEventsFile.open(file.path, map_id)
 	if base.error != "":
-		_status.text = "The events file on disk is invalid (%s). Fix it or reload before saving." % base.error
+		_status.text = RPGI18n.TF("The events file on disk is invalid (%s). Fix it or reload before saving.", [base.error])
 		return false
 	if is_new:
 		# Something else may have taken the ID meanwhile (a paste, another window).
@@ -583,7 +583,7 @@ func apply() -> bool:
 	elif file.changed_on_disk():
 		var disk_ev := base.get_event(event_id)
 		if disk_ev.is_empty() and base.retired_ids().has(event_id):
-			_status.text = "This event was deleted on the map after this window opened. Undo the delete (Ctrl+Z) to keep editing it, or close this window."
+			_status.text = RPGI18n.T("This event was deleted on the map after this window opened. Undo the delete (Ctrl+Z) to keep editing it, or close this window.")
 			return false
 		if not disk_ev.is_empty() and not _same(disk_ev, _loaded_event):
 			_ask_conflict()
@@ -605,14 +605,14 @@ func apply() -> bool:
 	if state_dirty:
 		var err := RPGRefPicker.save_new_defs(data)
 		if err != OK:
-			_status.text = "Could not write state.json (error %d)." % err
+			_status.text = RPGI18n.TF("Could not write state.json (error %d).", [err])
 			return false
 		RPGFormBuilder.clear_dirty(data, "state.json")
 	event_id = new_id
 	_writer.on_written = func(): if on_saved.is_valid(): on_saved.call(new_id)
 	var ok := true
 	if undo_redo != null and undo_redo.has_method("create_action"):
-		undo_redo.create_action(("New event %s" if is_new else "Edit event %s") % new_id)
+		undo_redo.create_action(RPGI18n.TF("New event %s" if is_new else "Edit event %s", [new_id]))
 		undo_redo.add_do_method(_writer, "write", base.path, new_text)
 		undo_redo.add_undo_method(_writer, "write", base.path, old_text)
 		undo_redo.commit_action(true)
@@ -620,7 +620,7 @@ func apply() -> bool:
 	else:
 		ok = _writer.write(base.path, new_text) == OK
 	if not ok:
-		_status.text = "Could not write %s (error %d). Nothing was changed." % [base.path, _writer.last_error]
+		_status.text = RPGI18n.TF("Could not write %s (error %d). Nothing was changed.", [base.path, _writer.last_error])
 		return false
 	file = RPGEventsFile.open(base.path, map_id)
 	event = file.get_event_copy(new_id)
@@ -629,7 +629,7 @@ func apply() -> bool:
 	_id_edit.text = new_id
 	dirty = false
 	title = _title()
-	_status.text = "Saved."
+	_status.text = RPGI18n.T("Saved.")
 	_show_page(clampi(_page, 0, event.pages.size() - 1))
 	show_problems(check_problems())
 	saved.emit(new_id)
@@ -642,10 +642,10 @@ func _same(a: Variant, b: Variant) -> bool:
 
 func _ask_conflict() -> void:
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Changed on disk"
-	dlg.dialog_text = "This event was changed outside the editor since you opened it.\nKeep your version (overwrite the file's copy of this event) or reload the file's version?"
-	dlg.ok_button_text = "Keep mine"
-	dlg.add_button("Reload theirs", true, "reload")
+	dlg.title = RPGI18n.T("Changed on disk")
+	dlg.dialog_text = RPGI18n.T("This event was changed outside the editor since you opened it.\nKeep your version (overwrite the file's copy of this event) or reload the file's version?")
+	dlg.ok_button_text = RPGI18n.T("Keep mine")
+	dlg.add_button(RPGI18n.T("Reload theirs"), true, "reload")
 	dlg.confirmed.connect(func():
 		_loaded_event = RPGEventsFile.open(file.path, map_id).get_event(event_id).duplicate(true)
 		file.disk_text = FileAccess.get_file_as_string(file.path)
@@ -683,8 +683,8 @@ func cancel() -> void:
 		close()
 		return
 	var dlg := ConfirmationDialog.new()
-	dlg.dialog_text = "Discard this new event?" if is_new else "Discard your changes to this event?"
-	dlg.ok_button_text = "Discard"
+	dlg.dialog_text = RPGI18n.T("Discard this new event?") if is_new else RPGI18n.T("Discard your changes to this event?")
+	dlg.ok_button_text = RPGI18n.T("Discard")
 	dlg.confirmed.connect(close)
 	dlg.canceled.connect(dlg.queue_free)
 	add_child(dlg)

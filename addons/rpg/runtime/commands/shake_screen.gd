@@ -14,7 +14,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Shake Screen: power %d, %s s" % [int(args.power), args.seconds]
+	return "Shake Screen: %s %d, %s%s" % [RPGI18n.T("power"), int(args.power), args.seconds, RPGI18n.T(" s")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

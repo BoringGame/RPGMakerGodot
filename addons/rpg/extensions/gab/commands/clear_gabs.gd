@@ -8,12 +8,12 @@ static func descriptor() -> Dictionary:
 
 
 func summary(_args: Dictionary) -> String:
-	return "Clear gabs"
+	return RPGI18n.T("Clear gabs")
 
 
 func run(ctx: RPGContext, _args: Dictionary) -> RPGResult:
 	var g: Object = ctx.rpg.extension("gab")
 	if g == null:
-		return RPGResult.error("Clear gabs: the Gab window plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Clear gabs: the Gab window plugin is not running."))
 	g.clear_gabs()
 	return RPGResult.ok()

@@ -23,13 +23,13 @@ func summary(args: Dictionary) -> String:
 	var ev: String = str(args.get("event", ""))
 	var mp: String = str(args.get("map", ""))
 	if mode == "reset_map":
-		return "Reset self state: all of %s" % (mp if mp != "" else "this map")
-	var where := ev if ev != "" else "this event"
+		return "Reset self state: all of %s" % (mp if mp != "" else RPGI18n.T("this map"))
+	var where := ev if ev != "" else RPGI18n.T("this event")
 	if mp != "":
 		where = "%s on %s" % [where, mp]
 	if mode == "reset_event":
 		return "Reset self state: %s" % where
-	return "Self Switch %s of %s = %s" % [args.get("switch", "A"), where, "ON" if args.get("value", true) else "OFF"]
+	return "Self Switch %s of %s = %s" % [args.get("switch", "A"), where, RPGI18n.T("ON" if args.get("value", true) else "OFF")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

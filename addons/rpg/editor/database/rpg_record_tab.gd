@@ -66,7 +66,7 @@ func setup(p_config: Dictionary, p_data: RPGProjectData, p_registry: RPGCommandR
 	data = p_data
 	registry = p_registry
 	rules = p_rules
-	name = str(config.get("label", config.get("type", "Records")))
+	name = RPGI18n.T(str(config.get("label", config.get("type", "Records"))))
 	for c in get_children():
 		c.queue_free()
 	split_offset = 260
@@ -75,7 +75,7 @@ func setup(p_config: Dictionary, p_data: RPGProjectData, p_registry: RPGCommandR
 	left.custom_minimum_size.x = 240
 	add_child(left)
 	_search = LineEdit.new()
-	_search.placeholder_text = "Search…"
+	_search.placeholder_text = RPGI18n.T("Search…")
 	_search.clear_button_enabled = true
 	_search.text_changed.connect(func(_t): refresh_list())
 	left.add_child(_search)
@@ -92,8 +92,8 @@ func setup(p_config: Dictionary, p_data: RPGProjectData, p_registry: RPGCommandR
 			["Delete", _confirm_delete, "Delete this record"], ["▲", move_record.bind(-1), "Move up (IDs never change)"],
 			["▼", move_record.bind(1), "Move down (IDs never change)"], ["Rename ID…", _rename_dialog, "Rename the ID and every reference to it"]]:
 		var b := Button.new()
-		b.text = spec[0]
-		b.tooltip_text = spec[2]
+		b.text = RPGI18n.T(spec[0])
+		b.tooltip_text = RPGI18n.T(spec[2])
 		b.pressed.connect(spec[1])
 		row1.add_child(b)
 	_note = Label.new()
@@ -138,8 +138,8 @@ func setup(p_config: Dictionary, p_data: RPGProjectData, p_registry: RPGCommandR
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(_status)
 	var save := Button.new()
-	save.text = "Save"
-	save.tooltip_text = "Write this tab's file (Ctrl+S)"
+	save.text = RPGI18n.T("Save")
+	save.tooltip_text = RPGI18n.T("Write this tab's file (Ctrl+S)")
 	save.pressed.connect(func(): save_now())
 	bottom.add_child(save)
 	refresh_list()
@@ -182,7 +182,7 @@ func refresh_list() -> void:
 		var r: Variant = list[i]
 		if not (r is Dictionary):
 			continue
-		var text := list_text(r)
+		var text := _list_line(r)
 		if q != "" and text.to_lower().find(q) == -1:
 			continue
 		var it := _tree.create_item(root)
@@ -190,17 +190,24 @@ func refresh_list() -> void:
 		it.set_metadata(0, i)
 		if not RPGIds.is_valid(r.get("id")):
 			it.set_custom_color(0, Color(1, 0.5, 0.4))
-			it.set_tooltip_text(0, "This ID is not valid.")
+			it.set_tooltip_text(0, RPGI18n.T("This ID is not valid."))
 		if i == _current:
 			it.select(0)
 
 
 ## The list line of a record: its ID and its name (or label, for switches and variables).
+## A tab can supply config.list_text (Terms shows the ID and the Chinese term text).
 static func list_text(r: Dictionary) -> String:
 	var shown := str(r.get("name", ""))
 	if shown == "":
 		shown = str(r.get("label", ""))
 	return "%s  —  %s" % [r.get("id", "?"), shown]
+
+
+func _list_line(r: Dictionary) -> String:
+	if config.has("list_text"):
+		return str(config.list_text.call(r))
+	return list_text(r)
 
 
 ## Shows a message under the list buttons ("" hides it).
@@ -217,7 +224,7 @@ func select(i: int) -> void:
 	if r.is_empty():
 		_show_empty()
 		return
-	_title.text = "%s: %s" % [config.get("label", ""), r.get("id", "")]
+	_title.text = RPGI18n.TF("%s: %s", [RPGI18n.T(str(config.get("label", ""))), r.get("id", "")])
 	_form.visible = true
 	if config.has("record_fields") and config.record_fields.is_valid():
 		var want: Array = config.record_fields.call(r)
@@ -243,7 +250,7 @@ func select(i: int) -> void:
 
 
 func _show_empty() -> void:
-	_title.text = "%s: no records yet. Press New." % config.get("label", "")
+	_title.text = RPGI18n.TF("%s: no records yet. Press New.", [RPGI18n.T(str(config.get("label", "")))])
 	_form.visible = false
 	for c in _extra_box.get_children():
 		c.queue_free()
@@ -290,7 +297,7 @@ func _on_form_changed(key: String, _v: Variant) -> void:
 		if f.has("coerce_by"):
 			var c := coerce(merged[k], str(merged.get(f.coerce_by, rec.get(f.coerce_by, "string"))))
 			if not c.ok:
-				_invalid[k] = "%s: %s" % [f.get("label", k), c.error]
+				_invalid[k] = RPGI18n.TF("%s: %s", [RPGI18n.T(str(f.get("label", k))), c.error])
 				continue
 			_invalid.erase(k)
 			rec[k] = c.value
@@ -298,13 +305,13 @@ func _on_form_changed(key: String, _v: Variant) -> void:
 			rec[k] = merged[k]
 	mark_dirty()
 	if not _invalid.is_empty():
-		_status.text = "[color=#f86]%s Not saved until fixed.[/color]" % _esc(" ".join(PackedStringArray(_invalid.values())))
+		_status.text = "[color=#f86]%s %s[/color]" % [_esc(" ".join(PackedStringArray(_invalid.values()))), RPGI18n.T("Not saved until fixed.")]
 	refresh_preview()
 	if key == "class":
 		_apply_equip_filters()
 	var it := _tree.get_selected()
 	if it:
-		it.set_text(0, list_text(rec))
+		it.set_text(0, _list_line(rec))
 
 
 ## Equipment pickers (fields with "equip_slot") mark the items that do not fit the slot or the
@@ -356,17 +363,17 @@ static func coerce(v: Variant, type: String) -> Dictionary:
 		"int":
 			if t.is_valid_int():
 				return {"ok": true, "value": int(t), "error": ""}
-			return {"ok": false, "value": null, "error": "'%s' is not a whole number." % t}
+			return {"ok": false, "value": null, "error": RPGI18n.TF("'%s' is not a whole number.", [t])}
 		"float":
 			if t.is_valid_float() or t.is_valid_int():
 				return {"ok": true, "value": float(t), "error": ""}
-			return {"ok": false, "value": null, "error": "'%s' is not a number." % t}
+			return {"ok": false, "value": null, "error": RPGI18n.TF("'%s' is not a number.", [t])}
 		"bool":
 			if t.to_lower() in ["true", "on", "yes", "1"]:
 				return {"ok": true, "value": true, "error": ""}
 			if t.to_lower() in ["false", "off", "no", "0", ""]:
 				return {"ok": true, "value": false, "error": ""}
-			return {"ok": false, "value": null, "error": "type true or false, not '%s'." % t}
+			return {"ok": false, "value": null, "error": RPGI18n.TF("type true or false, not '%s'.", [t])}
 	return {"ok": true, "value": str(v), "error": ""}
 
 
@@ -416,15 +423,15 @@ func _clear_dirty() -> void:
 
 func save_now() -> bool:
 	if not _invalid.is_empty():
-		_status.text = "[color=#f86]Not saved. %s[/color]" % _esc(" ".join(PackedStringArray(_invalid.values())))
+		_status.text = "[color=#f86]%s %s[/color]" % [RPGI18n.T("Not saved."), _esc(" ".join(PackedStringArray(_invalid.values())))]
 		return false
 	var err: Error = config.save.call()
 	if err != OK:
-		_status.text = "[color=#f86]Could not save (error %d). The file on disk is unchanged.[/color]" % err
+		_status.text = "[color=#f86]%s[/color]" % RPGI18n.TF("Could not save (error %d). The file on disk is unchanged.", [err])
 		return false
 	_clear_dirty()
 	saved.emit()
-	show_problems(name_problems() + (config.validate.call() if config.has("validate") else []), "Saved")
+	show_problems(name_problems() + (config.validate.call() if config.has("validate") else []), RPGI18n.T("Saved"))
 	return true
 
 
@@ -436,7 +443,7 @@ func name_problems() -> Array:
 	for r in records():
 		if r is Dictionary and str(r.get("name", "")).strip_edges() == "":
 			out.append({"severity": "warning", "file": str(config.get("path", "")), "record": str(r.get("id", "")),
-				"message": "'%s' has no name, so the game shows an empty name." % r.get("id", ""), "fix_hint": "Type a name."})
+				"message": RPGI18n.TF("'%s' has no name, so the game shows an empty name.", [r.get("id", "")]), "fix_hint": RPGI18n.T("Type a name.")})
 	return out
 
 
@@ -444,7 +451,7 @@ func name_problems() -> Array:
 ## an event that still uses a deleted item) name their file.
 func show_problems(probs: Array, prefix: String) -> void:
 	if probs.is_empty():
-		_status.text = "[color=#8f8]%s. No problems found.[/color]" % prefix
+		_status.text = "[color=#8f8]%s. %s[/color]" % [prefix, RPGI18n.T("No problems found.")]
 		return
 	var own := str(config.get("path", ""))
 	var lines := PackedStringArray()
@@ -455,8 +462,8 @@ func show_problems(probs: Array, prefix: String) -> void:
 			where = ("%s %s" % [file.get_file(), where]).strip_edges()
 		lines.append("[color=%s]%s[/color] %s: %s" % ["#f86" if p.get("severity", "") == "error" else "#fc6", p.get("severity", ""), _esc(where), _esc(str(p.get("message", "")))])
 	if probs.size() > 6:
-		lines.append("… %d more (Check project lists them all)" % (probs.size() - 6))
-	_status.text = "%s with %d problem(s):\n%s" % [prefix, probs.size(), "\n".join(lines)]
+		lines.append("… %s" % RPGI18n.TF("%d more (Check project lists them all)", [probs.size() - 6]))
+	_status.text = RPGI18n.TF("%s with %d problem(s):\n%s", [prefix, probs.size(), "\n".join(lines)])
 
 
 ## The status line as plain text (for tests and tooltips).
@@ -546,13 +553,13 @@ func _confirm_delete() -> void:
 ## The delete confirmation, with how many places use the record.
 func delete_prompt(r: Dictionary) -> String:
 	var id := str(r.get("id", ""))
-	var text := "Delete '%s'? Its ID will not be reused." % id
+	var text := RPGI18n.TF("Delete '%s'? Its ID will not be reused.", [id])
 	var kind := str(config.get("ref_kind", ""))
 	if kind == "" or data == null:
 		return text
 	var uses := RPGValidator.used_by(data, registry, kind, id)
 	if uses.is_empty():
-		return text + "\nNothing in the project refers to it."
+		return text + RPGI18n.T("\nNothing in the project refers to it.")
 	# Per file, the records (or map events) that use it: "actors.json (rin)".
 	var files := {}
 	for u in uses:
@@ -566,7 +573,7 @@ func delete_prompt(r: Dictionary) -> String:
 	for f in files:
 		var who: Array = files[f]
 		parts.append(f if who.is_empty() else "%s (%s)" % [f, ", ".join(PackedStringArray(who.slice(0, 6))) + (", …" if who.size() > 6 else "")])
-	return text + "\n\nIt is used in %d place(s): %s.\nThose references will show as problems until you change them." % [uses.size(), "; ".join(parts)]
+	return text + RPGI18n.TF("\n\nIt is used in %d place(s): %s.\nThose references will show as problems until you change them.", [uses.size(), "; ".join(parts)])
 
 
 func delete_record() -> void:
@@ -669,11 +676,11 @@ func _build_formula_tests(r: Dictionary) -> void:
 				break
 	for spec in [["User (a)", "test_user"], ["Target (b)", "test_target"]]:
 		var l := Label.new()
-		l.text = spec[0]
+		l.text = RPGI18n.T(spec[0])
 		pick.add_child(l)
 		var ob := OptionButton.new()
 		for i in choices.size():
-			ob.add_item(choices[i][0])
+			ob.add_item(RPGI18n.T(str(choices[i][0])))
 			ob.set_item_metadata(i, choices[i][1])
 			if choices[i][1] == get(spec[1]):
 				ob.select(i)
@@ -681,7 +688,7 @@ func _build_formula_tests(r: Dictionary) -> void:
 		ob.item_selected.connect(func(i: int): set(prop, str(ob.get_item_metadata(i))))
 		pick.add_child(ob)
 	var lv_label := Label.new()
-	lv_label.text = "Lv"
+	lv_label.text = RPGI18n.T("Lv")
 	pick.add_child(lv_label)
 	var lv := SpinBox.new()
 	lv.min_value = 1
@@ -695,8 +702,8 @@ func _build_formula_tests(r: Dictionary) -> void:
 			continue
 		var hb := HBoxContainer.new()
 		var b := Button.new()
-		b.text = "Test %s" % f.get("label", f.key)
-		b.tooltip_text = "Evaluate with the chosen user (a) and target (b)"
+		b.text = RPGI18n.TF("Test %s", [RPGI18n.T(str(f.get("label", f.key)))])
+		b.tooltip_text = RPGI18n.T("Evaluate with the chosen user (a) and target (b)")
 		var out := Label.new()
 		out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -709,9 +716,9 @@ func _build_formula_tests(r: Dictionary) -> void:
 func _battler_choices() -> Array:
 	var out := []
 	for a in data.records("actors"):
-		out.append(["Actor: %s" % a.get("name", a.get("id", "")), "actor:%s" % a.get("id", "")])
+		out.append([RPGI18n.TF("Actor: %s", [a.get("name", a.get("id", ""))]), "actor:%s" % a.get("id", "")])
 	for e in data.records("enemies"):
-		out.append(["Enemy: %s" % e.get("name", e.get("id", "")), "enemy:%s" % e.get("id", "")])
+		out.append([RPGI18n.TF("Enemy: %s", [e.get("name", e.get("id", ""))]), "enemy:%s" % e.get("id", "")])
 	return out
 
 
@@ -731,9 +738,9 @@ func _make_battler(spec: String) -> Variant:
 ## Evaluates a formula with a sample actor and enemy. Returns readable text.
 func test_formula(text: String) -> String:
 	if rules == null or not rules.has_method("evaluate_formula"):
-		return "No rule system is loaded."
+		return RPGI18n.T("No rule system is loaded.")
 	if text.strip_edges() == "":
-		return "The formula is empty."
+		return RPGI18n.T("The formula is empty.")
 	var choices := _battler_choices()
 	if test_user == "" and not choices.is_empty():
 		test_user = choices[0][1]
@@ -748,7 +755,7 @@ func test_formula(text: String) -> String:
 	rules.report_errors = false
 	var r: Dictionary = rules.evaluate_formula(text, a, b, {"s": current_record(), "where": str(current_record().get("id", ""))})
 	rules.report_errors = prev
-	var who := "%s (Lv %d) vs %s" % [a.name if a != null else "nobody", test_level, b.name if b != null else "nobody"]
+	var who := RPGI18n.TF("%s (Lv %d) vs %s", [a.name if a != null else RPGI18n.T("nobody"), test_level, b.name if b != null else RPGI18n.T("nobody")])
 	if r.get("ok", false):
 		return "%s: %s" % [who, str(r.value)]
-	return "Error: %s" % r.get("error", "?")
+	return RPGI18n.TF("Error: %s", [r.get("error", "?")])

@@ -50,7 +50,7 @@ func test_validate_reports_bad_formulas() -> void:
 
 func test_classic_actor_stats() -> void:
 	var hero := rules.new_actor_battler("hero")
-	assert_eq(hero.name, "Alex")
+	assert_eq(hero.name, "亚历克斯")
 	assert_eq(hero.level, 1)
 	assert_eq(rules.effective_stat(hero, "mhp"), 120)
 	assert_eq(rules.effective_stat(hero, "atk"), 14, "class 4 + bronze sword 10")
@@ -123,7 +123,7 @@ func test_hit_and_apply_action() -> void:
 	var miss := rules.apply_action(hero, slime, {"kind": "skill", "skill": "never_hits"})
 	assert_false(miss.hit)
 	assert_eq(slime.get_resource("hp"), 40)
-	assert_true(miss.text.contains("missed"))
+	assert_true(miss.text.contains("落空"))
 	var hits := 0
 	for i in 100:
 		if rules.hit_check(hero, slime, {"kind": "attack"}).hit:
@@ -345,7 +345,7 @@ func test_d4_effect_kinds() -> void:
 	r = rules.use_item(hero, hero, "power_seed")
 	assert_eq(rules.effective_stat(hero, "atk"), atk + 3, "grow raises the stat for good")
 	assert_true(RPGRuleSystem.had_effect(r))
-	assert_true(r.text.contains("went up"), r.text)
+	assert_true(r.text.contains("提升"), r.text)
 	r = rules.use_item(hero, hero, "fire_book")
 	assert_has(hero.skills, "power_strike", "learn skill")
 	assert_true(RPGRuleSystem.had_effect(r))

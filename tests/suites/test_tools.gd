@@ -13,7 +13,7 @@ func before_each() -> void:
 
 
 func test_search_by_text_finds_message() -> void:
-	var r := RPGProjectSearch.search(data, registry, {"text": "finally awake"})
+	var r := RPGProjectSearch.search(data, registry, {"text": "终于醒了"})
 	assert_eq(r.size(), 1)
 	assert_eq(r[0].map, "town")
 	assert_eq(r[0].event, "elder")

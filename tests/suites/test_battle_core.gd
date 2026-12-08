@@ -39,8 +39,8 @@ func _auto_battle(core: RPGBattleCore, max_turns := 60) -> Array:
 func test_start_creates_enemies() -> void:
 	var core := _core(["hero"], "slimes", 1)
 	assert_eq(core.enemies.size(), 2)
-	assert_eq(core.enemies[0].name, "Slime A")
-	assert_eq(core.enemies[1].name, "Slime B")
+	assert_eq(core.enemies[0].name, "史莱姆 A")
+	assert_eq(core.enemies[1].name, "史莱姆 B")
 	assert_eq(core.enemies[1].screen_position, Vector2(200, 150))
 	assert_eq(core.enemies[0].get_resource("hp"), 40)
 	assert_eq(core.battle_over(), "")
@@ -108,9 +108,9 @@ func test_player_actions_and_skills() -> void:
 	for res in results:
 		if res.kind == "skill":
 			fire_seen = true
-			assert_eq(res.name, "Fire")
+			assert_eq(res.name, "火焰")
 			assert_eq(res.targets, [core.enemies[1]])
-			assert_eq(res.lines[0], "Mira casts Fire!")
+			assert_eq(res.lines[0], "米拉 施放火焰！")
 			assert_eq(core.party[1].get_resource("sp"), 34, "SP paid")
 		if res.kind == "guard":
 			assert_true(core.party[0].guarding)
@@ -136,7 +136,7 @@ func test_items_use_consumer() -> void:
 				if turn == 0:
 					assert_eq(r.effects[0].result.recovered, 50)
 				else:
-					assert_true(r.text.contains("can't use"), r.text)
+					assert_true(r.text.contains("无法使用"), r.text)
 			r = core.next_action()
 		core.end_turn()
 	assert_eq(stock.potion, 0)
@@ -815,7 +815,7 @@ func test_sample_goblin_page() -> void:
 			r = core.next_action()
 		core.end_turn()
 	core.checkpoint.disconnect(on_checkpoint)
-	assert_eq(fired, [[2, "goblin_snarls", "The goblin snarls!"]])
+	assert_eq(fired, [[2, "goblin_snarls", "哥布林发出低吼！"]])
 
 
 # --- Game Data "last used" (recorded per action that really happens) -----------------------

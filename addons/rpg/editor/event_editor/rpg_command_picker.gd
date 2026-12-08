@@ -17,13 +17,13 @@ var _lists: Array = []   # [{list: ItemList, types: Array}]
 
 func _init(p_registry: RPGCommandRegistry = null) -> void:
 	registry = p_registry
-	title = "Insert command"
-	ok_button_text = "Insert"
+	title = RPGI18n.T("Insert command")
+	ok_button_text = RPGI18n.T("Insert")
 	min_size = Vector2i(560, 420)
 	var vb := VBoxContainer.new()
 	add_child(vb)
 	_search = LineEdit.new()
-	_search.placeholder_text = "Search commands…"
+	_search.placeholder_text = RPGI18n.T("Search commands…")
 	_search.clear_button_enabled = true
 	_search.text_changed.connect(_on_search)
 	_search.text_submitted.connect(func(_t): _accept_current())
@@ -64,11 +64,11 @@ func _build() -> void:
 		return [ia, a] < [ib, b])
 	for cat in cats:
 		var list := ItemList.new()
-		list.name = str(cat).capitalize() if not str(cat).begins_with("★") else str(cat)
+		list.name = RPGI18n.T(str(cat).capitalize()) if not str(cat).begins_with("★") else "★ " + RPGI18n.T(str(cat).trim_prefix("★ ").capitalize())
 		list.item_activated.connect(func(_i): _accept_current())
 		var types := []
 		for d in by_cat[cat]:
-			list.add_item(str(d.get("label", d.type)))
+			list.add_item(RPGI18n.T(str(d.get("label", d.type))))
 			list.set_item_tooltip(list.item_count - 1, str(d.type))
 			types.append(d.type)
 		_tabs.add_child(list)
@@ -92,7 +92,7 @@ func _on_search(t: String) -> void:
 	for d in registry.all_descriptors():
 		var label := str(d.get("label", d.type))
 		if label.to_lower().find(q) != -1 or str(d.type).find(q) != -1 or str(d.get("category", "")).find(q) != -1:
-			_results.add_item("%s  (%s)" % [label, d.get("category", "")])
+			_results.add_item("%s  (%s)" % [RPGI18n.T(label), RPGI18n.T(str(d.get("category", "")).capitalize())])
 			_results.set_item_metadata(_results.item_count - 1, d.type)
 	if _results.item_count > 0:
 		_results.select(0)

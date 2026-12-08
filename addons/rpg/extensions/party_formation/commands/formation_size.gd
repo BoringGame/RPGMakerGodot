@@ -15,12 +15,12 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	var n := int(args.get("count", 4))
-	return "Battle members: %s" % (str(n) if n > 0 else "as set up")
+	return RPGI18n.TF("Battle members: %s", [(str(n) if n > 0 else RPGI18n.T("as set up"))])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var pf: Object = ctx.rpg.extension("party_formation")
 	if pf == null:
-		return RPGResult.error("Change battle members: the Party formation plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Change battle members: the Party formation plugin is not running."))
 	pf.set_max_battle(int(args.get("count", 4)))
 	return RPGResult.ok()

@@ -132,7 +132,7 @@ func texture_for(key: String) -> Texture2D:
 func _refresh() -> void:
 	if _button == null:
 		return
-	_button.text = "Choose tile…" if _value == "" else "%s  (change…)" % _value
+	_button.text = RPGI18n.T("Choose tile…") if _value == "" else RPGI18n.TF("%s  (change…)", [_value])
 	_thumb.texture = texture_for(_value) if _value != "" else null
 	_thumb.visible = _thumb.texture != null
 
@@ -143,7 +143,7 @@ func open() -> void:
 		var vb := VBoxContainer.new()
 		_popup.add_child(vb)
 		_sets = OptionButton.new()
-		_sets.tooltip_text = "Tileset"
+		_sets.tooltip_text = RPGI18n.T("Tileset")
 		for r in (data.records("tilesets") if data != null else []):
 			if r is Dictionary:
 				_sets.add_item("%s (%s)" % [r.get("name", r.get("id", "")), r.get("id", "")])
@@ -163,7 +163,7 @@ func open() -> void:
 		_list.item_activated.connect(choose)
 		vb.add_child(_list)
 		var ok := Button.new()
-		ok.text = "Choose"
+		ok.text = RPGI18n.T("Choose")
 		ok.pressed.connect(func():
 			var sel := _list.get_selected_items()
 			if not sel.is_empty():

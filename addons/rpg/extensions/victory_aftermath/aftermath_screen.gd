@@ -80,7 +80,7 @@ func _show_results() -> void:
 	pages_shown.append("results")
 	var root := _new_page()
 	var top := make_window(Rect2(0, 0, W, 24), root)
-	make_label(top, Vector2(8, 4), str(plugin.setting("title", "Victory!")), FONT, TAG_COLOUR, W - 16, HORIZONTAL_ALIGNMENT_CENTER)
+	make_label(top, Vector2(8, 4), str(plugin.setting("title", "胜利！")), FONT, TAG_COLOUR, W - 16, HORIZONTAL_ALIGNMENT_CENTER)
 	var gained := int(info.get("exp", 0))
 	make_label(top, Vector2(W - 112, 5), "+%d %s" % [gained, term("exp", "EXP")], SMALL, EXP_COLOUR, 104, HORIZONTAL_ALIGNMENT_RIGHT)
 	var actors: Array = info.get("actors", [])
@@ -97,7 +97,7 @@ func _show_results() -> void:
 		make_label(row, Vector2(38, 0), str(a.name), FONT, null, 100)
 		make_label(row, Vector2(142, 2), term("level", "Lv"), SMALL, system_colour())
 		var lv := make_label(row, Vector2(156, 0), str(a.old_level), FONT, null, 22, HORIZONTAL_ALIGNMENT_RIGHT)
-		var tag := make_label(row, Vector2(184, 0), str(plugin.setting("level_up_text", "LEVEL UP!")), FONT, TAG_COLOUR, 120)
+		var tag := make_label(row, Vector2(184, 0), str(plugin.setting("level_up_text", "升级！")), FONT, TAG_COLOUR, 120)
 		tag.visible = false
 		var bar := make_gauge(row, Rect2(38, 17, 200, 6), 0.0, EXP_COLOUR)
 		make_label(row, Vector2(244, 12), "+%d" % (int(a.new_exp) - int(a.old_exp)), SMALL, EXP_COLOUR, 52, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -116,7 +116,7 @@ func _show_results() -> void:
 	var shown := 0
 	for it in items:
 		if shown >= 3:
-			make_label(bw, Vector2(150, y), "+%d more" % (items.size() - shown), SMALL, Color(1, 1, 1, 0.75), 160)
+			make_label(bw, Vector2(150, y), RPGI18n.TF("+%d more", [items.size() - shown]), SMALL, Color(1, 1, 1, 0.75), 160)
 			break
 		var kind := RPGGameState.kind_for(str(it.get("kind", "item")))
 		var rec := record(kind, str(it.get("id", "")))
@@ -174,7 +174,7 @@ func _show_level(a: Dictionary) -> void:
 	var win := make_window(Rect2(8, 6, W - 16, H - 12), root)
 	make_face(win, Vector2(10, 10), str(a.id), 48)
 	make_label(win, Vector2(66, 8), str(a.name), FONT + 2, null, 140)
-	make_label(win, Vector2(200, 9), str(plugin.setting("level_up_text", "LEVEL UP!")), FONT, TAG_COLOUR, 94, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(win, Vector2(200, 9), str(plugin.setting("level_up_text", "升级！")), FONT, TAG_COLOUR, 94, HORIZONTAL_ALIGNMENT_RIGHT)
 	make_label(win, Vector2(66, 28), term("level", "Lv"), SMALL, system_colour())
 	make_label(win, Vector2(80, 26), "%d  →  %d" % [int(a.old_level), int(a.new_level)], FONT, UP_COLOUR, 120)
 	var b: Object = a.actor

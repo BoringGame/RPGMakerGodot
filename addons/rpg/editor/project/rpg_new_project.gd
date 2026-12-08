@@ -7,28 +7,28 @@ const KIT_FOLDERS := ["addons/rpg", "addons/rpg_database", "assets/starter"]
 
 static func destination_error(folder: String, game_name: String) -> String:
 	if game_name.strip_edges().is_empty():
-		return "Give your game a name first."
+		return RPGI18n.T("Give your game a name first.")
 	if folder.strip_edges().is_empty():
-		return "Choose an empty folder for the new project."
+		return RPGI18n.T("Choose an empty folder for the new project.")
 	var path := ProjectSettings.globalize_path(folder.strip_edges()).replace("\\", "/").simplify_path()
 	if not path.is_absolute_path():
-		return "Choose an absolute folder path."
+		return RPGI18n.T("Choose an absolute folder path.")
 	var source := ProjectSettings.globalize_path("res://").replace("\\", "/").simplify_path().trim_suffix("/")
 	var compare := path.trim_suffix("/")
 	if OS.get_name() == "Windows":
 		source = source.to_lower()
 		compare = compare.to_lower()
 	if compare == source or compare.begins_with(source + "/"):
-		return "Choose a folder outside the current Godot project."
+		return RPGI18n.T("Choose a folder outside the current Godot project.")
 	if FileAccess.file_exists(path):
-		return "That path is a file. Choose an empty folder."
+		return RPGI18n.T("That path is a file. Choose an empty folder.")
 	if DirAccess.dir_exists_absolute(path):
 		var dir := DirAccess.open(path)
 		if dir == null:
-			return "Cannot read that folder."
+			return RPGI18n.T("Cannot read that folder.")
 		dir.include_hidden = true
 		if not dir.get_files().is_empty() or not dir.get_directories().is_empty():
-			return "That folder is not empty. Choose a new or empty folder."
+			return RPGI18n.T("That folder is not empty. Choose a new or empty folder.")
 	return ""
 
 
@@ -41,19 +41,19 @@ static func create(folder: String, game_name: String, style := "rm2k") -> Dictio
 	var result := {"error": OK, "messages": [], "folder": target}
 	var err := DirAccess.make_dir_recursive_absolute(target)
 	if err != OK:
-		return _failed(result, err, "Cannot create the project folder.")
+		return _failed(result, err, RPGI18n.T("Cannot create the project folder."))
 	for sub in KIT_FOLDERS:
 		# The starter pack is optional when the addon was installed on its own.
 		if sub == "assets/starter" and not DirAccess.dir_exists_absolute("res://" + sub):
 			continue
 		err = _copy_folder("res://" + sub, target.path_join(sub))
 		if err != OK:
-			return _failed(result, err, "Cannot copy %s into the new project." % sub)
+			return _failed(result, err, RPGI18n.TF("Cannot copy %s into the new project.", [sub]))
 	for file in ["LICENSE", "LICENSE-ASSETS.md"]:
 		if FileAccess.file_exists("res://" + file):
 			err = DirAccess.copy_absolute(ProjectSettings.globalize_path("res://" + file), target.path_join(file))
 			if err != OK:
-				return _failed(result, err, "Cannot copy %s." % file)
+				return _failed(result, err, RPGI18n.TF("Cannot copy %s.", [file]))
 	var root := target.path_join("rpg")
 	var made := RPGProjectTemplate.create(root, game_name.strip_edges(), target.path_join("extensions"), style)
 	if made.error != OK:
@@ -66,22 +66,22 @@ static func create(folder: String, game_name: String, style := "rm2k") -> Dictio
 			map[key] = "res://" + str(map[key]).trim_prefix(target + "/")
 	err = RPGJson.save_file(root.path_join("map_index.json"), index)
 	if err != OK:
-		return _failed(result, err, "Cannot save the new map index.")
+		return _failed(result, err, RPGI18n.T("Cannot save the new map index."))
 	var project: Dictionary = RPGJson.load_or(root.path_join("project.json"), {})
 	project.erase("extensions_root")
 	err = RPGJson.save_file(root.path_join("project.json"), project)
 	if err != OK:
-		return _failed(result, err, "Cannot save the new RPG project.")
+		return _failed(result, err, RPGI18n.T("Cannot save the new RPG project."))
 	var config := _config(game_name.strip_edges(), made.screen)
 	err = config.save(target.path_join("project.godot"))
 	if err != OK:
-		return _failed(result, err, "Cannot save project.godot.")
+		return _failed(result, err, RPGI18n.T("Cannot save project.godot."))
 	return result
 
 
 static func _failed(result: Dictionary, error: int, message: String) -> Dictionary:
 	result.error = error
-	result.messages.append("%s (error %d). Any files already created are in %s." % [message.trim_suffix("."), error, result.folder])
+	result.messages.append(RPGI18n.TF("%s (error %d). Any files already created are in %s.", [message.trim_suffix("."), error, result.folder]))
 	return result
 
 

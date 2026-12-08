@@ -54,10 +54,24 @@ func setup(p_plugin: EditorPlugin) -> void:
 
 
 func _ready() -> void:
+	_configure_language()
 	if undo == null:
 		setup(plugin)
 	_build_ui()
 	reload_project()
+
+
+## Project.json "ui_locale" (default zh_CN). Tests pin en before building screens.
+func _configure_language() -> void:
+	if RPGI18n.is_pinned():
+		return
+	var locale := "zh_CN"
+	var path := "res://rpg/project.json"
+	if FileAccess.file_exists(path):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if d is Dictionary and str(d.get("ui_locale", "")) != "":
+			locale = str(d.ui_locale)
+	RPGI18n.set_language(locale)
 
 
 func _exit_tree() -> void:
@@ -85,8 +99,8 @@ func _build_ui() -> void:
 	toolbar.add_child(VSeparator.new())
 	layer_option = OptionButton.new()
 	for l in ["Auto layer", "Layer 1", "Layer 2", "Layer 3", "Layer 4"]:
-		layer_option.add_item(l)
-	layer_option.tooltip_text = "Auto picks the layer from the tile type; Layer N edits one layer and dims the rest"
+		layer_option.add_item(RPGI18n.T(l))
+	layer_option.tooltip_text = RPGI18n.T("Auto picks the layer from the tile type; Layer N edits one layer and dims the rest")
 	layer_option.item_selected.connect(set_layer_mode)
 	toolbar.add_child(layer_option)
 	toolbar.add_child(VSeparator.new())
@@ -95,22 +109,22 @@ func _build_ui() -> void:
 	_button("", "Zoom in (Ctrl+=)", func(): view.set_zoom(view.zoom * 1.25), ["ZoomMore"], "+")
 	toolbar.add_child(VSeparator.new())
 	var ov := MenuButton.new()
-	ov.text = "Overlays"
+	ov.text = RPGI18n.T("Overlays")
 	ov.icon = _icon(["Grid", "GuiVisibilityVisible"])
-	ov.tooltip_text = "Show the grid, passability, regions and terrain tags (not in RPG Maker)"
+	ov.tooltip_text = RPGI18n.T("Show the grid, passability, regions and terrain tags (not in RPG Maker)")
 	_overlay_menu = ov.get_popup()
 	_overlay_menu.hide_on_checkable_item_selection = false
-	_overlay_menu.add_check_item("Grid", 0)
-	_overlay_menu.add_check_item("Passability", 1)
-	_overlay_menu.add_check_item("Regions", 2)
-	_overlay_menu.add_check_item("Terrain tags", 3)
-	_overlay_menu.add_check_item("Navigation (image-backed maps)", 4)
+	_overlay_menu.add_check_item(RPGI18n.T("Grid"), 0)
+	_overlay_menu.add_check_item(RPGI18n.T("Passability"), 1)
+	_overlay_menu.add_check_item(RPGI18n.T("Regions"), 2)
+	_overlay_menu.add_check_item(RPGI18n.T("Terrain tags"), 3)
+	_overlay_menu.add_check_item(RPGI18n.T("Navigation (image-backed maps)"), 4)
 	_overlay_menu.id_pressed.connect(toggle_overlay)
 	toolbar.add_child(ov)
 	foreground_option = OptionButton.new()
 	for t in ["Foreground: show", "Foreground: dim", "Foreground: hide"]:
-		foreground_option.add_item(t)
-	foreground_option.tooltip_text = "How the foreground image looks while you edit (wall tops, tree crowns). The game always draws it in full. Events stay visible and clickable either way."
+		foreground_option.add_item(RPGI18n.T(t))
+	foreground_option.tooltip_text = RPGI18n.T("How the foreground image looks while you edit (wall tops, tree crowns). The game always draws it in full. Events stay visible and clickable either way.")
 	foreground_option.focus_mode = Control.FOCUS_ALL
 	foreground_option.item_selected.connect(func(i): view.set_foreground_view(["show", "dim", "hide"][i]))
 	foreground_option.visible = false
@@ -161,7 +175,7 @@ func _build_ui() -> void:
 	right_panel.custom_minimum_size = Vector2(180, 0)
 	right_panel.visible = false
 	var el := Label.new()
-	el.text = "Events on this map (run order)"
+	el.text = RPGI18n.T("Events on this map (run order)")
 	right_panel.add_child(el)
 	event_list = ItemList.new()
 	event_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -174,7 +188,7 @@ func _build_ui() -> void:
 	_event_move_button(moves, "Move down", "Run this event later (events run top to bottom)", ["MoveDown"], 1)
 	center.add_child(right_panel)
 	status = Label.new()
-	status.text = "No map open"
+	status.text = RPGI18n.T("No map open")
 	add_child(status)
 	_select_mode("map")
 	_select_tool("pencil")
@@ -184,14 +198,14 @@ func _build_ui() -> void:
 ## outside the editor) the button shows `fallback` (or `text`).
 func _button(text: String, tip: String, cb: Callable, icons: Array = [], fallback := "") -> Button:
 	var b := Button.new()
-	b.text = text
-	b.tooltip_text = tip
+	b.text = RPGI18n.T(text)
+	b.tooltip_text = RPGI18n.T(tip)
 	b.flat = true
 	var ic := _icon(icons)
 	if ic != null:
 		b.icon = ic
 	elif text == "":
-		b.text = fallback if fallback != "" else tip.get_slice(" ", 0)
+		b.text = RPGI18n.T(fallback if fallback != "" else tip.get_slice(" ", 0))
 	b.pressed.connect(cb)
 	toolbar.add_child(b)
 	return b
@@ -271,23 +285,23 @@ func _build_menubar() -> void:
 	menubar.set_process_shortcut_input(false)
 	add_child(menubar)
 	var project := _menu("Project")
-	project.add_item("New project...", M_NEW_PROJECT)
+	project.add_item(RPGI18n.T("New project..."), M_NEW_PROJECT)
 	project.add_separator()
-	project.add_item("Save map", M_SAVE, KEY_MASK_CTRL | KEY_S)
-	project.add_item("Reload from disk", M_RELOAD)
-	project.add_item("Open the rpg/ folder", M_OPEN_FOLDER)
+	project.add_item(RPGI18n.T("Save map"), M_SAVE, KEY_MASK_CTRL | KEY_S)
+	project.add_item(RPGI18n.T("Reload from disk"), M_RELOAD)
+	project.add_item(RPGI18n.T("Open the rpg/ folder"), M_OPEN_FOLDER)
 	project.add_separator()
-	project.add_item("Deploy...", M_DEPLOY)
+	project.add_item(RPGI18n.T("Deploy..."), M_DEPLOY)
 	project.add_separator()
 	project.add_check_item("Maker view (hide Godot's docks on the RPG and Database tabs)", M_MAKER_VIEW)
 	var edit := _menu("Edit")
-	edit.add_item("Undo", M_UNDO, KEY_MASK_CTRL | KEY_Z)
-	edit.add_item("Redo", M_REDO, KEY_MASK_CTRL | KEY_Y)
+	edit.add_item(RPGI18n.T("Undo"), M_UNDO, KEY_MASK_CTRL | KEY_Z)
+	edit.add_item(RPGI18n.T("Redo"), M_REDO, KEY_MASK_CTRL | KEY_Y)
 	edit.add_separator()
-	edit.add_item("Cut event", M_CUT, KEY_MASK_CTRL | KEY_X)
-	edit.add_item("Copy event", M_COPY, KEY_MASK_CTRL | KEY_C)
-	edit.add_item("Paste event", M_PASTE, KEY_MASK_CTRL | KEY_V)
-	edit.add_item("Delete event", M_DELETE, KEY_DELETE)
+	edit.add_item(RPGI18n.T("Cut event"), M_CUT, KEY_MASK_CTRL | KEY_X)
+	edit.add_item(RPGI18n.T("Copy event"), M_COPY, KEY_MASK_CTRL | KEY_C)
+	edit.add_item(RPGI18n.T("Paste event"), M_PASTE, KEY_MASK_CTRL | KEY_V)
+	edit.add_item(RPGI18n.T("Delete event"), M_DELETE, KEY_DELETE)
 	var mode := _menu("Mode")
 	mode.add_radio_check_item("Map", M_MODE + 0, KEY_F5)
 	mode.add_radio_check_item("Event", M_MODE + 1, KEY_F6)
@@ -300,29 +314,30 @@ func _build_menubar() -> void:
 	for i in 5:
 		layer.add_radio_check_item("Auto" if i == 0 else "Layer %d" % i, M_LAYER + i)
 	var scale := _menu("Scale")
-	scale.add_item("Zoom in", M_ZOOM_IN, KEY_MASK_CTRL | KEY_EQUAL)
-	scale.add_item("Zoom out", M_ZOOM_OUT, KEY_MASK_CTRL | KEY_MINUS)
-	scale.add_item("Actual size", M_ZOOM_1, KEY_MASK_CTRL | KEY_0)
-	scale.add_item("2x", M_ZOOM_2)
+	scale.add_item(RPGI18n.T("Zoom in"), M_ZOOM_IN, KEY_MASK_CTRL | KEY_EQUAL)
+	scale.add_item(RPGI18n.T("Zoom out"), M_ZOOM_OUT, KEY_MASK_CTRL | KEY_MINUS)
+	scale.add_item(RPGI18n.T("Actual size"), M_ZOOM_1, KEY_MASK_CTRL | KEY_0)
+	scale.add_item(RPGI18n.T("2x"), M_ZOOM_2)
 	var tools := _menu("Tools")
-	tools.add_item("Database", M_DATABASE, KEY_F8)
-	tools.add_item("Tile settings...", M_TILES)
+	tools.add_item(RPGI18n.T("Database"), M_DATABASE, KEY_F8)
+	tools.add_item(RPGI18n.T("Tile settings..."), M_TILES)
 	tools.add_separator()
 	for i in TOOL_TABS.size():
 		tools.add_item(TOOL_TABS[i] + "...", M_TOOLS + i)
 	var game := _menu("Game")
-	game.add_item("Playtest", M_PLAY, KEY_F9)
-	game.add_item("Playtest from the selected tile", M_PLAY_HERE)
-	game.add_item("Battle test...", M_BATTLE_TEST)
+	game.add_item(RPGI18n.T("Playtest"), M_PLAY, KEY_F9)
+	game.add_item(RPGI18n.T("Playtest from the selected tile"), M_PLAY_HERE)
+	game.add_item(RPGI18n.T("Battle test..."), M_BATTLE_TEST)
 	var help := _menu("Help")
-	help.add_item("Maker guide (your first game in 15 minutes)", M_GUIDE)
-	help.add_item("Following the RPG Maker tutorials in RPG Kit", M_TUTORIALS)
-	help.add_item("RPG Maker tutorials (rpgmakerweb.com)", M_TUTORIALS_WEB)
+	help.add_item(RPGI18n.T("Maker guide (your first game in 15 minutes)"), M_GUIDE)
+	help.add_item(RPGI18n.T("Following the RPG Maker tutorials in RPG Kit"), M_TUTORIALS)
+	help.add_item(RPGI18n.T("RPG Maker tutorials (rpgmakerweb.com)"), M_TUTORIALS_WEB)
 	# Docs that only exist in the kit's own repository are left out when the addon was copied alone.
 	if FileAccess.file_exists(HELP_DOCS[M_README]):
-		help.add_item("RPG Kit README", M_README)
+		help.add_item(RPGI18n.T("RPG Kit README"), M_README)
 	if FileAccess.file_exists(HELP_DOCS[M_SPEC]):
-		help.add_item("Design spec", M_SPEC)
+		help.add_item(RPGI18n.T("Design spec"), M_SPEC)
+	_localize_menus()
 	_sync_menus()
 
 
@@ -338,23 +353,37 @@ const HELP_DOCS := {
 ## files; the status bar says so (and says where it is, if nothing opens).
 func open_doc(path: String) -> void:
 	if not FileAccess.file_exists(path):
-		status.text = "%s is not in this project." % path
+		status.text = RPGI18n.TF("%s is not in this project.", [path])
 		return
 	var err := OS.shell_open(ProjectSettings.globalize_path(path))
 	if err == OK:
-		status.text = "Opened %s in your system's viewer for .md files." % path.get_file()
+		status.text = RPGI18n.TF("Opened %s in your system's viewer for .md files.", [path.get_file()])
 	else:
-		status.text = "Couldn't open %s (no app for .md files?). It is at %s" % [path.get_file(), ProjectSettings.globalize_path(path)]
+		status.text = RPGI18n.TF("Couldn't open %s (no app for .md files?). It is at %s", [path.get_file(), ProjectSettings.globalize_path(path)])
 
 
 func _menu(title: String) -> PopupMenu:
 	var pm := PopupMenu.new()
-	pm.name = title
+	pm.name = RPGI18n.T(title)
 	pm.id_pressed.connect(menu_action)
 	pm.about_to_popup.connect(_sync_menus)
 	menubar.add_child(pm)
 	_menus[title] = pm
 	return pm
+
+
+## Menu items are added in English (their text is the translation key); this turns every
+## label at once, so menu commands never need per-line changes.
+func _localize_menus() -> void:
+	for c in menubar.get_children():
+		var pm: PopupMenu = c as PopupMenu
+		if pm == null:
+			continue
+		for i in pm.item_count:
+			var text := pm.get_item_text(i)
+			var translated := RPGI18n.T(text)
+			if translated != text:
+				pm.set_item_text(i, translated)
 
 
 ## Ticks the radio items to match the current mode, tool, layer and settings.
@@ -401,7 +430,7 @@ func _menu_command(id: int) -> void:
 			else:
 				_show_welcome(true)
 		M_SAVE: save_current()
-		M_RELOAD: _reload_from_disk("Reloaded from disk.")
+		M_RELOAD: _reload_from_disk(RPGI18n.T("Reloaded from disk."))
 		M_OPEN_FOLDER: OS.shell_open(ProjectSettings.globalize_path(data.root))
 		M_DEPLOY: open_tools("Deploy")
 		M_MAKER_VIEW:
@@ -425,18 +454,18 @@ func _menu_command(id: int) -> void:
 		M_GUIDE, M_README, M_SPEC, M_TUTORIALS: open_doc(HELP_DOCS[id])
 		M_TUTORIALS_WEB:
 			OS.shell_open("https://www.rpgmakerweb.com/tutorials")
-			status.text = "Opened rpgmakerweb.com's tutorials in your web browser."
+			status.text = RPGI18n.T("Opened rpgmakerweb.com's tutorials in your web browser.")
 
 
 func _new_project_dialog() -> void:
 	var dlg := NewProjectDialog.new()
 	add_child(dlg)
 	dlg.project_created.connect(func(folder: String, open_editor: bool):
-		status.text = "Created %s. Open its project.godot to edit your new game." % folder
+		status.text = RPGI18n.TF("Created %s. Open its project.godot to edit your new game.", [folder])
 		if open_editor:
 			var pid := OS.create_process(OS.get_executable_path(), PackedStringArray(["--editor", "--path", folder]))
 			if pid == -1:
-				status.text = "Created %s, but couldn't start Godot. Open its project.godot to edit your new game." % folder)
+				status.text = RPGI18n.TF("Created %s, but couldn't start Godot. Open its project.godot to edit your new game.", [folder]))
 	dlg.popup_centered()
 	dlg.name_edit.grab_focus()
 	dlg.name_edit.select_all()
@@ -465,7 +494,7 @@ func toggle_overlay(id: int) -> void:
 
 func open_database() -> void:
 	if plugin != null:
-		EditorInterface.set_main_screen_editor("Database")
+		EditorInterface.set_main_screen_editor(RPGI18n.T("Database"))
 
 
 ## Undo / redo in the history the map view's actions go to (Godot's editor history, or the local
@@ -487,7 +516,7 @@ func history_step(back: bool) -> void:
 ## Edit menu: cut / copy / paste / delete the selected event (Event mode).
 func edit_command(what: String) -> void:
 	if view.mode != "event":
-		status.text = "Switch to Event mode (F6) to cut, copy or paste events."
+		status.text = RPGI18n.T("Switch to Event mode (F6) to cut, copy or paste events.")
 		return
 	var sel := view.selected_event
 	match what:
@@ -497,13 +526,13 @@ func edit_command(what: String) -> void:
 			clipboard_event = view.find_event(sel).duplicate(true)
 			if what == "cut":
 				view.delete_event(sel)
-			status.text = "%s event '%s'." % ["Cut" if what == "cut" else "Copied", sel]
+			status.text = RPGI18n.TF("%s event '%s'.", [RPGI18n.T("Cut") if what == "cut" else RPGI18n.T("Copied"), sel])
 		"delete":
 			if sel != "":
 				view.delete_event(sel)
 		"paste":
 			if clipboard_event.is_empty():
-				status.text = "Nothing to paste: copy an event first (Ctrl+C)."
+				status.text = RPGI18n.T("Nothing to paste: copy an event first (Ctrl+C).")
 				return
 			var c: Vector2i = view.hover_cell
 			if not view.in_map(c) or not view.event_at(c).is_empty():
@@ -516,11 +545,11 @@ func edit_command(what: String) -> void:
 func _battle_test_dialog() -> void:
 	var troops: Array = data.records("troops")
 	if troops.is_empty():
-		status.text = "There are no enemy groups yet. Add one in Database > Enemy groups."
+		status.text = RPGI18n.T("There are no enemy groups yet. Add one in Database > Enemy groups.")
 		return
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Battle test"
-	dlg.ok_button_text = "Fight"
+	dlg.title = RPGI18n.T("Battle test")
+	dlg.ok_button_text = RPGI18n.T("Fight")
 	var vb := VBoxContainer.new()
 	var list := ItemList.new()
 	list.custom_minimum_size = Vector2(360, 160)
@@ -530,7 +559,7 @@ func _battle_test_dialog() -> void:
 	vb.add_child(list)
 	# RPG Maker's battle test setup: who fights, at which level.
 	var hdr := Label.new()
-	hdr.text = "Party (blank = the starting party)"
+	hdr.text = RPGI18n.T("Party (blank = the starting party)")
 	vb.add_child(hdr)
 	var actors: Array = data.records("actors")
 	var start_party: Array = data.system.get("starting_party", [])
@@ -538,7 +567,7 @@ func _battle_test_dialog() -> void:
 	for i in 4:
 		var hb := HBoxContainer.new()
 		var who := OptionButton.new()
-		who.add_item("(none)")
+		who.add_item(RPGI18n.T("(none)"))
 		who.set_item_metadata(0, "")
 		for a in actors:
 			who.add_item("%s (%s)" % [a.get("name", a.id), a.id])
@@ -549,7 +578,7 @@ func _battle_test_dialog() -> void:
 		var lv := SpinBox.new()
 		lv.min_value = 1
 		lv.max_value = 99
-		lv.prefix = "Lv"
+		lv.prefix = RPGI18n.T("Lv")
 		if i < start_party.size():
 			lv.value = int(data.record("actors", str(start_party[i])).get("initial_level", 1))
 		hb.add_child(who)
@@ -576,7 +605,7 @@ func _battle_test_dialog() -> void:
 
 func _select_mode(m: String) -> void:
 	if m == "nav" and not view.is_image_map():
-		status.text = "Navigation mode is for image-backed maps. This map takes passability from its tiles (Tiles on the toolbar)."
+		status.text = RPGI18n.T("Navigation mode is for image-backed maps. This map takes passability from its tiles (Tiles on the toolbar).")
 		m = "map" if view.mode == "nav" else view.mode
 	for k in mode_buttons:
 		mode_buttons[k].set_pressed_no_signal(k == m)
@@ -699,7 +728,7 @@ func open_map(id: String) -> void:
 	palette.set_nav_enabled(image_map)
 	if mode_buttons.has("nav"):
 		mode_buttons.nav.disabled = not image_map
-		mode_buttons.nav.tooltip_text = NAV_TIP_ON if image_map else NAV_TIP_OFF
+		mode_buttons.nav.tooltip_text = RPGI18n.T(NAV_TIP_ON) if image_map else RPGI18n.T(NAV_TIP_OFF)
 	_sync_image_controls()
 	remember_images()
 	if view.mode == "nav" and not image_map:
@@ -727,7 +756,7 @@ func save_current() -> void:
 	if view.map_node == null:
 		return
 	var err := view.save()
-	status.text = ("Saved %s" % current_map) if err == OK else ("Save failed (%d)" % err)
+	status.text = RPGI18n.TF("Saved %s", [current_map]) if err == OK else RPGI18n.TF("Save failed (%d)", [err])
 	remember_disk()
 
 
@@ -747,19 +776,19 @@ func _on_hover(cell: Vector2i) -> void:
 
 func _update_status() -> void:
 	if view.map_node == null:
-		status.text = "No map open"
+		status.text = RPGI18n.T("No map open")
 		return
 	var e: Dictionary = data.map_entry(current_map)
-	var s := "%s (%s)  %d×%d%s" % [e.get("name", current_map), current_map, view.map_size.x, view.map_size.y, "  •" if view.dirty else ""]
+	var s := RPGI18n.TF("%s (%s)  %d×%d%s", [e.get("name", current_map), current_map, view.map_size.x, view.map_size.y, "  •" if view.dirty else ""])
 	var c := view.hover_cell
 	if view.in_map(c):
 		var mv := RPGMovement.new(view.map_node)
-		s += "   |   (%d, %d)  region %d  terrain %d  passage %d" % [c.x, c.y, view.map_node.region_at(c), mv.terrain(c), mv.passage(c)]
+		s += RPGI18n.TF("   |   (%d, %d)  region %d  terrain %d  passage %d", [c.x, c.y, view.map_node.region_at(c), mv.terrain(c), mv.passage(c)])
 		if view.is_image_map():
-			s += "  navigation: %s" % RPGImageMap.describe(RPGImageMap.nav_bits(view.map_node.navigation, c))
+			s += RPGI18n.TF("  navigation: %s", [RPGI18n.T(RPGImageMap.describe(RPGImageMap.nav_bits(view.map_node.navigation, c)))])
 		var ev := view.event_at(c)
 		if not ev.is_empty():
-			s += "  event '%s'" % ev.get("id", "")
+			s += RPGI18n.TF("  event '%s'", [ev.get("id", "")])
 	status.text = s
 
 
@@ -776,7 +805,7 @@ func _on_map_action(action: String, id: String) -> void:
 			if cell.x >= 0:
 				set_start(cell)
 			else:
-				push_warning("Map '%s' has no passable tile for the start position." % id)
+				push_warning(RPGI18n.T("Map '%s' has no passable tile for the start position.") % id)
 		"copy":
 			# Copy takes the map as it is now, including unsaved painting.
 			if id == current_map and view.dirty:
@@ -795,7 +824,7 @@ func _on_map_action(action: String, id: String) -> void:
 				tree.rebuild(data, nid)
 		"delete":
 			var dlg := ConfirmationDialog.new()
-			dlg.dialog_text = "Delete map '%s'? Its scene, properties and events files are removed. This cannot be undone." % id
+			dlg.dialog_text = RPGI18n.TF("Delete map '%s'? Its scene, properties and events files are removed. This cannot be undone.", [id])
 			dlg.confirmed.connect(func():
 				var was_open := current_map == id
 				if was_open:
@@ -814,7 +843,7 @@ func _on_map_action(action: String, id: String) -> void:
 					else:
 						_refresh_event_list()
 						_update_status()
-				status.text = "Deleted map '%s'." % id
+				status.text = RPGI18n.TF("Deleted map '%s'.", [id])
 				dlg.queue_free())
 			dlg.canceled.connect(dlg.queue_free)
 			add_child(dlg)
@@ -834,29 +863,28 @@ func _on_map_action(action: String, id: String) -> void:
 ## Map > Shift: moves the whole map's contents; things pushed off one edge come in at the other.
 func _shift_dialog(id: String) -> void:
 	if RPGImageMap.is_image_map(data.map_props(id)):
-		status.text = "Shift contents is not available on image-backed maps: the picture can't move with the tiles and events. Edit the picture instead."
+		status.text = RPGI18n.T("Shift contents is not available on image-backed maps: the picture can't move with the tiles and events. Edit the picture instead.")
 		return
 	open_map(id)
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Shift map contents"
-	dlg.ok_button_text = "Shift"
+	dlg.title = RPGI18n.T("Shift map contents")
+	dlg.ok_button_text = RPGI18n.T("Shift")
 	var g := GridContainer.new()
 	g.columns = 2
 	var dirs := OptionButton.new()
 	for d in ["Up", "Down", "Left", "Right"]:
-		dirs.add_item(d)
+		dirs.add_item(RPGI18n.T(d))
 	var n := SpinBox.new()
 	n.min_value = 1
 	n.max_value = 500
 	n.value = 1
 	for pair in [["Direction", dirs], ["Tiles", n]]:
 		var l := Label.new()
-		l.text = pair[0]
+		l.text = RPGI18n.T(pair[0])
 		g.add_child(l)
 		g.add_child(pair[1])
 	var note := Label.new()
-	note.text = "Tiles, shadows, regions and events all move.
-What leaves one edge comes back at the opposite edge."
+	note.text = RPGI18n.T("Tiles, shadows, regions and events all move.\nWhat leaves one edge comes back at the opposite edge.")
 	var vb := VBoxContainer.new()
 	vb.add_child(g)
 	vb.add_child(note)
@@ -874,11 +902,11 @@ func shift_map(offset: Vector2i) -> void:
 	if view.map_node == null or offset == Vector2i.ZERO:
 		return
 	# Wrapping is reversible, so undo is simply the opposite shift.
-	undo.create_action("RPG: Shift map")
+	undo.create_action(RPGI18n.T("RPG: Shift map"))
 	undo.add_do_method(self, "_do_shift", [current_map, offset])
 	undo.add_undo_method(self, "_do_shift", [current_map, -offset])
 	undo.commit_action(true)
-	status.text = "Shifted %s by (%d, %d)." % [current_map, offset.x, offset.y]
+	status.text = RPGI18n.TF("Shifted %s by (%d, %d).", [current_map, offset.x, offset.y])
 
 
 func _do_shift(map_id: String, offset: Vector2i) -> void:
@@ -905,11 +933,11 @@ func _dungeon_dialog(id: String) -> void:
 		return
 	var choices: Array = DungeonGen.tile_choices(view.tile_set())
 	if choices.size() < 2:
-		status.text = "This map's tileset has too few tiles for a dungeon."
+		status.text = RPGI18n.T("This map's tileset has too few tiles for a dungeon.")
 		return
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Generate dungeon: %s" % id
-	dlg.ok_button_text = "Generate"
+	dlg.title = RPGI18n.TF("Generate dungeon: %s", [id])
+	dlg.ok_button_text = RPGI18n.T("Generate")
 	var g := GridContainer.new()
 	g.columns = 2
 	var floor_o := OptionButton.new()
@@ -928,8 +956,8 @@ func _dungeon_dialog(id: String) -> void:
 	floor_o.select(defaults[0])
 	wall_o.select(defaults[1])
 	var style := OptionButton.new()
-	style.add_item("Rooms and corridors")
-	style.add_item("Passages only")
+	style.add_item(RPGI18n.T("Rooms and corridors"))
+	style.add_item(RPGI18n.T("Passages only"))
 	var width := SpinBox.new()
 	width.min_value = 1
 	width.max_value = 3
@@ -939,11 +967,11 @@ func _dungeon_dialog(id: String) -> void:
 	seed_box.value = randi() % 1000000
 	for pair in [["Floor", floor_o], ["Wall", wall_o], ["Layout", style], ["Corridor width", width], ["Seed", seed_box]]:
 		var l := Label.new()
-		l.text = pair[0]
+		l.text = RPGI18n.T(pair[0])
 		g.add_child(l)
 		g.add_child(pair[1])
 	var note := Label.new()
-	note.text = "Replaces every tile on this map (events stay). Undo restores it."
+	note.text = RPGI18n.T("Replaces every tile on this map (events stay). Undo restores it.")
 	var vb := VBoxContainer.new()
 	vb.add_child(g)
 	vb.add_child(note)
@@ -962,18 +990,18 @@ func generate_dungeon(floor_key: String, wall_key: String, options: Dictionary, 
 	DungeonGen.apply(view.map_node, layout, floor_key, wall_key)
 	view._end_stroke("Generate dungeon")
 	view.queue_redraw()
-	status.text = "Generated a dungeon with %d rooms (seed %d)." % [layout.rooms.size(), seed_value]
+	status.text = RPGI18n.TF("Generated a dungeon with %d rooms (seed %d).", [layout.rooms.size(), seed_value])
 	return layout
 
 
 func _sample_map_dialog(parent: String) -> void:
 	var samples := RPGMapFiles.sample_maps()
 	if samples.is_empty():
-		status.text = "No sample maps are installed (addons/rpg/templates/sample_maps)."
+		status.text = RPGI18n.T("No sample maps are installed (addons/rpg/templates/sample_maps).")
 		return
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Load sample map"
-	dlg.ok_button_text = "Add map"
+	dlg.title = RPGI18n.T("Load sample map")
+	dlg.ok_button_text = RPGI18n.T("Add map")
 	var list := ItemList.new()
 	list.custom_minimum_size = Vector2(320, 200)
 	for m in samples:
@@ -986,7 +1014,7 @@ func _sample_map_dialog(parent: String) -> void:
 		dlg.queue_free()
 		var nid := RPGMapFiles.load_sample_map(data, sid, parent)
 		if nid == "":
-			status.text = "Could not load sample map '%s'." % sid
+			status.text = RPGI18n.TF("Could not load sample map '%s'.", [sid])
 			return
 		data.reload()
 		tree.rebuild(data, nid)
@@ -1024,7 +1052,7 @@ func create_map_from_props(new_id: String, props: Dictionary, entry_name: String
 		if err == OK:
 			RPGMapFiles.save_props(data, new_id, props)
 	if err != OK:
-		status.text = "Could not create map '%s' (error %d)." % [new_id, err]
+		status.text = RPGI18n.TF("Could not create map '%s' (error %d).", [new_id, err])
 		push_error(status.text)
 		return err
 	data.reload()
@@ -1032,7 +1060,7 @@ func create_map_from_props(new_id: String, props: Dictionary, entry_name: String
 	open_map(new_id)
 	if image_map:
 		_select_mode("nav")
-		status.text = "Created image-backed map '%s' (%d×%d cells). Paint where characters can walk, then add events in Event mode (F6)." % [new_id, int(props.width), int(props.height)]
+		status.text = RPGI18n.TF("Created image-backed map '%s' (%d×%d cells). Paint where characters can walk, then add events in Event mode (F6).", [new_id, int(props.width), int(props.height)])
 	return OK
 
 
@@ -1062,25 +1090,25 @@ func review_image_resize(id: String, props: Dictionary, entry_name: String) -> C
 		open_map(id)
 	var outside := RPGMapFiles.outside_after_resize(data, id, view.map_node, new_cells)
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "The base image is a different size"
-	var text := "The new base image makes the map %d×%d cells; it is %d×%d now.\n\n" % [new_cells.x, new_cells.y, old_cells.x, old_cells.y]
+	dlg.title = RPGI18n.T("The base image is a different size")
+	var text := RPGI18n.TF("The new base image makes the map %d×%d cells; it is %d×%d now.\n\n", [new_cells.x, new_cells.y, old_cells.x, old_cells.y])
 	if outside.is_empty():
 		if new_cells.x >= old_cells.x and new_cells.y >= old_cells.y:
-			text += "The map grows. New cells start %s for walking; nothing is removed." % ("open" if str(RPGImageMap.block(props).get("new_cells", "blocked")) == "walkable" else "blocked")
+			text += RPGI18n.TF("The map grows. New cells start %s for walking; nothing is removed.", [RPGI18n.T("open") if str(RPGImageMap.block(props).get("new_cells", "blocked")) == "walkable" else RPGI18n.T("blocked")])
 		else:
-			text += "The map shrinks, but nothing you placed or painted is outside the new size."
-		dlg.ok_button_text = "Resize map"
+			text += RPGI18n.T("The map shrinks, but nothing you placed or painted is outside the new size.")
+		dlg.ok_button_text = RPGI18n.T("Resize map")
 	else:
-		text += "These are outside the new size and would be deleted:\n• %s\n\nStarting positions outside are moved to the nearest cell inside. Undo is not available for this. Cancel keeps the map and its images as they are." % "\n• ".join(PackedStringArray(outside.slice(0, 20)))
+		text += RPGI18n.TF("These are outside the new size and would be deleted:\n• %s\n\nStarting positions outside are moved to the nearest cell inside. Undo is not available for this. Cancel keeps the map and its images as they are.", ["\n• ".join(PackedStringArray(outside.slice(0, 20)))])
 		if outside.size() > 20:
-			text += "\n(and %d more)" % (outside.size() - 20)
-		dlg.ok_button_text = "Resize and delete these"
+			text += RPGI18n.TF("\n(and %d more)", [outside.size() - 20])
+		dlg.ok_button_text = RPGI18n.T("Resize and delete these")
 	dlg.dialog_text = text
 	dlg.confirmed.connect(func():
 		dlg.queue_free()
 		apply_image_resize(id, props, entry_name))
 	dlg.canceled.connect(func():
-		status.text = "Kept map '%s' and its images as they were." % id
+		status.text = RPGI18n.TF("Kept map '%s' and its images as they were.", [id])
 		dlg.queue_free())
 	add_child(dlg)
 	dlg.popup_centered()
@@ -1103,7 +1131,7 @@ func apply_image_resize(id: String, props: Dictionary, entry_name: String) -> vo
 	view.refresh_images(true)
 	_sync_image_controls()
 	remember_disk()
-	status.text = "Map '%s' is now %d×%d cells." % [id, new_cells.x, new_cells.y]
+	status.text = RPGI18n.TF("Map '%s' is now %d×%d cells.", [id, new_cells.x, new_cells.y])
 
 
 func _clamp_start_positions(id: String, cells: Vector2i) -> void:
@@ -1146,13 +1174,9 @@ func _apply_props(id: String, props: Dictionary, entry_name: String, confirmed :
 				outside.append("%s (%s)" % [ev.get("name", ""), ev.get("id", "")])
 		if not outside.is_empty():
 			var dlg := ConfirmationDialog.new()
-			dlg.title = "Shrink map"
-			dlg.dialog_text = "Shrinking to %d×%d deletes %d event(s) outside the map:
-%s
-
-Tiles outside are removed too. Undo is not available for this." % [w, h, outside.size(), "
-".join(PackedStringArray(outside.slice(0, 15)))]
-			dlg.ok_button_text = "Shrink and delete"
+			dlg.title = RPGI18n.T("Shrink map")
+			dlg.dialog_text = RPGI18n.TF("Shrinking to %d×%d deletes %d event(s) outside the map:\n%s\n\nTiles outside are removed too. Undo is not available for this.", [w, h, outside.size(), "\n".join(PackedStringArray(outside.slice(0, 15)))])
+			dlg.ok_button_text = RPGI18n.T("Shrink and delete")
 			dlg.confirmed.connect(func():
 				dlg.queue_free()
 				_apply_props(id, props, entry_name, true))
@@ -1164,7 +1188,7 @@ Tiles outside are removed too. Undo is not available for this." % [w, h, outside
 		var res := RPGMapFiles.resize(data, view.map_node, w, h)
 		RPGMapFiles.save_events_file(data, id, res.events_file)
 		if not res.removed_events.is_empty():
-			push_warning("Shrinking removed events: %s" % ", ".join(PackedStringArray(res.removed_events)))
+			push_warning(RPGI18n.T("Shrinking removed events: %s") % ", ".join(PackedStringArray(res.removed_events)))
 		view.save()
 	RPGMapFiles.save_props(data, id, props)
 	if entry_name != "":
@@ -1213,8 +1237,8 @@ func _on_view_selection(id: String) -> void:
 ## A small button in the events panel (the `_button` helper adds to the toolbar instead).
 func _event_move_button(parent: Control, text: String, tip: String, icons: Array, delta: int) -> Button:
 	var b := Button.new()
-	b.text = text
-	b.tooltip_text = tip
+	b.text = RPGI18n.T(text)
+	b.tooltip_text = RPGI18n.T(tip)
 	b.flat = true
 	var ic := _icon(icons)
 	if ic != null:
@@ -1296,7 +1320,7 @@ func edit_event(id: String, new_at := Vector2i(-1, -1)) -> void:
 ## `current` ({map, position} or null). Calls `callback.call(map_id, Vector2i)` on OK.
 func pick_location(callback: Callable, current: Variant = null) -> void:
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Pick a location"
+	dlg.title = RPGI18n.T("Pick a location")
 	var box := VBoxContainer.new()
 	dlg.add_child(box)
 	var maps := OptionButton.new()
@@ -1324,7 +1348,7 @@ func pick_location(callback: Callable, current: Variant = null) -> void:
 	row.add_child(yl)
 	row.add_child(ys)
 	var hint := Label.new()
-	hint.text = "Tip: the status bar shows the tile under the mouse in the map view."
+	hint.text = RPGI18n.T("Tip: the status bar shows the tile under the mouse in the map view.")
 	hint.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(hint)
 	var cur_map := current_map
@@ -1351,8 +1375,8 @@ func pick_location(callback: Callable, current: Variant = null) -> void:
 		callback.call("", Vector2i(-1, -1))
 		dlg.queue_free())
 	# Spec: the target map opens and you click the tile.
-	var on_map := dlg.add_button("Click on the map...", true, "pick_on_map")
-	on_map.tooltip_text = "Opens the map; click the tile (Esc or right click cancels)"
+	var on_map := dlg.add_button(RPGI18n.T("Click on the map..."), true, "pick_on_map")
+	on_map.tooltip_text = RPGI18n.T("Opens the map; click the tile (Esc or right click cancels)")
 	dlg.custom_action.connect(func(action: StringName):
 		if action != &"pick_on_map":
 			return
@@ -1361,7 +1385,7 @@ func pick_location(callback: Callable, current: Variant = null) -> void:
 		var back_map := current_map
 		open_map(target)
 		_select_mode("event")
-		status.text = "Click the tile for this location on '%s'. Esc or right click cancels." % target
+		status.text = RPGI18n.TF("Click the tile for this location on '%s'. Esc or right click cancels.", [target])
 		view.pick_callback = func(map_id: String, cell: Vector2i):
 			callback.call(map_id, cell)
 			_update_status()
@@ -1376,7 +1400,7 @@ func pick_location(callback: Callable, current: Variant = null) -> void:
 func _json_fallback_editor(id: String) -> void:
 	var ev := view.find_event(id)
 	var dlg := AcceptDialog.new()
-	dlg.title = "Event %s (JSON)" % id
+	dlg.title = RPGI18n.TF("Event %s (JSON)", [id])
 	var te := TextEdit.new()
 	te.text = RPGJson.stringify(ev)
 	te.custom_minimum_size = Vector2(640, 480)
@@ -1390,7 +1414,7 @@ func _json_fallback_editor(id: String) -> void:
 					view.events_file.events[i] = r.data
 			view.commit_events(before, "Edit event JSON")
 		else:
-			push_error("Event JSON is invalid (line %d): %s" % [r.line, r.error])
+			push_error(RPGI18n.T("Event JSON is invalid (line %d): %s") % [r.line, r.error])
 		dlg.queue_free())
 	add_child(dlg)
 	dlg.popup_centered()
@@ -1398,13 +1422,13 @@ func _json_fallback_editor(id: String) -> void:
 
 func _on_event_context(id: String, cell: Vector2i, screen_pos: Vector2) -> void:
 	var m := PopupMenu.new()
-	m.add_item("Edit...", 1)
+	m.add_item(RPGI18n.T("Edit..."), 1)
 	m.add_separator()
-	m.add_item("Cut", 2)
-	m.add_item("Copy", 3)
-	m.add_item("Delete", 4)
+	m.add_item(RPGI18n.T("Cut"), 2)
+	m.add_item(RPGI18n.T("Copy"), 3)
+	m.add_item(RPGI18n.T("Delete"), 4)
 	m.add_separator()
-	m.add_item("Set starting position here", 5)
+	m.add_item(RPGI18n.T("Set starting position here"), 5)
 	m.id_pressed.connect(func(a):
 		match a:
 			1: edit_event(id)
@@ -1415,6 +1439,7 @@ func _on_event_context(id: String, cell: Vector2i, screen_pos: Vector2) -> void:
 			4: view.delete_event(id)
 			5: set_start(cell)
 		m.queue_free())
+	_localize_popup(m)
 	_popup(m, screen_pos)
 
 
@@ -1431,8 +1456,8 @@ func _on_map_context(cell: Vector2i, screen_pos: Vector2) -> void:
 	if view.mode != "event":
 		return
 	var m := PopupMenu.new()
-	m.add_item("New event...", 1)
-	m.add_item("Paste", 2)
+	m.add_item(RPGI18n.T("New event..."), 1)
+	m.add_item(RPGI18n.T("Paste"), 2)
 	m.set_item_disabled(1, clipboard_event.is_empty())
 	var quick := PopupMenu.new()
 	quick.name = "Quick"
@@ -1445,13 +1470,14 @@ func _on_map_context(cell: Vector2i, screen_pos: Vector2) -> void:
 	# RPG Maker's "Set Starting Position": the player, or where a vehicle starts the game.
 	var start := PopupMenu.new()
 	start.name = "Start"
-	start.add_item("Player", 3)
-	start.add_item("Boat", 50)
-	start.add_item("Ship", 51)
-	start.add_item("Airship", 52)
+	start.add_item(RPGI18n.T("Player"), 3)
+	start.add_item(RPGI18n.T("Boat"), 50)
+	start.add_item(RPGI18n.T("Ship"), 51)
+	start.add_item(RPGI18n.T("Airship"), 52)
 	m.add_child(start)
 	m.add_submenu_item("Set starting position", "Start")
-	m.add_item("▶ Playtest from here", 4)
+	m.add_item(RPGI18n.T("▶ Playtest from here"), 4)
+	_localize_popup(m)
 	var handler := func(a: int):
 		if a >= 50 and a <= 52:
 			set_vehicle_start(["boat", "ship", "airship"][a - 50], cell)
@@ -1470,6 +1496,18 @@ func _on_map_context(cell: Vector2i, screen_pos: Vector2) -> void:
 	quick.id_pressed.connect(handler)
 	start.id_pressed.connect(handler)
 	_popup(m, screen_pos)
+
+
+## Turns a popup's English labels (and its submenus') into the UI language.
+func _localize_popup(m: PopupMenu) -> void:
+	for i in m.item_count:
+		var text := m.get_item_text(i)
+		var translated := RPGI18n.T(text)
+		if translated != text:
+			m.set_item_text(i, translated)
+	for c in m.get_children():
+		if c is PopupMenu:
+			_localize_popup(c)
 
 
 ## `canvas_pos`: the click's global_position (in the map view's canvas).
@@ -1502,7 +1540,7 @@ func _quick_event(template: String, cell: Vector2i) -> void:
 			if w != null and w.has_signal("pick_location_requested"):
 				w.pick_location_requested.connect(pick_location)
 			return
-	push_warning("Quick events need the event editor module.")
+	push_warning(RPGI18n.T("Quick events need the event editor module."))
 
 
 ## Top-left tile the player can stand on (any passable direction, no event), or (-1, -1).
@@ -1544,11 +1582,11 @@ func preview_route(who: String, route: Variant) -> void:
 			if not pages.is_empty() and pages[0].get("graphic") is Dictionary:
 				facing = str(pages[0].graphic.get("facing", "down"))
 	if start.x < 0:
-		status.text = "Route preview: '%s' is not on this map." % who
+		status.text = RPGI18n.TF("Route preview: '%s' is not on this map.", [who])
 		return
 	var tr := RPGRoutePreview.trace(start, facing, route)
 	view.show_route_preview(tr)
-	status.text = "Route preview: %d step(s)%s" % [tr.cells.size() - 1, (", then '%s' cannot be predicted" % tr.unknown) if tr.unknown != "" else ""]
+	status.text = RPGI18n.TF("Route preview: %d step(s)%s", [tr.cells.size() - 1, RPGI18n.TF(", then '%s' cannot be predicted", [tr.unknown]) if tr.unknown != "" else ""])
 
 
 ## Shown instead of the map editor when the Godot project has no rpg/ data yet.
@@ -1572,29 +1610,29 @@ func _show_welcome(on: bool) -> void:
 	box.custom_minimum_size = Vector2(460, 0)
 	centre.add_child(box)
 	var title := Label.new()
-	title.text = "Start a new RPG"
+	title.text = RPGI18n.T("Start a new RPG")
 	title.add_theme_font_size_override("font_size", 22)
 	box.add_child(title)
 	var info := Label.new()
-	info.text = "This Godot project has no RPG data yet. Create it to get a starter database (hero, classes, skills, items, monsters), the Classic rules, the default menus and battle, and a first map to paint on. Everything goes in res://rpg/ as plain JSON."
+	info.text = RPGI18n.T("This Godot project has no RPG data yet. Create it to get a starter database (hero, classes, skills, items, monsters), the Classic rules, the default menus and battle, and a first map to paint on. Everything goes in res://rpg/ as plain JSON.")
 	var style_note := Label.new()
 	style_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	style_note.custom_minimum_size.x = 460
 	style_note.modulate = Color(1, 1, 1, 0.7)
-	style_note.text = "The style sets the screen size and how imported RPG Maker sheets are cut. The starter art is RPG Maker 2000 style (tile palette A, B, C); it is drawn larger to fit VX Ace and MV screens. For the VX Ace / MV palette (A, A5, B-E), import your own RPG Maker art afterwards with Tools > Resources."
+	style_note.text = RPGI18n.T("The style sets the screen size and how imported RPG Maker sheets are cut. The starter art is RPG Maker 2000 style (tile palette A, B, C); it is drawn larger to fit VX Ace and MV screens. For the VX Ace / MV palette (A, A5, B-E), import your own RPG Maker art afterwards with Tools > Resources.")
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.custom_minimum_size.x = 460
 	box.add_child(info)
 	var name_edit := LineEdit.new()
-	name_edit.placeholder_text = "Game name"
+	name_edit.placeholder_text = RPGI18n.T("Game name")
 	name_edit.text = str(ProjectSettings.get_setting("application/config/name", "My Game"))
 	box.add_child(name_edit)
 	var style_row := HBoxContainer.new()
 	var style_lbl := Label.new()
-	style_lbl.text = "Style"
+	style_lbl.text = RPGI18n.T("Style")
 	style_row.add_child(style_lbl)
 	var style_pick := OptionButton.new()
-	style_pick.tooltip_text = "How imported RPG Maker character and face sheets are cut, and the game's screen size.\nThe starter art works with every style; tilesets keep their own style."
+	style_pick.tooltip_text = RPGI18n.T("How imported RPG Maker character and face sheets are cut, and the game's screen size.\nThe starter art works with every style; tilesets keep their own style.")
 	for k in RPGProjectTemplate.STYLES:
 		var st: Dictionary = RPGProjectTemplate.STYLES[k]
 		style_pick.add_item("%s (%d×%d)" % [st.name, st.screen.x, st.screen.y])
@@ -1604,7 +1642,7 @@ func _show_welcome(on: bool) -> void:
 	box.add_child(style_row)
 	box.add_child(style_note)
 	var go := Button.new()
-	go.text = "Create RPG project"
+	go.text = RPGI18n.T("Create RPG project")
 	box.add_child(go)
 	var msg := Label.new()
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1613,7 +1651,7 @@ func _show_welcome(on: bool) -> void:
 	var create := func():
 		var game_name := name_edit.text.strip_edges()
 		if game_name == "":
-			msg.text = "Give your game a name first (you can change it later in Database > System)."
+			msg.text = RPGI18n.T("Give your game a name first (you can change it later in Database > System).")
 			name_edit.grab_focus()
 			return
 		var r := RPGProjectTemplate.create("res://rpg", game_name, "res://extensions", str(style_pick.get_selected_metadata()))
@@ -1721,12 +1759,12 @@ func check_image_changes() -> String:
 	var p: Dictionary = data.map_props(current_map)
 	var c := RPGImageMap.check_images(RPGImageMap.base_path(p), RPGImageMap.foreground_path(p), data.tile_size(), RPGImageMap.limits(data))
 	if not c.ok:
-		status.text = "The map's image changed but can't be used: %s" % " ".join(PackedStringArray(c.errors))
+		status.text = RPGI18n.TF("The map's image changed but can't be used: %s", [" ".join(PackedStringArray(c.errors))])
 		return "invalid"
 	if c.cells == view.map_size:
 		view.refresh_images(true)
 		_sync_image_controls()
-		status.text = "Reloaded the images of '%s' (changed outside the editor)." % current_map
+		status.text = RPGI18n.TF("Reloaded the images of '%s' (changed outside the editor).", [current_map])
 		return "refreshed"
 	var p2 := p.duplicate(true)
 	p2["width"] = c.cells.x
@@ -1779,7 +1817,7 @@ func _reload_database_files(changed: Array) -> Array:
 	if not names.is_empty():
 		if names.has("tilesets.json"):
 			RPGMap.clear_tileset_cache()
-		status.text = "Reloaded %s (saved in the Database tab or outside the editor)." % ", ".join(names)
+		status.text = RPGI18n.TF("Reloaded %s (saved in the Database tab or outside the editor).", [", ".join(names)])
 	return rest
 
 
@@ -1801,16 +1839,16 @@ func check_disk_changes() -> void:
 	for f in changed:
 		names.append(str(f).get_file())
 	if view == null or not view.dirty:
-		_reload_from_disk("Reloaded %s (saved in the Database tab or outside the editor)." % ", ".join(PackedStringArray(names)))
+		_reload_from_disk(RPGI18n.TF("Reloaded %s (saved in the Database tab or outside the editor).", [", ".join(PackedStringArray(names))]))
 		return
 	_disk_prompt = ConfirmationDialog.new()
-	_disk_prompt.title = "Files changed on disk"
-	_disk_prompt.dialog_text = "%s changed outside the editor, and this map has unsaved changes.\n\nLoad the disk version (your unsaved changes are lost), or keep yours (saving will overwrite the disk version)?" % ", ".join(PackedStringArray(names))
-	_disk_prompt.ok_button_text = "Load disk version"
-	_disk_prompt.cancel_button_text = "Keep mine"
+	_disk_prompt.title = RPGI18n.T("Files changed on disk")
+	_disk_prompt.dialog_text = RPGI18n.TF("%s changed outside the editor, and this map has unsaved changes.\n\nLoad the disk version (your unsaved changes are lost), or keep yours (saving will overwrite the disk version)?", [", ".join(PackedStringArray(names))])
+	_disk_prompt.ok_button_text = RPGI18n.T("Load disk version")
+	_disk_prompt.cancel_button_text = RPGI18n.T("Keep mine")
 	_disk_prompt.confirmed.connect(func():
 		view.dirty = false
-		_reload_from_disk("Loaded the disk version.")
+		_reload_from_disk(RPGI18n.T("Loaded the disk version."))
 		_disk_prompt.queue_free()
 		_disk_prompt = null)
 	_disk_prompt.canceled.connect(func():
@@ -1843,7 +1881,7 @@ func _notification(what: int) -> void:
 func open_database_record(file: String, id: String) -> void:
 	if plugin == null:
 		return
-	EditorInterface.set_main_screen_editor("Database")
+	EditorInterface.set_main_screen_editor(RPGI18n.T("Database"))
 	var db: Node = EditorInterface.get_editor_main_screen().get_node_or_null("Database")
 	if db != null and db.has_method("select_record_for_file"):
 		db.select_record_for_file(file, id)
@@ -1877,7 +1915,7 @@ func set_start(cell: Vector2i) -> void:
 	var before: Dictionary = file.duplicate(true)
 	file.system["start"] = {"map": current_map, "position": [cell.x, cell.y], "facing": "down"}
 	if undo != null:
-		undo.create_action("RPG: Set starting position")
+		undo.create_action(RPGI18n.T("RPG: Set starting position"))
 		undo.add_do_method(self, "_write_system", [file])
 		undo.add_undo_method(self, "_write_system", [before])
 		undo.commit_action(true)
@@ -1896,13 +1934,13 @@ func set_vehicle_start(kind: String, cell: Vector2i) -> void:
 		file.system.vehicles[kind] = {}
 	file.system.vehicles[kind]["start"] = {"map": current_map, "position": [cell.x, cell.y]}
 	if undo != null:
-		undo.create_action("RPG: Set %s starting position" % kind)
+		undo.create_action(RPGI18n.TF("RPG: Set %s starting position", [kind]))
 		undo.add_do_method(self, "_write_system", [file])
 		undo.add_undo_method(self, "_write_system", [before])
 		undo.commit_action(true)
 	else:
 		_write_system(file)
-	status.text = "The %s starts the game at %s on %s." % [kind, cell, current_map]
+	status.text = RPGI18n.TF("The %s starts the game at %s on %s.", [kind, cell, current_map])
 	view.overlay.queue_redraw()
 
 
@@ -1925,13 +1963,13 @@ func playtest(options: Dictionary) -> void:
 		return
 	# Spec: the full check (including rule-system capabilities) runs before playtest.
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Playtest: %d problem(s)" % problems.size()
-	dlg.dialog_text = "\n".join(PackedStringArray(problems.slice(0, 12))) + ("\n..." if problems.size() > 12 else "") + "\n\nThe game may stop with an error where these are used."
-	dlg.ok_button_text = "Play anyway"
-	dlg.cancel_button_text = "Cancel"
+	dlg.title = RPGI18n.TF("Playtest: %d problem(s)", [problems.size()])
+	dlg.dialog_text = "\n".join(PackedStringArray(problems.slice(0, 12))) + ("\n..." if problems.size() > 12 else "") + RPGI18n.T("\n\nThe game may stop with an error where these are used.")
+	dlg.ok_button_text = RPGI18n.T("Play anyway")
+	dlg.cancel_button_text = RPGI18n.T("Cancel")
 	# Escape and the close button only cancel; "Show problems" lists them in Tools > Deploy, where
 	# each one can be double-clicked.
-	dlg.add_button("Show problems", false, "show_problems")
+	dlg.add_button(RPGI18n.T("Show problems"), false, "show_problems")
 	dlg.confirmed.connect(func():
 		dlg.queue_free()
 		_start_playtest(options))
@@ -1956,9 +1994,9 @@ func _open_tools_checked() -> void:
 ## "From here": the next click on the map picks the tile to start the playtest on.
 func playtest_from_picked_tile() -> void:
 	if view.map_node == null:
-		status.text = "Open a map first."
+		status.text = RPGI18n.T("Open a map first.")
 		return
-	status.text = "Click the tile to start the playtest on. Esc or right click cancels."
+	status.text = RPGI18n.T("Click the tile to start the playtest on. Esc or right click cancels.")
 	view.grab_focus()
 	view.pick_callback = func(map_id: String, cell: Vector2i):
 		_update_status()
@@ -1970,7 +2008,7 @@ func _start_playtest(options: Dictionary) -> void:
 	RPGJson.save_file(PLAYTEST_FILE, options)
 	if plugin != null:
 		if ensure_main_scene():
-			status.text = "Set the project's main scene to the RPG game (%s)." % GAME_SCENE
+			status.text = RPGI18n.TF("Set the project's main scene to the RPG game (%s).", [GAME_SCENE])
 		EditorInterface.play_main_scene()
 
 

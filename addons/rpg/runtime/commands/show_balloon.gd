@@ -14,7 +14,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Balloon: %s, %s" % [args.get("target", "this"), args.get("balloon", "")]
+	return "Balloon: %s, %s" % [RPGI18n.T(str(args.get("target", "this"))), RPGI18n.T(str(args.get("balloon", "")))]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

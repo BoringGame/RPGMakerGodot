@@ -16,7 +16,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Party: %s %s" % [args.operation, args.get("actor", "?")]
+	return "Party: %s %s" % [RPGI18n.T(str(args.operation)), args.get("actor", "?")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

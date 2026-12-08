@@ -19,9 +19,9 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	if args.get("mode", "position") == "swap":
-		return "Event Location: %s <-> %s" % [args.get("event", "this"), args.get("swap_with", "")]
+		return "Event Location: %s <-> %s" % [RPGI18n.T(str(args.get("event", "this"))), args.get("swap_with", "")]
 	var p: Array = args.get("position", [0, 0])
-	return "Event Location: %s to (%s, %s)" % [args.get("event", "this"), RPGCommand.describe_operand(p[0]), RPGCommand.describe_operand(p[1])]
+	return "Event Location: %s to (%s, %s)" % [RPGI18n.T(str(args.get("event", "this"))), RPGCommand.describe_operand(p[0]), RPGCommand.describe_operand(p[1])]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

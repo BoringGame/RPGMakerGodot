@@ -3,7 +3,7 @@
 	"records": [
 		{
 			"id": "warrior",
-			"name": "Warrior",
+			"name": "战士",
 			"notes": "",
 			"custom": {},
 			"equip": {"armor_types": ["light", "shield"], "weapon_types": ["sword"]},
@@ -28,7 +28,7 @@
 		},
 		{
 			"id": "mage",
-			"name": "Mage",
+			"name": "法师",
 			"notes": "",
 			"custom": {},
 			"equip": {"armor_types": ["light"], "weapon_types": []},

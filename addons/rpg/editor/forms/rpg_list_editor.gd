@@ -29,8 +29,8 @@ func _init(p_field: Dictionary = {}, p_data: RPGProjectData = null, p_registry: 
 	_rows = VBoxContainer.new()
 	add_child(_rows)
 	_add = Button.new()
-	_add.text = "+ Add"
-	_add.tooltip_text = "Add a row (there is no limit)"
+	_add.text = RPGI18n.T("+ Add")
+	_add.tooltip_text = RPGI18n.T("Add a row (there is no limit)")
 	_add.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_add.pressed.connect(_add_row)
 	add_child(_add)
@@ -108,7 +108,7 @@ func _make_row(i: int) -> Control:
 	elif field.has("item_field"):
 		var itf: Dictionary = field.item_field.duplicate(true)
 		itf["key"] = "value"
-		var lbl := str(itf.get("label", ""))
+		var lbl := RPGI18n.T(str(itf.get("label", "")))
 		itf["label"] = lbl % (i + 1) if lbl.contains("%d") else lbl
 		var vf := RPGFormBuilder.new()
 		vf.setup([itf], data, registry, options)
@@ -118,7 +118,7 @@ func _make_row(i: int) -> Control:
 	elif field.get("item_fields", []).is_empty():
 		var le := LineEdit.new()
 		le.text = JSON.stringify(item) if typeof(item) != TYPE_STRING else str(item)
-		le.tooltip_text = "Text, a number, true/false, or JSON"
+		le.tooltip_text = RPGI18n.T("Text, a number, true/false, or JSON")
 		le.text_changed.connect(func(t):
 			var r := RPGJson.parse_text(t)
 			_items[i] = r.data if r.ok and typeof(r.data) != TYPE_STRING else t
@@ -140,7 +140,7 @@ func _make_row(i: int) -> Control:
 	for spec in [["▲", "Move up", _move.bind(i, -1)], ["▼", "Move down", _move.bind(i, 1)], ["✕", "Delete row", _remove.bind(i)]]:
 		var b := Button.new()
 		b.text = spec[0]
-		b.tooltip_text = spec[1]
+		b.tooltip_text = RPGI18n.T(str(spec[1]))
 		b.flat = true
 		b.pressed.connect(spec[2])
 		tools.add_child(b)

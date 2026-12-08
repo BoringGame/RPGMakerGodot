@@ -29,7 +29,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Inn: %s \\G (style %s)" % [RPGCommand.describe_operand(args.get("price", 0)), str(args.get("style", "1"))]
+	return "Inn: %s \\G (style %s)" % [RPGCommand.describe_operand(args.get("price", 0)), RPGI18n.T(str(args.get("style", "1")))]
 
 
 func child_lists(args: Dictionary) -> Array:
@@ -71,7 +71,7 @@ func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	if not r.ok:
 		box.force_close()
 		return RPGResult.cancelled()
-	box.open_choices(["Yes", "No"], {"default": 0, "cancel_index": 1})
+	box.open_choices([RPGI18n.T("Yes"), RPGI18n.T("No")], {"default": 0, "cancel_index": 1})
 	var c := await ctx.wait_signal(box.choice_made)
 	box.hide_box()
 	if not c.ok:

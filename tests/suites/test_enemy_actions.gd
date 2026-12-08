@@ -135,7 +135,7 @@ func test_charge_up_doubles_the_next_attack() -> void:
 	assert_eq(r1.kind, "charge")
 	assert_eq(r1.effects, [], "charging does no damage")
 	assert_eq(hero.get_resource("hp"), hp0, "the hero is untouched")
-	assert_eq(str(r1.lines[0]), "Charger is charging up!")
+	assert_eq(str(r1.lines[0]), "Charger 正在蓄力！")
 	core.end_turn()
 	# The stored charge doubles every hit of the next attack...
 	core.begin_turn()
@@ -177,7 +177,7 @@ func test_escape_leaves_the_battle_without_rewards() -> void:
 	assert_eq(res.get("fled", []), [runner])
 	assert_false(res.escaped, "an enemy fleeing is not the party escaping")
 	assert_eq(res.battle_over, "", "the sitter keeps fighting")
-	assert_eq(str(res.lines[0]), "Runner flees!")
+	assert_eq(str(res.lines[0]), "Runner 逃走了！")
 	core.end_turn()
 	# Finish the fight: the runner gives no exp, no gold.
 	rules.add_state(core.enemies[1], rules.death_state())
@@ -195,7 +195,7 @@ func test_observe_does_nothing_and_toggles_switches() -> void:
 	core.begin_turn()
 	var res := _of(_turn(core), watcher)
 	assert_eq(res.effects, [], "observing changes nothing")
-	assert_eq(str(res.lines[0]), "Watcher is observing.")
+	assert_eq(str(res.lines[0]), "Watcher 正在观察。")
 	assert_eq(switches, {"phase_two": true, "intro": false}, "the toggles fire once the action has run")
 	core.end_turn()
 	# Without a setter the toggles are skipped, not an error.
@@ -335,7 +335,7 @@ func test_scene_transforms_and_toggles_through_the_state() -> void:
 	assert_true(await _wait_until(func(): return scene.core != null and not scene.core.enemies.is_empty() and scene.core.enemies[0].id == "bat"))
 	var nb: RPGBattler = scene.core.enemies[0]
 	assert_true(await _wait_until(func(): return scene.enemy_nodes.has(nb) and not scene.enemy_nodes.has(old)))
-	assert_eq(nb.name, "Bat")
+	assert_eq(nb.name, "蝙蝠")
 	# The toggles went through the scene's wiring into the game state.
 	assert_true(env.rpg.state.get_switch("goblin_defeated"), "switch_on ran")
 	assert_false(env.rpg.state.get_switch("intro_done"), "switch_off ran")

@@ -13,13 +13,13 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Open quest journal (%s)" % str(args.get("tab", "active"))
+	return RPGI18n.TF("Open quest journal (%s)", [str(args.get("tab", "active"))])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var q: Object = ctx.rpg.extension("quests")
 	if q == null:
-		return RPGResult.error("Open quest journal: the Quest journal plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Open quest journal: the Quest journal plugin is not running."))
 	if ctx.ui.auto_advance:
 		return RPGResult.ok()
 	var r: Dictionary = await ctx.ui.run_contract_scene(q.JOURNAL, {"tab": str(args.get("tab", "active"))}, {"rpg": ctx.rpg}, ctx.token)

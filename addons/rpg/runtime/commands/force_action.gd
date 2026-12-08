@@ -36,18 +36,18 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	var who := "enemy #%d" % int(args.get("enemy_index", 1))
+	var who := "%s #%d" % [RPGI18n.T("enemy"), int(args.get("enemy_index", 1))]
 	if str(args.get("subject", "enemy")) == "actor":
 		who = str(args.get("actor", ""))
 	var what := str(args.get("skill", args.get("item", "")))
-	var s := "Force Action: %s uses %s" % [who, what if what != "" else "?"]
+	var s := "Force Action: %s %s %s" % [who, RPGI18n.T("uses"), what if what != "" else "?"]
 	match str(args.get("target", "last")):
 		"random":
-			s += " (random target)"
+			s += RPGI18n.T(" (random target)")
 		"index":
-			s += " (target #%d)" % int(args.get("target_index", 1))
+			s += RPGI18n.TF(" (target #%d)", [int(args.get("target_index", 1))])
 	if str(args.get("timing", "now")) == "turn":
-		s += ", at its next turn"
+		s += RPGI18n.T(", at its next turn")
 	return s
 
 

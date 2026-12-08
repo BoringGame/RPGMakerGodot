@@ -1,115 +1,115 @@
-# Lesson 2: Events and dialogue
+# 第 2 课：事件与对话
 
-An **event** is anything on the map that does something: a villager who talks, a sign, a door, a chest, a trap, or an invisible trigger that starts a cutscene. In this lesson you put a villager in your village and make them talk, ask a question and react to the answer.
+**事件**就是地图上一切“会做事”的东西：会说话的村民、告示牌、门、宝箱、陷阱，或者一个看不见、用来启动过场动画的触发器。这一课我们要在村庄里放一个村民，让他说话、提问，并对你的回答作出反应。
 
-## 1. Event mode
+## 1. 事件模式
 
-Press **Event** on the toolbar (or F6). The grid appears, and every event on the map shows as a small box. The list on the right, *Events on this map*, shows each event's name, ID and position, numbered `#1`, `#2`, … in **run order**; click one to jump to it.
+按工具栏的**事件**（或 F6）。网格会出现，地图上每个事件都显示成一个小方框。右侧的 *本图事件* 列表显示每个事件的名称、ID 和位置，按**执行顺序**编号为 `#1`、`#2`…；点一下就能跳过去。
 
-Run order is the order the game runs the map's events in, top to bottom — the order they were created, like RPG Maker's event numbers. It decides which of two parallel events writes a shared variable first in a frame, which autorun starts first, and which of several triggered events goes first. New events join at the bottom of the list; select one and press **Move up** or **Move down** to change when it runs.
+执行顺序就是游戏运行这张地图上各事件的顺序，从上到下——即创建的顺序，和 RPG Maker 的事件编号一样。它决定：同一帧内两个并行事件谁先写共享变量、哪个自动执行先启动、多个被触发的事件谁先跑。新事件会加在列表底部；选中一个后点**上移**或**下移**即可改变它的执行次序。
 
-![Event mode](images/editor_event_mode.png)
+![事件模式](images/editor_event_mode.png)
 
-In Event mode:
+在事件模式下：
 
-- **Double-click** an empty tile to create an event, or an event to edit it.
-- **Right-click** a tile for *New event…*, *Paste*, *Quick events* (next lesson), *Set starting position* and **▶ Playtest from here**.
-- Right-click an event for *Edit…*, *Cut*, *Copy* and *Delete*. Drag an event to move it.
+- **双击**空格子新建事件，双击已有事件则编辑它。
+- **右键**格子可看到 *新建事件…*、*粘贴*、*快捷事件*（下一课讲）、*设置起始位置* 和 **▶ 从这里试玩**。
+- 右键事件可看到 *编辑…*、*剪切*、*复制*、*删除*。拖动事件即可移动它。
 
-## 2. The event editor
+## 2. 事件编辑器
 
-Double-click an empty grass tile. The event editor opens:
+双击一块空的草地格子，事件编辑器就会打开：
 
-![The event editor](images/editor_event.png)
+![事件编辑器](images/editor_event.png)
 
-- At the top: the event's **ID** (a name such as `villager`), its **Name** in the editor, and **Notes**. **Open JSON** shows the event's data for power users.
-- The **pages** (1, 2, …) with *New page*, *Copy page*, *Paste page*, *Delete page* and *Clear page*. Pages come in Lesson 4; one is enough for now.
-- **Left column**, the page's settings:
-  - **Conditions**: when this page is active (Lesson 4).
-  - **Graphic**: the character sheet, which character on it, the direction it faces and the frame. Choose *Tile* to show a tile of the tileset instead (a pot, a sign), or nothing for an invisible event.
-  - **Movement**: *Fixed* (stands still), *Random*, *Vertical* / *Horizontal* (paces one axis, turning back at obstacles), *Approach the player*, *Away from the player* or *Custom route*, with a speed and how often it moves (1–5). The speeds are RPG Maker's six, *1: x8 Slower* to *6: x4 Faster*: each is twice as fast as the one before, and *4: Normal* is the player's walking speed.
-  - **Options**: walking animation, stepping animation (moves its feet while standing), direction fix (never turns), walk through.
-  - **Priority**: *Below characters* (the player walks over it, like a switch on the floor), *Same as characters* (it blocks like a person) or *Above characters*. A new page starts *Below characters*, as in RPG Maker, so a page you leave empty lets the player walk through; picking a character graphic turns it to *Same as characters*.
-  - **Trigger**: how it starts:
+- 顶部：事件的 **ID**（像 `villager` 这样的名字）、编辑器里显示的**名称**，以及**备注**。**打开 JSON** 会显示该事件的数据，供高级用户使用。
+- **事件页**（1、2、…）以及 *新建事件页*、*复制事件页*、*粘贴事件页*、*删除事件页*、*清空事件页*。事件页从第 4 课开始细讲，现在一页就够。
+- **左栏**，事件页的设置：
+  - **条件**：这一页何时生效（第 4 课）。
+  - **图像**：角色图集、用其中的哪个角色、朝向和帧。选 *图块* 则改为显示图块集里的一格（坛子、告示牌），留空则是不可见事件。
+  - **移动**：*固定*（原地不动）、*随机*、*纵向* / *横向*（沿一个轴来回走，遇障碍折返）、*接近玩家*、*远离玩家* 或 *自定义路线*，并可设速度和移动频率（1–5）。速度沿用 RPG Maker 的六档：*1: x8 更慢* 到 *6: x4 更快*，每一档都是前一档的两倍，*4: 普通* 就是玩家的步行速度。
+  - **选项**：行走动画、踏步动画（站立时也会动脚）、固定朝向（永不转身）、穿透。
+  - **优先级**：*在角色下方*（玩家会从它上面走过，像地上的开关）、*与角色相同*（像人一样挡路）或 *在角色上方*。新建的事件页默认为 *在角色下方*，和 RPG Maker 一样，所以留空的事件页会让玩家直接穿过；一旦选了角色图像，就会变成 *与角色相同*。
+  - **触发条件**：如何启动：
 
-  | Trigger | Starts when… |
+  | 触发条件 | 启动时机 |
   | --- | --- |
-  | Action button | the player faces it and presses OK (Z, Enter, Space or a click) |
-  | Player touch | the player walks into it |
-  | Event touch | the player walks into it, or it walks into the player |
-  | Autorun | at once, and again and again while the page is active; the player can't move meanwhile (cutscenes) |
-  | Parallel | at once, in the background, over and over, while the player keeps moving |
+  | 决定键 | 玩家面朝它并按下确定键（Z、Enter、空格或鼠标点击） |
+  | 玩家接触 | 玩家走进它 |
+  | 事件接触 | 玩家走进它，或它走进玩家 |
+  | 自动执行 | 立刻执行，且在该页生效期间反复执行；期间玩家无法移动（过场动画） |
+  | 并行处理 | 立刻在后台执行，反复执行，玩家可以照常移动 |
 
-- **Right column**, the **command list**: what the event does, from top to bottom.
-- At the bottom: **Check** (looks for mistakes), **OK**, **Cancel**, **Apply**.
+- **右栏**，**指令列表**：事件要做的事，从上到下。
+- 底部：**检查**（查找错误）、**确定**、**取消**、**应用**。
 
-## 3. Make the villager talk
+## 3. 让村民说话
 
-1. Set the **ID** to `villager`.
-2. Click the **Graphic** box and choose a character. The starter `hero` sheet holds several people; the number next to it picks one.
-3. Set **Movement** to *Random* so they wander, and leave the trigger on **Action button**.
-4. In the command list, double-click the **◆** line. The **command picker** opens, with a tab per category and a search box:
+1. 把 **ID** 设为 `villager`。
+2. 点**图像**框选择一个角色。初始的 `hero` 图集里有好几个人；旁边的数字用来选其中哪一个。
+3. 把**移动**设为 *随机*，让他四处走动；触发条件保持**决定键**。
+4. 在指令列表中双击 **◆** 那一行。**指令选择器**会打开，每个分类一个标签页，还有搜索框：
 
-   ![The command picker](images/editor_command_picker.png)
+   ![指令选择器](images/editor_command_picker.png)
 
-5. Choose **Show Text** (category *message*). Its form opens:
+5. 选择 **显示文本**（分类 *消息*）。它的表单会打开：
 
-   ![The Show Text form](images/editor_command_form.png)
+   ![显示文本表单](images/editor_command_form.png)
 
-   - **Face**: a face picture shown in the message box (optional).
-   - **Speaker name**: shown in a small box above the message.
-   - **Text**: what they say. Each line of the box is a line here.
-   - **Position**: bottom, middle or top. **Background**: window, dim or transparent.
+   - **头像**：显示在对话框里的头像图（可选）。
+   - **说话者名称**：显示在对话框上方的小框里。
+   - **文本**：他要说的话。框里每行对应一句话。
+   - **位置**：下、中、上。**背景**：窗口、变暗或透明。
 
-   Type `Lovely weather today, isn't it?` and press **OK**.
+   输入 `今天天气真好，不是吗？` 然后点**确定**。
 
-6. Press **OK** in the event editor, then **▶ Playtest from here** on a tile next to the villager (right-click the tile). Walk up, face them and press **Z**.
+6. 在事件编辑器中点**确定**，然后右键村民旁边的一格选择 **▶ 从这里试玩**。走上去，面朝他，按 **Z**。
 
-## 4. Ask a question
+## 4. 提一个问题
 
-1. Open the villager again. Double-click the **◆** under the Show Text line and choose **Show Choices**.
-2. The choices are *Yes* and *No* to begin with. Change them to `Yes` and `Not really`. *When cancelled* is already *Last choice*, as in RPG Maker, so pressing X answers "Not really". It can also be *Disallow*, *A choice* (any one of the list, counted from 0) or *Branch* (commands of its own).
-3. Press **OK**. The list now has a branch for each choice, each with its own **◆** line:
+1. 再次打开这个村民。双击“显示文本”下面那行 **◆**，选择 **显示选项**。
+2. 选项初始是 *是* 和 *否*。把它们改成 `是` 和 `不太觉得`。*取消时* 已预设为 *最后一项*，和 RPG Maker 一样，所以按 X 就等于回答“不太觉得”。它也可以设为 *禁止*、*指定选项*（列表中的任意一项，从 0 开始数）或 *分支*（使用它自己的指令）。
+3. 点**确定**。列表里现在每个选项都有一个分支，各自带一行 **◆**：
 
    ```
-   ◆ Text: Lovely weather today, isn't it?
-   ◆ Show Choices: Yes, Not really
-     When [Yes]
-       ◆ Text: I knew you'd agree!
+   ◆ 文本：今天天气真好，不是吗？
+   ◆ 显示选项：是, 不太觉得
+     当 [是]
+       ◆ 文本：我就知道你会同意！
        ◆
-     When [Not really]
-       ◆ Text: Oh. Well, I like it.
+     当 [不太觉得]
+       ◆ 文本：哦，好吧，反正我喜欢。
        ◆
    ◆
    ```
 
-4. Fill each branch with its own Show Text.
+4. 给每个分支填上自己的“显示文本”。
 
-A choice can also be hidden, or greyed out, while a switch is OFF: use *Shown only while switch is ON* and *Can be picked only while switch is ON*. Switches come in Lesson 4.
+选项还可以在某个开关为 OFF 时隐藏或变灰：使用 *仅在开关为 ON 时显示* 和 *仅在开关为 ON 时可选择*。开关会在第 4 课讲。
 
-## 5. Working with the command list
+## 5. 操作指令列表
 
-Right-click the list for *New*, *Edit*, *Cut*, *Copy*, *Paste*, *Delete*, *Select all*, *Copy as text*, **Test** (runs the selected commands in the game) and **Toggle skip** (Ctrl+/: keeps a line but doesn't run it). Shift-click selects several lines; drag lines to move them. A line with a mistake shows a warning sign.
+右键列表可看到 *新建*、*编辑*、*剪切*、*复制*、*粘贴*、*删除*、*全选*、*复制为文本*、**测试**（在游戏中运行选中的指令）和 **切换跳过**（Ctrl+/：保留该行但不执行）。Shift+点击可以多选；拖动可以移动行。有错误的行会显示一个警告标记。
 
-## 6. Message codes
+## 6. 消息代码
 
-Messages can include codes that are replaced when the message is shown:
+消息里可以包含一些代码，在显示时被替换成实际内容：
 
-| Code | Shows |
+| 代码 | 显示为 |
 | --- | --- |
-| `\N[hero]` | the name of the actor with ID `hero` |
-| `\V[coins]` | the value of the variable `coins` |
-| `\G` | the currency name |
-| `\C[2]` … `\C[0]` | text in colour 2, then back to normal |
-| `\I[64]` | icon 64 of the icon sheet |
-| `\.` and `\|` | a short (¼ s) or long (1 s) pause |
+| `\N[hero]` | ID 为 `hero` 的角色名字 |
+| `\V[coins]` | 变量 `coins` 的值 |
+| `\G` | 货币名称 |
+| `\C[2]` … `\C[0]` | 用 2 号颜色显示的文本，然后恢复正常 |
+| `\I[64]` | 图标图集里的第 64 号图标 |
+| `\.` 与 `\|` | 短暂停顿（¼ 秒）或较长停顿（1 秒） |
 
-The full list is on [Message codes](Message-Codes.md).
+完整列表见[消息代码](Message-Codes.md)。
 
-## Try it yourself
+## 自己动手试试
 
-- Add a **Show Balloon Icon** (an exclamation mark or a heart over the villager's head) before the text.
-- Add **Play SE** to make a sound.
-- Make a cat with *Random* movement, *Stepping animation* and the trigger **Player touch**, which says "Meow!" when you bump into it.
+- 在文本之前加一个 **显示气泡图标**（村民头上冒出感叹号或爱心）。
+- 加一个 **播放 SE** 来出声。
+- 做一只猫：设为 *随机* 移动、*踏步动画*，触发条件用**玩家接触**，撞到它时它会说“喵！”。
 
-Next: [Lesson 3: Doors, chests, inns and shops](Lesson-3-Doors-Chests-Inns-and-Shops.md).
+下一课：[第 3 课：门、宝箱、旅店和商店](Lesson-3-Doors-Chests-Inns-and-Shops.md)。

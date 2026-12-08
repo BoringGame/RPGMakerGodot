@@ -17,7 +17,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Change Class: %s -> %s%s" % [args.target, args.get("class", "?"), " (keep EXP)" if args.get("keep_exp", false) else ""]
+	return "Change Class: %s -> %s%s" % [RPGI18n.T(str(args.target)), args.get("class", "?"), RPGI18n.T(" (keep EXP)") if args.get("keep_exp", false) else ""]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

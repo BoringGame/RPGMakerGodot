@@ -22,12 +22,12 @@ static func descriptor() -> Dictionary:
 func summary(args: Dictionary) -> String:
 	var bits := PackedStringArray()
 	if str(args.get("charset", "")) != "":
-		bits.append("sprite %s[%d]" % [args.charset, int(args.get("charset_index", 0))])
+		bits.append(RPGI18n.TF("sprite %s[%d]", [args.charset, int(args.get("charset_index", 0))]))
 	if str(args.get("face", "")) != "":
-		bits.append("face %s[%d]" % [args.face, int(args.get("face_index", 0))])
+		bits.append(RPGI18n.TF("face %s[%d]", [args.face, int(args.get("face_index", 0))]))
 	if str(args.get("battler", "")) != "":
-		bits.append("battler %s" % args.battler)
-	return "Change Actor Graphic: %s, %s" % [args.get("actor", "?"), ", ".join(bits) if not bits.is_empty() else "(no change)"]
+		bits.append(RPGI18n.TF("battler %s", [args.battler]))
+	return "Change Actor Graphic: %s, %s" % [args.get("actor", "?"), ", ".join(bits) if not bits.is_empty() else RPGI18n.T("(no change)")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

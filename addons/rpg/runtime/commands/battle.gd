@@ -28,9 +28,9 @@ static func descriptor() -> Dictionary:
 func summary(args: Dictionary) -> String:
 	match str(args.get("troop_source", "troop")):
 		"variable":
-			return "Battle: group V[%s]" % args.get("variable", "?")
+			return "Battle: %s V[%s]" % [RPGI18n.T("group"), args.get("variable", "?")]
 		"encounter":
-			return "Battle: random encounter"
+			return "Battle: %s" % RPGI18n.T("random encounter")
 	return "Battle: %s" % args.get("troop", "?")
 
 

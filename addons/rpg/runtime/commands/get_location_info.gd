@@ -23,7 +23,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Get Location Info: [%s] = %s at (%s, %s)" % [args.get("result", "?"), args.get("info", "?"), RPGCommand.describe_operand(args.x), RPGCommand.describe_operand(args.y)]
+	return "Get Location Info: [%s] = %s %s (%s, %s)" % [args.get("result", "?"), RPGI18n.T(str(args.get("info", "?"))), RPGI18n.T("at"), RPGCommand.describe_operand(args.x), RPGCommand.describe_operand(args.y)]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

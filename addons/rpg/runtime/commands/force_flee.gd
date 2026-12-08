@@ -20,10 +20,10 @@ static func descriptor() -> Dictionary:
 func summary(args: Dictionary) -> String:
 	match str(args.get("target", "enemy")):
 		"enemies":
-			return "Force Flee: every enemy"
+			return "Force Flee: %s" % RPGI18n.T("every enemy")
 		"party":
-			return "Force Flee: the party"
-	return "Force Flee: enemy #%d" % int(args.get("enemy_index", 1))
+			return "Force Flee: %s" % RPGI18n.T("the party")
+	return "Force Flee: %s #%d" % [RPGI18n.T("enemy"), int(args.get("enemy_index", 1))]
 
 
 ## The battle scene running now, through the public battle API (rpg.battle), or null.

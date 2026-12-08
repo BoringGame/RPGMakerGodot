@@ -19,8 +19,8 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	if str(args.get("which", "one")) == "all":
-		return "Enemy Appear: every hidden enemy"
-	return "Enemy Appear: enemy #%d" % int(args.get("enemy", 1))
+		return "Enemy Appear: %s" % RPGI18n.T("every hidden enemy")
+	return "Enemy Appear: %s #%d" % [RPGI18n.T("enemy"), int(args.get("enemy", 1))]
 
 
 ## The member index (0-based) the args pick, or -1 for every hidden member.

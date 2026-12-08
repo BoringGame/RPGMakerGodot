@@ -28,7 +28,7 @@ func _build() -> void:
 		l.size.y = 40
 		l.add_theme_color_override("font_outline_color", Color(0.35, 0, 0))
 		l.add_theme_constant_override("outline_size", 6)
-	_hint = make_label(self, Vector2(0, 210), "Press a button", SMALL, Color(1, 1, 1, 0.7), W, HORIZONTAL_ALIGNMENT_CENTER)
+	_hint = make_label(self, Vector2(0, 210), term("press_button", "Press a button"), SMALL, Color(1, 1, 1, 0.7), W, HORIZONTAL_ALIGNMENT_CENTER)
 	_hint.visible = false
 	# As in MV's Scene_Gameover: music and background sound stop and the game over jingle plays
 	# once (the defeat jingle when the System has no game over one).

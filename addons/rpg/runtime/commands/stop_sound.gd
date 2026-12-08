@@ -11,7 +11,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Stop Sound: %s" % str(args.get("what", "se")).to_upper()
+	return "Stop Sound: %s" % RPGI18n.T(str(args.get("what", "se")).to_upper())
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

@@ -163,10 +163,10 @@ func setup(p_fields: Array, p_data: RPGProjectData = null, p_registry: RPGComman
 		var kind := str(f.get("kind", ""))
 		var wide := kind in ["list", "commands", "route", "multiline", "object", "condition", "count_map", "troop_members", "growth", "note"]
 		var label := Label.new()
-		label.text = str(f.get("label", key.capitalize()))
+		label.text = RPGI18n.T(str(f.get("label", key.capitalize())))
 		if f.get("required", false):
 			label.text += " *"
-		label.tooltip_text = str(f.get("help", ""))
+		label.tooltip_text = RPGI18n.T(str(f.get("help", "")))
 		label.mouse_filter = Control.MOUSE_FILTER_PASS
 		label.custom_minimum_size.x = 150
 		if kind == "bool":
@@ -189,7 +189,7 @@ func setup(p_fields: Array, p_data: RPGProjectData = null, p_registry: RPGComman
 			ed.control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			line.add_child(ed.control)
 		if f.has("help"):
-			ed.control.tooltip_text = str(f.help)
+			ed.control.tooltip_text = RPGI18n.T(str(f.help))
 		var err := Label.new()
 		err.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35))
 		err.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -271,7 +271,7 @@ func problems() -> Array:
 	var out: Array = command.validate(_value) if command != null else []
 	for k in missing_required():
 		if not out.any(func(p): return str(p.get("field", "")) == k):
-			out.append({"severity": "error", "field": k, "message": "'%s' is required." % _field(k).get("label", k)})
+			out.append({"severity": "error", "field": k, "message": RPGI18n.TF("'%s' is required.", [RPGI18n.T(str(_field(k).get("label", k)))])})
 	return out
 
 
@@ -417,7 +417,7 @@ func _update_messages() -> void:
 				lbl.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35))
 			else:
 				lbl.remove_theme_color_override("font_color")
-			lbl.tooltip_text = msg if msg != "" else str(ed.field.get("help", ""))
+			lbl.tooltip_text = msg if msg != "" else RPGI18n.T(str(ed.field.get("help", "")))
 
 
 static func mark_dirty(p_data: Object, rel_file: String) -> void:
@@ -487,7 +487,7 @@ func _make_editor(f: Dictionary) -> Dictionary:
 				return _face_editor(f, on_edit)
 			var res := RPGResourcePicker.new(str(f.get("res", "picture")), null if f.has("default") and f.default == null else "")
 			res.store_path = bool(f.get("store_path", false))
-			res.empty_hint = str(f.get("empty_hint", ""))
+			res.empty_hint = RPGI18n.T(str(f.get("empty_hint", "")))
 			res.value_changed.connect(func(v): on_edit.call(v))
 			return {"control": res, "get": res.get_value, "set": res.set_value}
 		"tile_key":
@@ -548,7 +548,7 @@ func _make_editor(f: Dictionary) -> Dictionary:
 			return _variant_editor(f)
 		"note":
 			var nl := Label.new()
-			nl.text = str(f.get("text", ""))
+			nl.text = RPGI18n.T(str(f.get("text", "")))
 			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			nl.custom_minimum_size.x = 260
 			nl.modulate = Color(1, 1, 1, 0.75)
@@ -588,8 +588,8 @@ func _variant_editor(f: Dictionary) -> Dictionary:
 			_editors[key]["case_shown"] = c
 			var lbl: Variant = _editors[key].get("label")
 			if lbl is Label and is_instance_valid(lbl):
-				lbl.text = str(c.get("label", f.get("label", key)))
-				lbl.tooltip_text = str(c.get("help", f.get("help", "")))
+				lbl.text = RPGI18n.T(str(c.get("label", f.get("label", key))))
+				lbl.tooltip_text = RPGI18n.T(str(c.get("help", f.get("help", ""))))
 	return {"control": box, "get": func(): return null, "set": setter, "sync": sync}
 
 
@@ -606,7 +606,7 @@ func _number_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	sb.allow_lesser = not f.has("min")
 	var nullable := f.has("default") and f.default == null
 	var use := CheckBox.new()
-	use.tooltip_text = "Set a value (unchecked = blank)"
+	use.tooltip_text = RPGI18n.T("Set a value (unchecked = blank)")
 	use.visible = nullable
 	hb.add_child(use)
 	hb.add_child(sb)
@@ -647,7 +647,7 @@ func _choice_editor(f: Dictionary, opts: Array, labels: Array, on_edit: Callable
 			var text := str(labels[i]) if i < labels.size() else str(opts[i]).replace("_", " ").capitalize()
 			if str(opts[i]) in ["==", "!=", "<", "<=", ">", ">=", "A", "B", "C", "D"] and i >= labels.size():
 				text = str(opts[i])
-			ob.add_item(text)
+			ob.add_item(RPGI18n.T(text))
 		state.opts = opts.duplicate()
 		if current != null and not opts.has(current):
 			# Keep values the descriptor does not list; never replace them silently.
@@ -655,7 +655,7 @@ func _choice_editor(f: Dictionary, opts: Array, labels: Array, on_edit: Callable
 			state.opts.append(current)
 		elif current == null and not opts.has(null):
 			# No value yet: say so (select(-1) is an engine error) and keep it null until picked.
-			ob.add_item("(not set)")
+			ob.add_item(RPGI18n.T("(not set)"))
 			state.opts.append(null)
 		var idx: int = state.opts.find(current)
 		if idx >= 0:
@@ -678,7 +678,7 @@ func _multiline_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	vb.add_child(preview)
 	var upd := func() -> void:
 		var p := preview_text(te.text, data)
-		preview.text = "Preview: " + p if p != te.text or te.text.find("\\") != -1 else ""
+		preview.text = RPGI18n.T("Preview: ") + p if p != te.text or te.text.find("\\") != -1 else ""
 		preview.visible = preview.text != ""
 	te.text_changed.connect(func():
 		upd.call()
@@ -724,9 +724,9 @@ static func preview_text(text: String, p_data: RPGProjectData) -> String:
 func _location_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	var hb := HBoxContainer.new()
 	var mode := OptionButton.new()
-	mode.add_item("Fixed place")
-	mode.add_item("From variables")
-	mode.tooltip_text = "From variables: the map, x and y are read from variables at runtime (Memorize / Recall Place)"
+	mode.add_item(RPGI18n.T("Fixed place"))
+	mode.add_item(RPGI18n.T("From variables"))
+	mode.tooltip_text = RPGI18n.T("From variables: the map, x and y are read from variables at runtime (Memorize / Recall Place)")
 	var map := RPGRefPicker.new("map", data, [], false)
 	map.custom_minimum_size.x = 140
 	var x := SpinBox.new()
@@ -738,14 +738,14 @@ func _location_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	x.prefix = "x"
 	y.prefix = "y"
 	var pick := Button.new()
-	pick.text = "Pick on map…"
-	pick.tooltip_text = "Open the destination map and click the tile to land on"
+	pick.text = RPGI18n.T("Pick on map…")
+	pick.tooltip_text = RPGI18n.T("Open the destination map and click the tile to land on")
 	# The "From variables" controls: where the map, x and y are read from (#16).
 	var vmap := RPGRefPicker.new("variable", data, [], false)
 	var vx := RPGRefPicker.new("variable", data, [], false)
 	var vy := RPGRefPicker.new("variable", data, [], false)
 	for pair in [[vmap, "map"], [vx, "x"], [vy, "y"]]:
-		pair[0].tooltip_text = "The variable holding the %s" % pair[1]
+		pair[0].tooltip_text = RPGI18n.TF("The variable holding the %s", [pair[1]])
 	hb.add_child(mode)
 	hb.add_child(map)
 	hb.add_child(x)
@@ -832,15 +832,15 @@ func _sound_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	var nums := HBoxContainer.new()
 	vb.add_child(nums)
 	var vol := SpinBox.new()
-	vol.prefix = "Vol"
+	vol.prefix = RPGI18n.T("Vol")
 	vol.min_value = 0
 	vol.max_value = 100
 	var pitch := SpinBox.new()
-	pitch.prefix = "Pitch"
+	pitch.prefix = RPGI18n.T("Pitch")
 	pitch.min_value = 50
 	pitch.max_value = 150
 	var pan := SpinBox.new()
-	pan.prefix = "Pan"
+	pan.prefix = RPGI18n.T("Pan")
 	pan.min_value = -100
 	pan.max_value = 100
 	for sb in [vol, pitch, pan]:
@@ -849,7 +849,7 @@ func _sound_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 		sb.get_line_edit().expand_to_text_length = true
 		nums.add_child(sb)
 	var play := Button.new()
-	play.text = "▶ Play"
+	play.text = RPGI18n.T("▶ Play")
 	nums.add_child(play)
 	var state := {"v": null}
 	var read := func() -> Variant:
@@ -874,8 +874,8 @@ func _sound_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 		var d: Dictionary = v if v is Dictionary else {}
 		file.set_value(str(d.get("file", "")))
 		role.visible = d.has("role")
-		role.text = "Role: %s" % d.get("role", "")
-		role.tooltip_text = "The asset profile maps this role to a file. Choose a file to override it."
+		role.text = RPGI18n.TF("Role: %s", [d.get("role", "")])
+		role.tooltip_text = RPGI18n.T("The asset profile maps this role to a file. Choose a file to override it.")
 		vol.set_value_no_signal(float(d.get("volume", 100)))
 		pitch.set_value_no_signal(float(d.get("pitch", 100)))
 		pan.set_value_no_signal(float(d.get("pan", 0)))
@@ -894,8 +894,8 @@ func _operand_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	var hb := HBoxContainer.new()
 	var mode := OptionButton.new()
 	for m in OPERAND_MODES:
-		mode.add_item(m)
-	mode.tooltip_text = "A fixed number, a variable's value, a random number, game data (items held, gold, an actor's level...), a variable chosen by another variable, or an event's self variable"
+		mode.add_item(RPGI18n.T(m))
+	mode.tooltip_text = RPGI18n.T("A fixed number, a variable's value, a random number, game data (items held, gold, an actor's level...), a variable chosen by another variable, or an event's self variable")
 	var sb := SpinBox.new()
 	sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sb.min_value = float(f.get("min", -9999999))
@@ -914,27 +914,27 @@ func _operand_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 		r.max_value = 9999999
 		r.rounded = true
 		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rlo.prefix = "from"
-	rhi.prefix = "to"
+	rlo.prefix = RPGI18n.T("from")
+	rhi.prefix = RPGI18n.T("to")
 	# Game data: kind, record, actor field.
 	var gk := OptionButton.new()
 	for i in GAME_DATA_KINDS.size():
-		gk.add_item(GAME_DATA_LABELS[i])
+		gk.add_item(RPGI18n.T(GAME_DATA_LABELS[i]))
 	var gref := RPGRefPicker.new("item", data, [], false)
 	var gfield := OptionButton.new()
-	gfield.tooltip_text = "Which number of the actor"
+	gfield.tooltip_text = RPGI18n.T("Which number of the actor")
 	var lists := rule_lists(data)
 	# Actor fields: level, EXP, equip slots (the slot's name is the field: the item id in it),
 	# resources, then stats.
 	var field_ids: Array = ["level", "exp"]
-	var field_labels: Array = ["Level", "Experience"]
+	var field_labels: Array = [RPGI18n.T("Level"), RPGI18n.T("Experience")]
 	if data != null:
 		for a in data.db.get("actors", {}).values():
 			if a is Dictionary and a.get("equips") is Dictionary:
 				for slot in a.equips:
 					if not field_ids.has(str(slot)):
 						field_ids.append(str(slot))
-						field_labels.append(str(slot).capitalize())
+						field_labels.append(RPGI18n.T(str(slot).capitalize()))
 	for r in lists.resources:
 		field_ids.append(str(r.id))
 		field_labels.append(str(r.get("label", r.id)))
@@ -959,52 +959,52 @@ func _operand_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	# Character: which character (an event's ID is typed in), then which position number.
 	var ct := OptionButton.new()
 	for l in CHAR_TARGET_LABELS:
-		ct.add_item(l)
+		ct.add_item(RPGI18n.T(l))
 	var ce := LineEdit.new()
-	ce.placeholder_text = "Event ID"
+	ce.placeholder_text = RPGI18n.T("Event ID")
 	ce.custom_minimum_size.x = 90.0
 	var fi := SpinBox.new()
 	fi.min_value = 0
 	fi.max_value = 99
-	fi.prefix = "number"
-	fi.tooltip_text = "Which follower (0 is right behind the player)"
+	fi.prefix = RPGI18n.T("number")
+	fi.tooltip_text = RPGI18n.T("Which follower (0 is right behind the player)")
 	var cf := OptionButton.new()
 	for l in CHARACTER_GAME_FIELD_LABELS:
-		cf.add_item(l)
+		cf.add_item(RPGI18n.T(l))
 	# Party member: the slot number (0 is the leader).
 	var pm := SpinBox.new()
 	pm.min_value = 0
 	pm.max_value = 99
-	pm.prefix = "slot"
+	pm.prefix = RPGI18n.T("slot")
 	# Last used (what the most recent battle action used and targeted) and play counters.
 	var lu := OptionButton.new()
 	for l in LAST_USED_LABELS:
-		lu.add_item(l)
+		lu.add_item(RPGI18n.T(l))
 	var cn := OptionButton.new()
 	for l in COUNTER_LABELS:
-		cn.add_item(l)
+		cn.add_item(RPGI18n.T(l))
 	# Enemy: which enemy (0 is the first) and which of its numbers.
 	var ei := SpinBox.new()
 	ei.min_value = 0
 	ei.max_value = 99
-	ei.prefix = "enemy #"
+	ei.prefix = RPGI18n.T("enemy #")
 	var ef := OptionButton.new()
 	for i in enemy_ids.size():
 		ef.add_item(enemy_labels[i])
 	# Self variable: an event's own named value (blank event and map = this event's).
 	var sv_name := LineEdit.new()
-	sv_name.placeholder_text = "name (times_opened)"
-	sv_name.tooltip_text = "The self variable's name (set by Control Variable with the Self variable target)"
+	sv_name.placeholder_text = RPGI18n.T("name (times_opened)")
+	sv_name.tooltip_text = RPGI18n.T("The self variable's name (set by Control Variable with the Self variable target)")
 	sv_name.custom_minimum_size.x = 110.0
 	var sv_event := LineEdit.new()
-	sv_event.placeholder_text = "event"
-	sv_event.tooltip_text = "An event ID; blank means this event"
+	sv_event.placeholder_text = RPGI18n.T("event")
+	sv_event.tooltip_text = RPGI18n.T("An event ID; blank means this event")
 	sv_event.custom_minimum_size.x = 90.0
 	var sv_map := RPGRefPicker.new("map", data)
 	# Timer: which of the two timers (the whole seconds it has left).
 	var tmr := OptionButton.new()
-	tmr.add_item("Timer 1")
-	tmr.add_item("Timer 2")
+	tmr.add_item(RPGI18n.T("Timer 1"))
+	tmr.add_item(RPGI18n.T("Timer 2"))
 	for c in [mode, sb, vp, rlo, rhi, gk, gref, gfield, pp, ct, ce, fi, cf, pm, lu, cn, ei, ef, sv_name, sv_event, sv_map, tmr]:
 		hb.add_child(c)
 	var state := {"v": null, "fields": field_ids, "enemy_fields": enemy_ids}
@@ -1266,7 +1266,7 @@ func _object_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	var nullable := f.has("default") and f.default == null
 	var box := VBoxContainer.new()
 	var use := CheckBox.new()
-	use.text = str(f.get("toggle_label", "On"))
+	use.text = RPGI18n.T(str(f.get("toggle_label", "On")))
 	use.visible = nullable
 	box.add_child(use)
 	box.add_child(margin)
@@ -1303,9 +1303,9 @@ func _growth_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	var row := HBoxContainer.new()
 	vb.add_child(row)
 	var mode := OptionButton.new()
-	mode.add_item("Per level")
-	mode.add_item("Curve")
-	mode.tooltip_text = "Per level: base + per level x (level - 1). Curve: level 1 and level 99 values joined by a shape."
+	mode.add_item(RPGI18n.T("Per level"))
+	mode.add_item(RPGI18n.T("Curve"))
+	mode.tooltip_text = RPGI18n.T("Per level: base + per level x (level - 1). Curve: level 1 and level 99 values joined by a shape.")
 	row.add_child(mode)
 	var spins := {}
 	for spec in [["base", "Lv 1"], ["per_level", "+"], ["at_1", "Lv 1"], ["at_99", "Lv 99"]]:
@@ -1322,24 +1322,24 @@ func _growth_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	var shape_ids: Array = shapes.keys()
 	for n in shape_ids:
 		shape.add_item(str(n).replace("_", " ").capitalize())
-	shape.add_item("Custom exponent")
-	shape.tooltip_text = "How the value grows between level 1 and 99: early shapes grow fast at first"
+	shape.add_item(RPGI18n.T("Custom exponent"))
+	shape.tooltip_text = RPGI18n.T("How the value grows between level 1 and 99: early shapes grow fast at first")
 	row.add_child(shape)
 	var expo := SpinBox.new()
 	expo.min_value = 0.05
 	expo.max_value = 10.0
 	expo.step = 0.05
 	expo.value = 1.0
-	expo.tooltip_text = "Exponent: below 1 grows early, above 1 grows late"
+	expo.tooltip_text = RPGI18n.T("Exponent: below 1 grows early, above 1 grows late")
 	row.add_child(expo)
 	var note := Label.new()
-	note.text = "(a per-level table or a fixed number; edit it in the JSON file)"
+	note.text = RPGI18n.T("(a per-level table or a fixed number; edit it in the JSON file)")
 	note.modulate = Color(1, 1, 1, 0.6)
 	vb.add_child(note)
 	var graph := Control.new()
 	graph.custom_minimum_size = Vector2(260, 64)
 	graph.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	graph.tooltip_text = "Level 1 to %d" % max_level
+	graph.tooltip_text = RPGI18n.T("Level 1 to %d") % max_level
 	vb.add_child(graph)
 	var state := {"v": null, "fixed": false, "shape_ids": shape_ids}
 	var shape_value := func() -> Variant:
@@ -1434,7 +1434,7 @@ func _growth_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 				shape.clear()
 				for n in state.shape_ids:
 					shape.add_item(str(n).replace("_", " ").capitalize() if shapes.has(n) else "⚠ %s" % n)
-				shape.add_item("Custom exponent")
+				shape.add_item(RPGI18n.T("Custom exponent"))
 				si = state.shape_ids.size() - 1
 			shape.select(si)
 		show.call()
@@ -1500,12 +1500,12 @@ func _count_map_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	var rows_box := VBoxContainer.new()
 	vb.add_child(rows_box)
 	var add := Button.new()
-	add.text = "+ Add"
-	add.tooltip_text = "Add a row"
+	add.text = RPGI18n.T("+ Add")
+	add.tooltip_text = RPGI18n.T("Add a row")
 	add.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	vb.add_child(add)
 	var empty := Label.new()
-	empty.text = "(none)"
+	empty.text = RPGI18n.T("(none)")
 	empty.modulate = Color(1, 1, 1, 0.6)
 	rows_box.add_child(empty)
 	# rows: [[id, count], ...]
@@ -1589,14 +1589,14 @@ func _count_map_rebuild(ctx: Dictionary) -> void:
 		sb.max_value = float(ctx.hi)
 		sb.rounded = true
 		sb.custom_minimum_size.x = 90
-		sb.tooltip_text = "How many"
+		sb.tooltip_text = RPGI18n.T("How many")
 		sb.set_value_no_signal(float(row[1]))
 		sb.value_changed.connect(_count_map_set.bind(ctx, row, 1))
 		hb.add_child(sb)
 		var rm := Button.new()
 		rm.text = "✕"
 		rm.flat = true
-		rm.tooltip_text = "Remove this row"
+		rm.tooltip_text = RPGI18n.T("Remove this row")
 		rm.pressed.connect(_count_map_remove.bind(ctx, row))
 		hb.add_child(rm)
 		box.add_child(hb)
@@ -1621,7 +1621,7 @@ func _face_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	idx.min_value = 0
 	idx.max_value = 15
 	idx.rounded = true
-	idx.tooltip_text = "Which face on the sheet (counted from 0, left to right, top to bottom)"
+	idx.tooltip_text = RPGI18n.T("Which face on the sheet (counted from 0, left to right, top to bottom)")
 	hb.add_child(idx)
 	var dict_default := f.has("default") and f.default == null
 	# "index_from": the sibling field holding the index when the value is a plain sheet name.
@@ -1689,7 +1689,7 @@ static func face_texture(p_data: RPGProjectData, sheet_name: String, index: int)
 static func json_error_text(r: Dictionary) -> String:
 	if int(r.get("line", -1)) < 0:
 		return str(r.get("error", ""))
-	return "Line %d: %s" % [int(r.line) + 1, str(r.get("error", ""))]
+	return RPGI18n.TF("Line %d: %s", [int(r.line) + 1, str(r.get("error", ""))])
 
 
 ## Free-form JSON value (object fields with no declared sub-fields, unknown kinds).
@@ -1712,7 +1712,7 @@ func _json_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 			state.v = r.data
 			on_edit.call(r.data)
 		else:
-			msg.text = "%s (not saved until fixed)" % json_error_text(r)
+			msg.text = RPGI18n.T("%s (not saved until fixed)") % json_error_text(r)
 			msg.visible = true)
 	var setter := func(v: Variant) -> void:
 		state.v = v
@@ -1725,7 +1725,7 @@ func _commands_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	var state := {"v": []}
 	if options.get("hide_command_lists", false) or not ResourceLoader.exists(COMMAND_LIST_SCRIPT):
 		var l := Label.new()
-		l.text = "(edited in the command list)"
+		l.text = RPGI18n.T("(edited in the command list)")
 		return {"control": l, "get": func(): return state.v, "set": func(v): state.v = v}
 	var cle: Control = load(COMMAND_LIST_SCRIPT).new()
 	cle.custom_minimum_size = Vector2(320, 120)
@@ -1749,7 +1749,7 @@ func _image_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	idx.min_value = 0
 	idx.max_value = 7
 	idx.rounded = true
-	idx.tooltip_text = "Character index in the sheet (0-7)"
+	idx.tooltip_text = RPGI18n.T("Character index in the sheet (0-7)")
 	sheet.set_preview_visible(false)
 	var pic := _char_preview(func(i: int): idx.value = i)
 	hb.add_child(pic.control)
@@ -1785,7 +1785,7 @@ func _char_preview(on_pick: Callable) -> Dictionary:
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	pic.mouse_filter = Control.MOUSE_FILTER_STOP
 	pic.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	pic.tooltip_text = "The chosen character. Click to pick another one from the sheet."
+	pic.tooltip_text = RPGI18n.T("The chosen character. Click to pick another one from the sheet.")
 	var state := {"sheet": ""}
 	var update := func(sheet_name: String, index: int, facing: String, frame: int) -> void:
 		state.sheet = sheet_name
@@ -1849,7 +1849,7 @@ func _graphic_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	var vb := VBoxContainer.new()
 	var mode := OptionButton.new()
 	for t in ["None", "Character", "Tile"]:
-		mode.add_item(t)
+		mode.add_item(RPGI18n.T(t))
 	vb.add_child(mode)
 	var ch := VBoxContainer.new()
 	var ch_row := HBoxContainer.new()
@@ -1859,9 +1859,9 @@ func _graphic_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	idx.max_value = 7
 	var facing := OptionButton.new()
 	for d in FACINGS.slice(0, 4):
-		facing.add_item(d.capitalize())
+		facing.add_item(RPGI18n.T(d.capitalize()))
 	var frame := SpinBox.new()
-	frame.prefix = "frame"
+	frame.prefix = RPGI18n.T("frame")
 	frame.max_value = 2
 	sheet.set_preview_visible(false)
 	var pic := _char_preview(func(i: int): idx.value = i)
@@ -1874,8 +1874,8 @@ func _graphic_editor(f: Dictionary, on_edit: Callable) -> Dictionary:
 	ch_row.add_child(frame)
 	vb.add_child(ch)
 	var tile := LineEdit.new()
-	tile.placeholder_text = "tile key, e.g. lower_17"
-	tile.tooltip_text = "The tile's key (chosen in the picture above)"
+	tile.placeholder_text = RPGI18n.T("tile key, e.g. lower_17")
+	tile.tooltip_text = RPGI18n.T("The tile's key (chosen in the picture above)")
 	var tile_pick: Control = load(TILE_PICKER_SCRIPT).new()
 	tile_pick.setup(data, str(options.get("map_id", "")))
 	var tile_box := VBoxContainer.new()

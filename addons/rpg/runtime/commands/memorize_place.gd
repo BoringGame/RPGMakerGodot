@@ -16,7 +16,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Memorize Place: map [%s], x [%s], y [%s]" % [args.get("map_variable", "?"), args.get("x_variable", "?"), args.get("y_variable", "?")]
+	return "Memorize Place: %s [%s], x [%s], y [%s]" % [RPGI18n.T("map"), args.get("map_variable", "?"), args.get("x_variable", "?"), args.get("y_variable", "?")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

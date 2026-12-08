@@ -13,7 +13,7 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	var s := str(args.get("skin", "")) if args.get("skin") != null else ""
-	return "Change Window Skin: %s" % (s if s != "" else "(default)")
+	return "Change Window Skin: %s" % (s if s != "" else RPGI18n.T("(default)"))
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

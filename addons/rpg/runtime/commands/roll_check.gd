@@ -18,7 +18,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Roll Check: %s %s vs %s -> [%s]" % [args.actor, str(args.stat).to_upper(), RPGCommand.describe_operand(args.dc), args.get("result", "?")]
+	return "Roll Check: %s %s %s %s -> [%s]" % [args.actor, str(args.stat).to_upper(), RPGI18n.T("vs"), RPGCommand.describe_operand(args.dc), args.get("result", "?")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

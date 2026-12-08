@@ -152,7 +152,7 @@ static func compile(template: Dictionary, answers: Dictionary, sound_roles_resol
 	var tproblems := check_template(template)
 	if not tproblems.is_empty():
 		for m in tproblems:
-			errors.append({"key": "", "message": "Template problem: %s" % m})
+			errors.append({"key": "", "message": RPGI18n.TF("Template problem: %s", [m])})
 		return {"ok": false, "event": {}, "errors": errors}
 	var values := {}
 	var asks: Dictionary = {}
@@ -169,7 +169,7 @@ static func compile(template: Dictionary, answers: Dictionary, sound_roles_resol
 			if a.has("default"):
 				raw = RPGJson.deep_copy(a.default)
 			elif bool(a.get("required", true)):
-				errors.append({"key": key, "message": "Please answer \"%s\"." % a.get("label", key)})
+				errors.append({"key": key, "message": RPGI18n.TF("Please answer \"%s\".", [RPGI18n.T(str(a.get("label", key)))])})
 				values[key] = null
 				continue
 			else:
@@ -394,7 +394,7 @@ static func _raw_value(k: String, values: Dictionary, answers: Dictionary) -> Va
 
 ## Converts one raw answer to its typed value. Returns {value} or {error}.
 static func _typed(a: Dictionary, raw: Variant, values: Dictionary, data: Variant) -> Dictionary:
-	var label: String = str(a.get("label", a.key))
+	var label: String = RPGI18n.T(str(a.get("label", a.key)))
 	match str(a.type):
 		"amount":
 			var n: Variant = raw
@@ -403,37 +403,37 @@ static func _typed(a: Dictionary, raw: Variant, values: Dictionary, data: Varian
 			if typeof(n) == TYPE_FLOAT and n == floorf(n):
 				n = int(n)
 			if typeof(n) != TYPE_INT:
-				return {"error": "\"%s\" must be a whole number." % label}
+				return {"error": RPGI18n.TF("\"%s\" must be a whole number.", [label])}
 			if a.has("min") and n < int(a.min):
-				return {"error": "\"%s\" must be at least %s." % [label, a.min]}
+				return {"error": RPGI18n.TF("\"%s\" must be at least %s.", [label, a.min])}
 			if a.has("max") and n > int(a.max):
-				return {"error": "\"%s\" must be at most %s." % [label, a.max]}
+				return {"error": RPGI18n.TF("\"%s\" must be at most %s.", [label, a.max])}
 			return {"value": n}
 		"bool":
 			if typeof(raw) != TYPE_BOOL:
-				return {"error": "\"%s\" must be yes or no." % label}
+				return {"error": RPGI18n.TF("\"%s\" must be yes or no.", [label])}
 			return {"value": raw}
 		"text":
 			if typeof(raw) != TYPE_STRING:
-				return {"error": "\"%s\" must be text." % label}
+				return {"error": RPGI18n.TF("\"%s\" must be text.", [label])}
 			return {"value": raw}
 		"facing":
 			if not FACINGS.has(str(raw)) or (str(raw) == "keep" and a.get("allow_keep", true) == false):
-				return {"error": "\"%s\" must be one of down, left, right, up or keep." % label}
+				return {"error": RPGI18n.TF("\"%s\" must be one of down, left, right, up or keep.", [label])}
 			return {"value": str(raw)}
 		"map_location":
 			if not (raw is Dictionary) or not RPGIds.is_valid(raw.get("map")) or not (raw.get("position") is Array) or raw.position.size() != 2:
-				return {"error": "\"%s\" must be a map and a cell." % label}
+				return {"error": RPGI18n.TF("\"%s\" must be a map and a cell.", [label])}
 			var pos: Array = raw.position
 			for c in pos:
 				if typeof(c) != TYPE_INT and not (typeof(c) == TYPE_FLOAT and c == floorf(c)):
-					return {"error": "\"%s\": the cell must be whole numbers." % label}
+					return {"error": RPGI18n.TF("\"%s\": the cell must be whole numbers.", [label])}
 			var loc := {"map": str(raw.map), "position": [int(pos[0]), int(pos[1])]}
 			if data != null:
 				if not data.maps.has(loc.map):
-					return {"error": "\"%s\": map '%s' does not exist." % [label, loc.map]}
+					return {"error": RPGI18n.TF("\"%s\": map '%s' does not exist.", [label, loc.map])}
 				if not data.cell_in_map(loc.map, loc.position):
-					return {"error": "\"%s\": cell (%d, %d) is outside map '%s'." % [label, loc.position[0], loc.position[1], loc.map]}
+					return {"error": RPGI18n.TF("\"%s\": cell (%d, %d) is outside map '%s'.", [label, loc.position[0], loc.position[1], loc.map])}
 			return {"value": loc}
 		"image":
 			var sheet := ""
@@ -445,15 +445,15 @@ static func _typed(a: Dictionary, raw: Variant, values: Dictionary, data: Varian
 				sheet = raw
 			if sheet == "":
 				if bool(a.get("required", true)) and not a.has("default"):
-					return {"error": "Please choose an image for \"%s\"." % label}
+					return {"error": RPGI18n.TF("Please choose an image for \"%s\".", [label])}
 				return {"value": null}
 			if index < 0 or index > 7:
-				return {"error": "\"%s\": the character index must be 0 to 7." % label}
+				return {"error": RPGI18n.TF("\"%s\": the character index must be 0 to 7.", [label])}
 			return {"value": {"sheet": sheet, "index": index}}
 		"item":
 			var id: Variant = raw.get("id") if raw is Dictionary else raw
 			if not RPGIds.is_valid(id):
-				return {"error": "\"%s\" must be an item ID." % label}
+				return {"error": RPGI18n.TF("\"%s\" must be an item ID.", [label])}
 			var kind := "items"
 			if a.has("kind_from"):
 				var kv: Variant = _raw_value(str(a.kind_from), values, {})
@@ -466,7 +466,7 @@ static func _typed(a: Dictionary, raw: Variant, values: Dictionary, data: Varian
 			elif ITEM_KINDS.has(str(a.get("item_kind", ""))):
 				kind = a.item_kind
 			if data != null and not data.has_record(kind, id):
-				return {"error": "\"%s\": '%s' is not in the %s database." % [label, id, kind]}
+				return {"error": RPGI18n.TF("\"%s\": '%s' is not in the %s database.", [label, id, kind])}
 			return {"value": str(id)}
 		"choice":
 			var key: Variant = raw.get("id") if raw is Dictionary else raw
@@ -474,32 +474,32 @@ static func _typed(a: Dictionary, raw: Variant, values: Dictionary, data: Varian
 				var oid: Variant = o.get("id") if o is Dictionary else o
 				if str(oid) == str(key):
 					return {"value": RPGJson.deep_copy(o)}
-			return {"error": "\"%s\" must be one of the listed choices." % label}
+			return {"error": RPGI18n.TF("\"%s\" must be one of the listed choices.", [label])}
 		"goods":
 			if not (raw is Array):
-				return {"error": "\"%s\" must be a list of goods." % label}
+				return {"error": RPGI18n.TF("\"%s\" must be a list of goods.", [label])}
 			if raw.is_empty() and bool(a.get("required", true)):
-				return {"error": "\"%s\": add at least one item for sale." % label}
+				return {"error": RPGI18n.TF("\"%s\": add at least one item for sale.", [label])}
 			var goods := []
 			for g in raw:
 				if not (g is Dictionary):
-					return {"error": "\"%s\": every entry needs a kind and an item." % label}
+					return {"error": RPGI18n.TF("\"%s\": every entry needs a kind and an item.", [label])}
 				var gk := str(g.get("kind", "items"))
 				if not ITEM_KINDS.has(gk) or not RPGIds.is_valid(g.get("id")):
-					return {"error": "\"%s\": every entry needs a kind and an item." % label}
+					return {"error": RPGI18n.TF("\"%s\": every entry needs a kind and an item.", [label])}
 				if data != null and not data.has_record(gk, g.id):
-					return {"error": "\"%s\": '%s' is not in the %s database." % [label, g.id, gk]}
+					return {"error": RPGI18n.TF("\"%s\": '%s' is not in the %s database.", [label, g.id, gk])}
 				var entry := {"kind": gk, "id": str(g.id)}
 				var price: Variant = g.get("price")
 				if price != null and not (typeof(price) == TYPE_STRING and price == ""):
 					if typeof(price) == TYPE_FLOAT and price == floorf(price):
 						price = int(price)
 					if typeof(price) != TYPE_INT or price < 0:
-						return {"error": "\"%s\": prices must be whole numbers of 0 or more." % label}
+						return {"error": RPGI18n.TF("\"%s\": prices must be whole numbers of 0 or more.", [label])}
 					entry["price"] = price
 				goods.append(entry)
 			return {"value": goods}
-	return {"error": "Unknown answer type '%s'." % a.type}
+	return {"error": RPGI18n.TF("Unknown answer type '%s'.", [a.type])}
 
 
 ## The value a choice answer stands for when used whole: its "value", else its id.
@@ -535,11 +535,11 @@ static func _resolve_path(path: String, values: Dictionary, asks: Dictionary, da
 			elif cur is Array and str(p).is_valid_int() and int(p) < cur.size():
 				cur = cur[int(p)]
 			else:
-				return {"error": "The answer for '%s' has no '%s'." % [prefix, p]}
+				return {"error": RPGI18n.TF("The answer for '%s' has no '%s'.", [prefix, p])}
 		return {"value": cur}
 	if asks.has(path):
 		return {"value": null}
-	return {"error": "Unknown placeholder {{%s}}." % path}
+	return {"error": RPGI18n.TF("Unknown placeholder {{%s}}.", [path])}
 
 
 static func _item_name(a: Dictionary, id: Variant, values: Dictionary, data: Variant) -> String:
@@ -598,7 +598,11 @@ static func _substitute(v: Variant, key: String, values: Dictionary, asks: Dicti
 				arr.append(_substitute(x, key, values, asks, data, errors))
 			return arr
 		TYPE_STRING:
+			# Template text is English source; translate it for the current UI language before
+			# placeholders are filled (a translated entry keeps the {{...}} tokens).
 			var s: String = v
+			if TEXT_KEYS.has(key):
+				s = RPGI18n.T(s)
 			if s.find("{{") == -1:
 				return s
 			var is_text := TEXT_KEYS.has(key)
@@ -610,7 +614,7 @@ static func _substitute(v: Variant, key: String, values: Dictionary, asks: Dicti
 					return null
 				return RPGJson.deep_copy(r.value)
 			if not is_text:
-				errors.append({"key": key, "message": "Field '%s': a placeholder must be the whole value (\"%s\")." % [key, s]})
+				errors.append({"key": key, "message": RPGI18n.TF("Field '%s': a placeholder must be the whole value (\"%s\").", [key, s])})
 				return s
 			var r2 := _interpolate(s, values, asks, data, true)
 			if r2.has("error"):
@@ -658,7 +662,7 @@ static func _resolve_sounds(v: Variant, resolver: Callable, answers: Dictionary,
 				elif typeof(chosen) == TYPE_STRING and chosen != "":
 					v[k] = {"file": chosen, "volume": 100, "pitch": 100, "pan": 0}
 				else:
-					errors.append({"key": "sound_" + str(x.role), "message": "The asset pack has no sound for '%s'. Please choose one." % x.role})
+					errors.append({"key": "sound_" + str(x.role), "message": RPGI18n.TF("The asset pack has no sound for '%s'. Please choose one.", [x.role])})
 			else:
 				_resolve_sounds(x, resolver, answers, errors)
 	elif v is Array:

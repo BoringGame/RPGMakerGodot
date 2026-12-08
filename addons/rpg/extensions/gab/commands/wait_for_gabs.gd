@@ -8,13 +8,13 @@ static func descriptor() -> Dictionary:
 
 
 func summary(_args: Dictionary) -> String:
-	return "Wait for gabs"
+	return RPGI18n.T("Wait for gabs")
 
 
 func run(ctx: RPGContext, _args: Dictionary) -> RPGResult:
 	var g: Object = ctx.rpg.extension("gab")
 	if g == null:
-		return RPGResult.error("Wait for gabs: the Gab window plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Wait for gabs: the Gab window plugin is not running."))
 	if g.is_busy():
 		var r := await ctx.wait_signal(g.all_finished)
 		if not r.ok:

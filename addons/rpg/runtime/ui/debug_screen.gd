@@ -31,11 +31,11 @@ func _build() -> void:
 	page_list.show_inactive_cursor = true
 	var items := []
 	for p in PAGES:
-		items.append({"text": PAGE_LABELS[p]})
+		items.append({"text": term("debug_" + p, PAGE_LABELS[p])})
 	page_list.set_items(items)
 	var tw := make_window(Rect2(0, 16 + PAGES.size() * ROW + 2, 80, 40))
-	make_label(tw, Vector2(6, 4), "DEBUG", FONT, colour(C_BAD))
-	make_label(tw, Vector2(6, 18), "playtest", SMALL, Color(1, 1, 1, 0.6))
+	make_label(tw, Vector2(6, 4), term("debug", "DEBUG"), FONT, colour(C_BAD))
+	make_label(tw, Vector2(6, 18), term("debug_playtest", "playtest"), SMALL, Color(1, 1, 1, 0.6))
 	var lw := make_window(Rect2(82, 0, W - 82, 200))
 	list = make_list(lw, Rect2(4, 6, W - 82 - 8, 188))
 	list.font_size = 10
@@ -91,7 +91,7 @@ func _refresh_list(keep := true) -> void:
 				shown = "ON" if bool(v) else "OFF"
 			items.append({"text": _label_for(rpg.data.variables, id), "right": shown, "right_colour": colour(4) if focus == "edit" and items.size() == list.index else colour(0)})
 	if items.is_empty():
-		items.append({"text": "(none defined)", "enabled": false})
+		items.append({"text": term("debug_none", "(none defined)"), "enabled": false})
 	list.set_items(items, keep)
 
 

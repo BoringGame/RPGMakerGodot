@@ -39,6 +39,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The UI text table defaults to zh_CN for the editor; tests assert the English source
+	# labels, so pin English before any screen is built.
+	RPGI18n.pin_language("en")
 	OS.add_logger(catcher)
 	var only := ""
 	for arg in OS.get_cmdline_user_args():

@@ -57,7 +57,7 @@ func _offer_recovery() -> void:
 	if found.is_empty():
 		return
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "RPG Kit: interrupted save found"
+	dlg.title = RPGI18n.T("RPG Kit: interrupted save found")
 	var names := []
 	for f in found:
 		names.append(f.trim_prefix("res://"))

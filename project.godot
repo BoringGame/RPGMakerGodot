@@ -8,12 +8,16 @@
 
 config_version=5
 
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
 [application]
 
-config/name="RPG Kit Sample"
+config/name="RPG Maker Godot"
 config/description="Godot as RPG Maker: sample project for the rpg addon."
 run/main_scene="res://addons/rpg/runtime/game.tscn"
-config/features=PackedStringArray("4.5", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
@@ -26,7 +30,6 @@ window/size/viewport_height=240
 window/size/window_width_override=960
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
-window/stretch/scale_mode="fractional"
 
 [editor_plugins]
 
@@ -39,3 +42,7 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true
+
+[rpg_kit]
+
+editor/maker_view=true

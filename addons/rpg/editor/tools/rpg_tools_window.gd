@@ -71,8 +71,8 @@ var _close_after_build := false
 
 
 func _init() -> void:
-	title = "RPG Tools"
-	ok_button_text = "Close"
+	title = RPGI18n.T("RPG Tools")
+	ok_button_text = RPGI18n.T("Close")
 	min_size = Vector2i(600, 380)
 	unresizable = false
 
@@ -98,7 +98,7 @@ func setup(p_data: RPGProjectData, p_registry: RPGCommandRegistry) -> void:
 
 func show_tab(tab_name: String) -> void:
 	for i in tabs.get_tab_count():
-		if tabs.get_tab_title(i) == tab_name:
+		if tabs.get_child(i).name == tab_name:
 			tabs.current_tab = i
 
 
@@ -106,13 +106,13 @@ func _page(tab_name: String) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.name = tab_name
 	tabs.add_child(v)
-	tabs.set_tab_title(tabs.get_tab_count() - 1, tab_name)
+	tabs.set_tab_title(tabs.get_tab_count() - 1, RPGI18n.T(tab_name))
 	return v
 
 
 func _note(parent: Control, text: String) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = RPGI18n.T(text)
 	# Wrapping only in vertical boxes: in a row the label would get no width and grow very tall.
 	# A width is given so the wrapped height is computed from it, not from zero width.
 	if not (parent is HBoxContainer):
@@ -130,7 +130,7 @@ func _tree(parent: Control, columns: Array) -> Tree:
 	t.column_titles_visible = true
 	t.hide_root = true
 	for i in columns.size():
-		t.set_column_title(i, columns[i])
+		t.set_column_title(i, RPGI18n.T(columns[i]))
 		t.set_column_expand(i, true)
 	t.create_item()
 	parent.add_child(t)
@@ -144,28 +144,28 @@ func _build_search() -> void:
 	var row := HBoxContainer.new()
 	v.add_child(row)
 	_search_text = LineEdit.new()
-	_search_text.placeholder_text = "Text (message words, names, file names...)"
+	_search_text.placeholder_text = RPGI18n.T("Text (message words, names, file names...)")
 	_search_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_search_text.text_submitted.connect(func(_t): run_search())
 	row.add_child(_search_text)
 	_search_type = OptionButton.new()
-	_search_type.add_item("Any command")
+	_search_type.add_item(RPGI18n.T("Any command"))
 	_search_type.set_item_metadata(0, "")
 	var types := []
 	for d in registry.all_descriptors():
 		types.append([str(d.get("category", "")), str(d.get("label", d.get("type", ""))), str(d.get("type", ""))])
 	types.sort()
 	for t in types:
-		_search_type.add_item("%s: %s" % [t[0], t[1]] if t[0] != "" else t[1])
+		_search_type.add_item(RPGI18n.TF("%s: %s", [RPGI18n.T(t[0].capitalize()), RPGI18n.T(t[1])]) if t[0] != "" else RPGI18n.T(t[1]))
 		_search_type.set_item_metadata(_search_type.item_count - 1, t[2])
 	row.add_child(_search_type)
 	_search_ref = LineEdit.new()
-	_search_ref.placeholder_text = "Uses ID (switch, item...)"
+	_search_ref.placeholder_text = RPGI18n.T("Uses ID (switch, item...)")
 	_search_ref.custom_minimum_size.x = 170
 	_search_ref.text_submitted.connect(func(_t): run_search())
 	row.add_child(_search_ref)
 	var go := Button.new()
-	go.text = "Search"
+	go.text = RPGI18n.T("Search")
 	go.pressed.connect(run_search)
 	row.add_child(go)
 	_search_results = _tree(v, ["Where", "Command"])
@@ -180,7 +180,7 @@ func _build_search() -> void:
 				"troop": open_record.emit("database/troops.json", m.event)
 			hide()
 			queue_free())
-	_search_count = _note(v, "Search map events, common events and battle pages. Double-click a result to open it (map events in the map editor, the rest in the Database tab).")
+	_search_count = _note(v, RPGI18n.T("Search map events, common events and battle pages. Double-click a result to open it (map events in the map editor, the rest in the Database tab)."))
 
 
 func run_search() -> Array:
@@ -194,7 +194,7 @@ func run_search() -> Array:
 		it.set_text(1, r.summary)
 		it.set_tooltip_text(1, "%s  (path %s)" % [r.type, r.path])
 		it.set_metadata(0, r)
-	_search_count.text = "%d result(s)." % results.size() if q.text != "" or q.type != "" or q.ref != "" else "Enter text, pick a command type or an ID."
+	_search_count.text = RPGI18n.T("%d result(s).") % results.size() if q.text != "" or q.type != "" or q.ref != "" else RPGI18n.T("Enter text, pick a command type or an ID.")
 	return results
 
 
@@ -275,7 +275,7 @@ func _build_sound_test() -> void:
 	var roles: Dictionary = data.project.get("sound_roles", {})
 	if not roles.is_empty():
 		var rnode := t.create_item(root)
-		rnode.set_text(0, "Project sound roles")
+		rnode.set_text(0, RPGI18n.T("Project sound roles"))
 		var names: Array = roles.keys()
 		names.sort()
 		for r in names:
@@ -298,20 +298,20 @@ func _build_sound_test() -> void:
 	var row := HBoxContainer.new()
 	v.add_child(row)
 	var play := Button.new()
-	play.text = "▶ Play"
-	play.tooltip_text = "Play the selected sound (Space or double-click in the list)"
+	play.text = "▶ " + RPGI18n.T("Play")
+	play.tooltip_text = RPGI18n.T("Play the selected sound (Space or double-click in the list)")
 	row.add_child(play)
 	var stop := Button.new()
-	stop.text = "■ Stop"
+	stop.text = "■ " + RPGI18n.T("Stop")
 	row.add_child(stop)
 	var vol := _labeled_slider(row, "Volume", 0, 100, 80, 100)
 	var pan := _labeled_slider(row, "Pan", -100, 100, 0, 100)
-	pan.tooltip_text = "Pan: -100 left, 0 centre, 100 right (double-click to centre)"
+	pan.tooltip_text = RPGI18n.T("Pan: -100 left, 0 centre, 100 right (double-click to centre)")
 	pan.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.double_click:
 			pan.value = 0)
 	var pl := Label.new()
-	pl.text = "Pitch"
+	pl.text = RPGI18n.T("Pitch")
 	row.add_child(pl)
 	var pitch := SpinBox.new()
 	pitch.min_value = 50
@@ -319,7 +319,7 @@ func _build_sound_test() -> void:
 	pitch.step = 5
 	pitch.value = 100
 	pitch.suffix = "%"
-	pitch.tooltip_text = "Pitch (RPG Maker's 50-150%)"
+	pitch.tooltip_text = RPGI18n.T("Pitch (RPG Maker's 50-150%)")
 	pitch.value_changed.connect(func(x): player.pitch_scale = x / 100.0)
 	row.add_child(pitch)
 	var playing := Label.new()
@@ -327,14 +327,14 @@ func _build_sound_test() -> void:
 	playing.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	playing.modulate = Color(1, 1, 1, 0.75)
 	row.add_child(playing)
-	_note(v, "Space plays the selected sound while the list has focus. Pan uses a temporary audio bus that is removed when this window closes.")
+	_note(v, RPGI18n.T("Space plays the selected sound while the list has focus. Pan uses a temporary audio bus that is removed when this window closes."))
 	var do_play := func():
 		var it := t.get_selected()
 		if it == null or it.get_metadata(0) == null:
 			return
 		var stream := _load_audio(str(it.get_metadata(0)))
 		if stream == null:
-			playing.text = "Cannot load %s" % it.get_metadata(0)
+			playing.text = RPGI18n.TF("Cannot load %s", [it.get_metadata(0)])
 			return
 		player.bus = &"Master"
 		set_pan(pan.value)
@@ -342,7 +342,7 @@ func _build_sound_test() -> void:
 		player.volume_db = linear_to_db(maxf(vol.value, 0.001) / 100.0)
 		player.pitch_scale = pitch.value / 100.0
 		player.play()
-		playing.text = "Playing %s" % str(it.get_metadata(0)).get_file()
+		playing.text = RPGI18n.TF("Playing %s", [str(it.get_metadata(0)).get_file()])
 		playing.tooltip_text = str(it.get_metadata(0))
 	play.pressed.connect(do_play)
 	t.item_activated.connect(do_play)
@@ -360,7 +360,7 @@ func _build_sound_test() -> void:
 
 func _labeled_slider(row: HBoxContainer, label: String, lo: float, hi: float, value: float, width: float) -> HSlider:
 	var l := Label.new()
-	l.text = label
+	l.text = RPGI18n.T(label)
 	row.add_child(l)
 	var s := HSlider.new()
 	s.min_value = lo
@@ -368,7 +368,7 @@ func _labeled_slider(row: HBoxContainer, label: String, lo: float, hi: float, va
 	s.value = value
 	s.custom_minimum_size.x = width
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.tooltip_text = label
+	s.tooltip_text = RPGI18n.T(label)
 	row.add_child(s)
 	return s
 
@@ -405,17 +405,17 @@ func _build_resources() -> void:
 	var top := HBoxContainer.new()
 	v.add_child(top)
 	res_only_unused = CheckBox.new()
-	res_only_unused.text = "Only files the project does not use"
+	res_only_unused.text = RPGI18n.T("Only files the project does not use")
 	res_only_unused.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(res_only_unused)
 	var import_btn := Button.new()
-	import_btn.text = "Import..."
-	import_btn.tooltip_text = "Copy image or audio files into a pack's asset folder for one asset type"
+	import_btn.text = RPGI18n.T("Import...")
+	import_btn.tooltip_text = RPGI18n.T("Copy image or audio files into a pack's asset folder for one asset type")
 	import_btn.pressed.connect(_import_dialog)
 	top.add_child(import_btn)
 	var rm_btn := Button.new()
-	rm_btn.text = "Import an RPG Maker project or RTP folder..."
-	rm_btn.tooltip_text = "Copy your own RPG Maker art and audio (2000/2003, XP, VX, VX Ace, MV, MZ) into a pack and create tileset records. Nothing is downloaded."
+	rm_btn.text = RPGI18n.T("Import an RPG Maker project or RTP folder...")
+	rm_btn.tooltip_text = RPGI18n.T("Copy your own RPG Maker art and audio (2000/2003, XP, VX, VX Ace, MV, MZ) into a pack and create tileset records. Nothing is downloaded.")
 	rm_btn.pressed.connect(_rm_import_pick)
 	top.add_child(rm_btn)
 	_build_bank_row(v)
@@ -445,16 +445,16 @@ func _build_resources() -> void:
 	var actions := HBoxContainer.new()
 	side.add_child(actions)
 	var play := Button.new()
-	play.text = "▶ Play"
+	play.text = "▶ " + RPGI18n.T("Play")
 	play.disabled = true
 	res_play = play
 	actions.add_child(play)
 	var stop := Button.new()
-	stop.text = "■ Stop"
+	stop.text = "■ " + RPGI18n.T("Stop")
 	actions.add_child(stop)
 	var del := Button.new()
-	del.text = "Delete..."
-	del.tooltip_text = "Delete a file the project does not use (it goes to the system trash)"
+	del.text = RPGI18n.T("Delete...")
+	del.tooltip_text = RPGI18n.T("Delete a file the project does not use (it goes to the system trash)")
 	actions.add_child(del)
 	res_summary = _note(v, "")
 	res_files.item_selected.connect(_preview_selected)
@@ -480,11 +480,11 @@ func _build_resources() -> void:
 ## One row: the bank MIDI is rendered with, and Pick / gm.dls / Built-in.
 func _build_bank_row(v: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
-	row.tooltip_text = BANK_HINT
+	row.tooltip_text = RPGI18n.T(BANK_HINT)
 	v.add_child(row)
 	var l := Label.new()
-	l.text = "MIDI sound bank:"
-	l.tooltip_text = BANK_HINT
+	l.text = RPGI18n.T("MIDI sound bank:")
+	l.tooltip_text = RPGI18n.T(BANK_HINT)
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(l)
 	res_bank_label = Label.new()
@@ -493,19 +493,19 @@ func _build_bank_row(v: VBoxContainer) -> void:
 	res_bank_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(res_bank_label)
 	var pick := Button.new()
-	pick.text = "Pick .sf2 / .dls..."
-	pick.tooltip_text = BANK_HINT
+	pick.text = RPGI18n.T("Pick .sf2 / .dls...")
+	pick.tooltip_text = RPGI18n.T(BANK_HINT)
 	pick.pressed.connect(_pick_sound_bank)
 	row.add_child(pick)
 	res_gm_button = Button.new()
-	res_gm_button.text = "Use Windows gm.dls"
-	res_gm_button.tooltip_text = "Microsoft's GS Wavetable set, as RPG Maker 2000/2003 and XP played MIDI. Windows only; never copied into the project. Check Microsoft's terms before selling a game whose music was rendered with it."
+	res_gm_button.text = RPGI18n.T("Use Windows gm.dls")
+	res_gm_button.tooltip_text = RPGI18n.T("Microsoft's GS Wavetable set, as RPG Maker 2000/2003 and XP played MIDI. Windows only; never copied into the project. Check Microsoft's terms before selling a game whose music was rendered with it.")
 	res_gm_button.visible = windows_gm_dls() != ""
 	res_gm_button.pressed.connect(func(): set_sound_bank(windows_gm_dls()))
 	row.add_child(res_gm_button)
 	var builtin := Button.new()
-	builtin.text = "Built-in"
-	builtin.tooltip_text = "Simple instruments made in code: the same on every computer, no files, no licence."
+	builtin.text = RPGI18n.T("Built-in")
+	builtin.tooltip_text = RPGI18n.T("Simple instruments made in code: the same on every computer, no files, no licence.")
 	builtin.pressed.connect(func(): set_sound_bank("builtin"))
 	row.add_child(builtin)
 	_update_bank_label()
@@ -532,7 +532,7 @@ static func sound_bank_text() -> String:
 func _update_bank_label() -> void:
 	if res_bank_label != null:
 		res_bank_label.text = sound_bank_text()
-		res_bank_label.tooltip_text = RPGMidiRenderer.bank_path_for("") + "\n\n" + BANK_HINT
+		res_bank_label.tooltip_text = RPGMidiRenderer.bank_path_for("") + "\n\n" + RPGI18n.T(BANK_HINT)
 
 
 func _pick_sound_bank() -> void:
@@ -540,7 +540,7 @@ func _pick_sound_bank() -> void:
 	fd.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	fd.access = FileDialog.ACCESS_FILESYSTEM
 	fd.filters = PackedStringArray(["*.sf2 ; SoundFont", "*.dls ; DLS sound bank"])
-	fd.title = "Pick the sound bank MIDI music is rendered with"
+	fd.title = RPGI18n.T("Pick the sound bank MIDI music is rendered with")
 	fd.file_selected.connect(func(file: String):
 		fd.hide()
 		fd.queue_free()
@@ -558,10 +558,10 @@ func _bank_picked(file: String) -> void:
 		set_sound_bank(local)
 		return
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Sound bank outside the project"
-	dlg.dialog_text = "%s is outside the project, so another computer (or Linux / macOS) would render the MIDI music with the built-in instruments instead.\n\nCopy it into the project (%s/) so every computer renders the same music? It is not put into exported games." % [file.get_file(), SOUNDFONT_DIR]
-	dlg.get_ok_button().text = "Copy into project"
-	dlg.get_cancel_button().text = "Use it where it is"
+	dlg.title = RPGI18n.T("Sound bank outside the project")
+	dlg.dialog_text = RPGI18n.TF("%s is outside the project, so another computer (or Linux / macOS) would render the MIDI music with the built-in instruments instead.\n\nCopy it into the project (%s/) so every computer renders the same music? It is not put into exported games.", [file.get_file(), SOUNDFONT_DIR])
+	dlg.get_ok_button().text = RPGI18n.T("Copy into project")
+	dlg.get_cancel_button().text = RPGI18n.T("Use it where it is")
 	dlg.confirmed.connect(func():
 		dlg.queue_free()
 		var r := copy_bank_into_project(file)
@@ -581,12 +581,12 @@ func _bank_picked(file: String) -> void:
 ## .sf2 (gm.dls is Microsoft's and stays where it is).
 static func copy_bank_into_project(src: String, dir := SOUNDFONT_DIR) -> Dictionary:
 	if src.get_extension().to_lower() != "sf2":
-		return {"path": "", "error": "Only .sf2 soundfonts are copied into the project."}
+		return {"path": "", "error": RPGI18n.T("Only .sf2 soundfonts are copied into the project.")}
 	var dst := dir.path_join(src.get_file())
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	var err := DirAccess.copy_absolute(ProjectSettings.globalize_path(src), ProjectSettings.globalize_path(dst))
 	if err != OK:
-		return {"path": "", "error": "Cannot copy %s (error %d)." % [src.get_file(), err]}
+		return {"path": "", "error": RPGI18n.TF("Cannot copy %s (error %d).", [src.get_file(), err])}
 	return {"path": dst, "error": ""}
 
 
@@ -602,10 +602,10 @@ func set_sound_bank(path: String, save := true) -> void:
 	if files.is_empty():
 		return
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "MIDI sound bank changed"
-	dlg.dialog_text = "MIDI music is now rendered with %s.\nRender the project's %d MIDI file(s) again now? (This can take a while.)" % [sound_bank_text(), files.size()]
-	dlg.get_ok_button().text = "Re-render all MIDI"
-	dlg.get_cancel_button().text = "Later"
+	dlg.title = RPGI18n.T("MIDI sound bank changed")
+	dlg.dialog_text = RPGI18n.TF("MIDI music is now rendered with %s.\nRender the project's %d MIDI file(s) again now? (This can take a while.)", [sound_bank_text(), files.size()])
+	dlg.get_ok_button().text = RPGI18n.T("Re-render all MIDI")
+	dlg.get_cancel_button().text = RPGI18n.T("Later")
 	dlg.confirmed.connect(func():
 		dlg.queue_free()
 		rerender_midi())
@@ -653,10 +653,10 @@ func refresh_resources() -> void:
 		elif not used:
 			it.set_custom_color(2, Color(1, 0.75, 0.4))
 		it.set_metadata(0, u.path)
-	res_summary.text = "%d asset files, %d unused (\"default\" files are loaded by the game itself; ChipSets used through tilesets.json count as used). Deploy can leave unused files out." % [usage.size(), unused]
+	res_summary.text = RPGI18n.TF("%d asset files, %d unused (\"default\" files are loaded by the game itself; ChipSets used through tilesets.json count as used). Deploy can leave unused files out.", [usage.size(), unused])
 	res_preview.texture = null
 	res_preview.custom_minimum_size = Vector2.ZERO
-	res_info.text = "Select a file to preview it."
+	res_info.text = RPGI18n.T("Select a file to preview it.")
 
 
 func _selected_asset() -> String:
@@ -699,9 +699,9 @@ func _confirm_delete(path: String) -> void:
 		_message("Cannot delete %s" % path.get_file(), "%s is used by:\n  %s\n\nRemove those uses first." % [path.get_file(), "\n  ".join(PackedStringArray(used))])
 		return
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Delete file"
-	dlg.dialog_text = "Delete %s?\nThe project does not use it. It is moved to the system trash." % path.trim_prefix("res://")
-	dlg.get_ok_button().text = "Delete"
+	dlg.title = RPGI18n.T("Delete file")
+	dlg.dialog_text = RPGI18n.TF("Delete %s?\nThe project does not use it. It is moved to the system trash.", [path.trim_prefix("res://")])
+	dlg.get_ok_button().text = RPGI18n.T("Delete")
 	dlg.confirmed.connect(func():
 		var r := ResourceFiles.delete_asset(data, path)
 		ResourceFiles.rescan()
@@ -726,30 +726,30 @@ func _message(p_title: String, text: String) -> void:
 ## Import: pick an asset type and a pack, then files. Existing files are only replaced after asking.
 func _import_dialog() -> void:
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Import assets"
+	dlg.title = RPGI18n.T("Import assets")
 	var grid := GridContainer.new()
 	grid.columns = 2
 	dlg.add_child(grid)
 	var tl := Label.new()
-	tl.text = "Asset type"
+	tl.text = RPGI18n.T("Asset type")
 	grid.add_child(tl)
 	var type_opt := OptionButton.new()
 	for t in ResourceFiles.TYPES:
-		type_opt.add_item("%s  ->  %s/" % [t[0], RPGAssets.folder_for(t[1])])
+		type_opt.add_item("%s  ->  %s/" % [RPGI18n.T(t[0]), RPGAssets.folder_for(t[1])])
 		type_opt.set_item_metadata(type_opt.item_count - 1, t[1])
 	grid.add_child(type_opt)
 	var pl := Label.new()
-	pl.text = "Pack"
+	pl.text = RPGI18n.T("Pack")
 	grid.add_child(pl)
 	var pack_opt := OptionButton.new()
 	var packs := RPGAssets.packs()
 	if not packs.has(ResourceFiles.DEFAULT_PACK):
 		packs.push_front(ResourceFiles.DEFAULT_PACK)
 	for p in packs:
-		pack_opt.add_item(p + " (your own files)" if p == ResourceFiles.DEFAULT_PACK else p)
+		pack_opt.add_item(p + RPGI18n.T(" (your own files)") if p == ResourceFiles.DEFAULT_PACK else p)
 		pack_opt.set_item_metadata(pack_opt.item_count - 1, p)
 	grid.add_child(pack_opt)
-	dlg.get_ok_button().text = "Choose files..."
+	dlg.get_ok_button().text = RPGI18n.T("Choose files...")
 	dlg.confirmed.connect(func():
 		var kind := str(type_opt.get_item_metadata(type_opt.selected))
 		var pack := str(pack_opt.get_item_metadata(pack_opt.selected))
@@ -764,7 +764,7 @@ func _pick_import_files(kind: String, pack: String) -> void:
 	var fd := FileDialog.new()
 	fd.file_mode = FileDialog.FILE_MODE_OPEN_FILES
 	fd.access = FileDialog.ACCESS_FILESYSTEM
-	fd.title = "Import %s files" % RPGAssets.folder_for(kind)
+	fd.title = RPGI18n.TF("Import %s files", [RPGAssets.folder_for(kind)])
 	var filters := PackedStringArray()
 	for e in ResourceFiles.allowed_extensions(kind):
 		filters.append("*.%s" % e)
@@ -784,7 +784,7 @@ func _do_import(paths: PackedStringArray, kind: String, pack: String, overwrite 
 		refresh_resources()
 	var lines := PackedStringArray()
 	if not r.copied.is_empty():
-		lines.append("Imported %d file(s) into assets/%s/%s/." % [r.copied.size(), pack, RPGAssets.folder_for(kind)])
+		lines.append(RPGI18n.TF("Imported %d file(s) into assets/%s/%s/.", [r.copied.size(), pack, RPGAssets.folder_for(kind)]))
 	for e in r.errors:
 		lines.append(str(e))
 	res_info.text = "\n".join(lines)
@@ -798,9 +798,9 @@ func _do_import(paths: PackedStringArray, kind: String, pack: String, overwrite 
 			if p.get_file() == str(c).get_file():
 				again.append(p)
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Replace files?"
-	dlg.dialog_text = "These files already exist in assets/%s/%s/:\n  %s\n\nReplace them?" % [pack, RPGAssets.folder_for(kind), "\n  ".join(names)]
-	dlg.get_ok_button().text = "Replace"
+	dlg.title = RPGI18n.T("Replace files?")
+	dlg.dialog_text = RPGI18n.TF("These files already exist in assets/%s/%s/:\n  %s\n\nReplace them?", [pack, RPGAssets.folder_for(kind), "\n  ".join(names)])
+	dlg.get_ok_button().text = RPGI18n.T("Replace")
 	dlg.confirmed.connect(func():
 		dlg.queue_free()
 		_do_import(again, kind, pack, true))
@@ -814,7 +814,7 @@ func _rm_import_pick() -> void:
 	var fd := FileDialog.new()
 	fd.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 	fd.access = FileDialog.ACCESS_FILESYSTEM
-	fd.title = "Pick an RPG Maker project or RTP folder"
+	fd.title = RPGI18n.T("Pick an RPG Maker project or RTP folder")
 	fd.dir_selected.connect(func(dir: String):
 		# The file dialog is still the exclusive child here: let it go first, then open the preview.
 		fd.hide()
@@ -828,8 +828,8 @@ func _rm_import_pick() -> void:
 ## The preview dialog for one folder (returned so tests and screenshots can look at it).
 func open_rm_import(dir: String) -> ConfirmationDialog:
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Import RPG Maker files"
-	dlg.get_ok_button().text = "Import"
+	dlg.title = RPGI18n.T("Import RPG Maker files")
+	dlg.get_ok_button().text = RPGI18n.T("Import")
 	var v := VBoxContainer.new()
 	dlg.add_child(v)
 	var head := Label.new()
@@ -839,15 +839,15 @@ func open_rm_import(dir: String) -> ConfirmationDialog:
 	var row := HBoxContainer.new()
 	v.add_child(row)
 	var pl := Label.new()
-	pl.text = "Pack name"
+	pl.text = RPGI18n.T("Pack name")
 	row.add_child(pl)
 	var pack := LineEdit.new()
 	pack.text = RMImport.suggest_pack_id(dir)
 	pack.custom_minimum_size.x = 200
-	pack.tooltip_text = "Files go to assets/<pack name>/ (lowercase letters, digits and _)"
+	pack.tooltip_text = RPGI18n.T("Files go to assets/<pack name>/ (lowercase letters, digits and _)")
 	row.add_child(pack)
 	var refresh := Button.new()
-	refresh.text = "Update list"
+	refresh.text = RPGI18n.T("Update list")
 	row.add_child(refresh)
 	var t := Tree.new()
 	t.columns = 2
@@ -870,7 +870,7 @@ func open_rm_import(dir: String) -> ConfirmationDialog:
 		t.clear()
 		var root := t.create_item()
 		var ok := str(p.profile) != "" and RPGIds.is_valid(pack.text.strip_edges())
-		head.text = ("Found an RPG Maker %s folder: %s\n(%s)" % [RMImport._profile_name(str(p.profile)), str(p.base), ", ".join(PackedStringArray(p.evidence))]) if str(p.profile) != "" else "No RPG Maker folder layout found in %s." % dir
+		head.text = ("Found an RPG Maker %s folder: %s\n(%s)" % [RMImport._profile_name(str(p.profile)), str(p.base), ", ".join(PackedStringArray(p.evidence))]) if str(p.profile) != "" else RPGI18n.T("No RPG Maker folder layout found in %s.") % dir
 		dlg.get_ok_button().disabled = not ok or p.files.is_empty()
 		var files_node := _check_item(t, root, "Files to copy (%d)" % p.files.size(), null)
 		var by_folder := {}
@@ -893,11 +893,11 @@ func open_rm_import(dir: String) -> ConfirmationDialog:
 			var names := PackedStringArray()
 			for k in sheets:
 				names.append(str(sheets[k]).get_file())
-			it.set_text(1, "%s: %s" % [rec.profile, ", ".join(names)])
+			it.set_text(1, "%s: %s" % [RPGI18n.T(rec.profile), ", ".join(names)])
 			it.set_tooltip_text(1, str(ts.warning) if str(ts.warning) != "" else ", ".join(names))
 		if not p.skipped.is_empty():
 			var sk := t.create_item(root)
-			sk.set_text(0, "Skipped (%d)" % p.skipped.size())
+			sk.set_text(0, RPGI18n.TF("Skipped (%d)", [p.skipped.size()]))
 			sk.collapsed = true
 			for s in p.skipped:
 				var it := t.create_item(sk)
@@ -905,7 +905,7 @@ func open_rm_import(dir: String) -> ConfirmationDialog:
 				it.set_text(1, str(s.reason))
 				it.set_tooltip_text(0, str(s.src))
 				it.set_tooltip_text(1, str(s.reason))
-		warn.text = "\n".join(PackedStringArray(p.warnings)) + ("\n" if not p.warnings.is_empty() else "") + "These are your own RPG Maker files: check the RPG Maker EULA before you share a game that uses them."
+		warn.text = "\n".join(PackedStringArray(p.warnings)) + ("\n" if not p.warnings.is_empty() else "") + RPGI18n.T("These are your own RPG Maker files: check the RPG Maker EULA before you share a game that uses them.")
 	t.item_edited.connect(func():
 		var it := t.get_edited()
 		if it != null:
@@ -969,10 +969,10 @@ func _rm_import_apply(p: Dictionary, files: Array, ids: Array, overwrite: Array 
 	for c in r.conflicts:
 		names.append(str(c).trim_prefix("res://"))
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Replace files?"
-	dlg.dialog_text = "%s\n\n%d file(s) already exist:\n  %s\n\nReplace them with the RPG Maker files?" % [RMImport.describe(p, r), names.size(), "\n  ".join(names.slice(0, 12)) + ("\n  ..." if names.size() > 12 else "")]
-	dlg.get_ok_button().text = "Replace"
-	dlg.get_cancel_button().text = "Keep mine"
+	dlg.title = RPGI18n.T("Replace files?")
+	dlg.dialog_text = RPGI18n.TF("%s\n\n%d file(s) already exist:\n  %s\n\nReplace them with the RPG Maker files?", [RMImport.describe(p, r), names.size(), "\n  ".join(names.slice(0, 12)) + ("\n  ..." if names.size() > 12 else "")])
+	dlg.get_ok_button().text = RPGI18n.T("Replace")
+	dlg.get_cancel_button().text = RPGI18n.T("Keep mine")
 	dlg.confirmed.connect(func():
 		dlg.queue_free()
 		_rm_import_apply(p, r.conflicts, [], r.conflicts))
@@ -1015,12 +1015,12 @@ func _build_extensions() -> void:
 		it.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
 		it.set_checked(0, enabled.has(id) and not disabled.has(id))
 		it.set_editable(0, id != "builtin")
-		it.set_text(0, "%s (%s)%s" % [m.get("name", id), id, " [kit plugin]" if m.get("_bundled", false) else ""])
+		it.set_text(0, "%s (%s)%s" % [RPGI18n.T(str(m.get("name", id))), id, RPGI18n.T(" [kit plugin]") if m.get("_bundled", false) else ""])
 		it.set_metadata(0, id)
 		it.set_text_overrun_behavior(0, TextServer.OVERRUN_TRIM_ELLIPSIS)
 		it.set_text(1, str(m.get("version", "")))
 		it.set_text_alignment(1, HORIZONTAL_ALIGNMENT_CENTER)
-		it.set_text(2, "enabled" if m.get("_enabled", false) else ("off" if not enabled.has(id) else "disabled"))
+		it.set_text(2, RPGI18n.T("enabled") if m.get("_enabled", false) else (RPGI18n.T("off") if not enabled.has(id) else RPGI18n.T("disabled")))
 		it.set_text_alignment(2, HORIZONTAL_ALIGNMENT_CENTER)
 		it.set_text_overrun_behavior(3, TextServer.OVERRUN_TRIM_ELLIPSIS)
 		var cmds := []
@@ -1032,7 +1032,7 @@ func _build_extensions() -> void:
 				cmds.append(str(rel).get_file().get_basename())
 		cmds.sort()
 		it.set_text(3, ", ".join(cmds))
-		var tip := str(m.get("description", ""))
+		var tip := RPGI18n.T(str(m.get("description", "")))
 		it.set_tooltip_text(0, it.get_text(0) + ("\n" + tip if tip != "" else ""))
 		it.set_tooltip_text(3, ", ".join(cmds))
 	t.item_selected.connect(func():
@@ -1046,13 +1046,13 @@ func _build_extensions() -> void:
 	var lines := []
 	for p in registry.problems:
 		lines.append("%s: %s" % [p.get("severity", "error"), p.get("message", "")])
-	probs.text = "Problems: none." if lines.is_empty() else "Problems:\n" + "\n".join(lines)
+	probs.text = RPGI18n.T("Problems: none.") if lines.is_empty() else RPGI18n.T("Problems:") + "\n" + "\n".join(lines)
 	var save := Button.new()
-	save.text = "Apply (writes rpg/project.json)"
-	save.tooltip_text = "Disabling an extension keeps its commands in your events; they show as unavailable and block export until it is enabled again."
+	save.text = RPGI18n.T("Apply (writes rpg/project.json)")
+	save.tooltip_text = RPGI18n.T("Disabling an extension keeps its commands in your events; they show as unavailable and block export until it is enabled again.")
 	var new_cmd := Button.new()
-	new_cmd.text = "New command..."
-	new_cmd.tooltip_text = "Create a custom event command script in the project extension (extensions/project/commands/)"
+	new_cmd.text = RPGI18n.T("New command...")
+	new_cmd.tooltip_text = RPGI18n.T("Create a custom event command script in the project extension (extensions/project/commands/)")
 	new_cmd.pressed.connect(_new_command_dialog)
 	v.add_child(new_cmd)
 	save.pressed.connect(func():
@@ -1094,7 +1094,7 @@ func show_extension_settings(ext_id: String) -> void:
 	if fields.is_empty():
 		return
 	var head := Label.new()
-	head.text = "Settings: %s" % m.get("name", ext_id)
+	head.text = RPGI18n.TF("Settings: %s", [RPGI18n.T(str(m.get("name", ext_id)))])
 	_ext_settings_box.add_child(head)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 160)
@@ -1109,11 +1109,11 @@ func show_extension_settings(ext_id: String) -> void:
 	form.set_value(values)
 	_ext_settings_form = form
 	var save := Button.new()
-	save.text = "Save settings (writes rpg/extensions.json)"
+	save.text = RPGI18n.T("Save settings (writes rpg/extensions.json)")
 	save.pressed.connect(func():
 		var err := save_extension_settings(ext_id, form.get_value())
 		if _ext_note != null:
-			_ext_note.text = ("Saved the settings of %s." % ext_id) if err == OK else ("Cannot write rpg/extensions.json (error %d)." % err))
+			_ext_note.text = (RPGI18n.T("Saved the settings of %s.") % ext_id) if err == OK else (RPGI18n.T("Cannot write rpg/extensions.json (error %d).") % err))
 	_ext_settings_box.add_child(save)
 
 
@@ -1124,7 +1124,7 @@ func save_extension_settings(ext_id: String, values: Dictionary) -> Error:
 
 func _new_command_dialog() -> void:
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "New event command"
+	dlg.title = RPGI18n.T("New event command")
 	var grid := GridContainer.new()
 	grid.columns = 2
 	dlg.add_child(grid)
@@ -1144,15 +1144,15 @@ func _new_command_dialog() -> void:
 	msg.custom_minimum_size.x = 260
 	grid.add_child(Control.new())
 	grid.add_child(msg)
-	fields.type.tooltip_text = "Lowercase letters, digits and _, starting with a letter (e.g. play_cutscene)"
-	dlg.get_ok_button().text = "Create"
+	fields.type.tooltip_text = RPGI18n.T("Lowercase letters, digits and _, starting with a letter (e.g. play_cutscene)")
+	dlg.get_ok_button().text = RPGI18n.T("Create")
 	# The dialog stays open until the command is made, so a bad ID can be corrected in place.
 	dlg.dialog_hide_on_ok = false
 	var create := func():
 		var ext_root := str(data.project.get("extensions_root", "res://extensions"))
 		var type: String = fields.type.text.strip_edges()
 		if type == "":
-			msg.text = "Type an ID for the command (e.g. play_cutscene)."
+			msg.text = RPGI18n.T("Type an ID for the command (e.g. play_cutscene).")
 			fields.type.grab_focus()
 			return
 		var r := create_command(ext_root.path_join("project"), type, fields.label.text.strip_edges(), fields.category.text.strip_edges())
@@ -1171,7 +1171,7 @@ func _new_command_dialog() -> void:
 				opened = true
 		extensions_changed.emit()
 		if _ext_note != null:
-			_ext_note.text = "Created %s%s. It is listed in the event editor's Insert command list." % [r.path, " and opened it in the Script tab" if opened else ""]
+			_ext_note.text = RPGI18n.TF("Created %s%s. It is listed in the event editor's Insert command list.", [r.path, RPGI18n.T(" and opened it in the Script tab") if opened else ""])
 	dlg.confirmed.connect(create)
 	for e in fields.values():
 		e.text_submitted.connect(func(_t): create.call())
@@ -1184,15 +1184,15 @@ func _new_command_dialog() -> void:
 ## Returns {error, path, message}.
 static func create_command(ext_dir: String, type: String, label := "", category := "project") -> Dictionary:
 	if not RPGIds.is_valid(type):
-		return {"error": ERR_INVALID_PARAMETER, "path": "", "message": "'%s' is not a valid ID (lowercase letters, digits and _; starts with a letter)." % type}
+		return {"error": ERR_INVALID_PARAMETER, "path": "", "message": RPGI18n.TF("'%s' is not a valid ID (lowercase letters, digits and _; starts with a letter).", [type])}
 	var manifest_path := ext_dir.path_join("manifest.json")
 	var manifest: Dictionary = RPGJson.load_or(manifest_path, {})
 	if manifest.is_empty():
-		return {"error": ERR_FILE_NOT_FOUND, "path": "", "message": "%s does not exist." % manifest_path}
+		return {"error": ERR_FILE_NOT_FOUND, "path": "", "message": RPGI18n.TF("%s does not exist.", [manifest_path])}
 	var rel := "commands/%s.gd" % type
 	var path := ext_dir.path_join(rel)
 	if FileAccess.file_exists(path) or (manifest.get("commands", []) as Array).has(rel):
-		return {"error": ERR_ALREADY_EXISTS, "path": path, "message": "%s already exists." % path}
+		return {"error": ERR_ALREADY_EXISTS, "path": path, "message": RPGI18n.TF("%s already exists.", [path])}
 	if label == "":
 		label = type.capitalize()
 	if category == "":
@@ -1201,7 +1201,7 @@ static func create_command(ext_dir: String, type: String, label := "", category 
 	DirAccess.make_dir_recursive_absolute(ext_dir.path_join("commands"))
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
-		return {"error": FileAccess.get_open_error(), "path": path, "message": "Cannot write %s." % path}
+		return {"error": FileAccess.get_open_error(), "path": path, "message": RPGI18n.TF("Cannot write %s.", [path])}
 	f.store_string(src)
 	f.close()
 	var cmds: Array = manifest.get("commands", [])
@@ -1264,26 +1264,26 @@ func _build_deploy() -> void:
 	var v := _page("Deploy")
 	# A preset file left modified by an interrupted build is put back first.
 	if Deploy.restore_presets(presets_path):
-		push_warning("RPG Deploy: restored %s after an interrupted build." % presets_path)
-	_note(v, "Pick a platform and press Build. The export checks run first; errors stop the build, warnings do not.")
+		push_warning(RPGI18n.T("RPG Deploy: restored %s after an interrupted build.") % presets_path)
+	_note(v, RPGI18n.T("Pick a platform and press Build. The export checks run first; errors stop the build, warnings do not."))
 	var row := HBoxContainer.new()
 	v.add_child(row)
 	var pl := Label.new()
-	pl.text = "Platform"
+	pl.text = RPGI18n.T("Platform")
 	row.add_child(pl)
 	deploy_preset = OptionButton.new()
 	deploy_preset.custom_minimum_size.x = 150
-	deploy_preset.tooltip_text = "Godot export presets (Project > Export)"
+	deploy_preset.tooltip_text = RPGI18n.T("Godot export presets (Project > Export)")
 	row.add_child(deploy_preset)
 	var ol := Label.new()
-	ol.text = "Output"
+	ol.text = RPGI18n.T("Output")
 	row.add_child(ol)
 	deploy_out = LineEdit.new()
 	deploy_out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	deploy_out.tooltip_text = "Where the game is written, relative to the project folder"
+	deploy_out.tooltip_text = RPGI18n.T("Where the game is written, relative to the project folder")
 	row.add_child(deploy_out)
 	deploy_build = Button.new()
-	deploy_build.text = "Build"
+	deploy_build.text = RPGI18n.T("Build")
 	deploy_build.pressed.connect(start_build)
 	row.add_child(deploy_build)
 	var row2 := HBoxContainer.new()
@@ -1291,8 +1291,8 @@ func _build_deploy() -> void:
 	deploy_leave_out = CheckBox.new()
 	deploy_leave_out.button_pressed = true
 	var unused := Deploy.unused_asset_excludes(data)
-	deploy_leave_out.text = "Leave out unused assets (%d file(s))" % unused.size()
-	deploy_leave_out.tooltip_text = "Asset files that no project data uses and the runtime never loads by default:\n" + ("\n".join(unused) if not unused.is_empty() else "(none)")
+	deploy_leave_out.text = RPGI18n.TF("Leave out unused assets (%d file(s))", [unused.size()])
+	deploy_leave_out.tooltip_text = RPGI18n.T("Asset files that no project data uses and the runtime never loads by default:\n") + ("\n".join(unused) if not unused.is_empty() else RPGI18n.T("(none)"))
 	deploy_leave_out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row2.add_child(deploy_leave_out)
 	deploy_progress = ProgressBar.new()
@@ -1302,7 +1302,7 @@ func _build_deploy() -> void:
 	deploy_progress.visible = false
 	row2.add_child(deploy_progress)
 	deploy_open = Button.new()
-	deploy_open.text = "Open folder"
+	deploy_open.text = RPGI18n.T("Open folder")
 	deploy_open.disabled = true
 	deploy_open.pressed.connect(func():
 		var abs_out := _abs_output()
@@ -1318,10 +1318,10 @@ func _build_deploy() -> void:
 	deploy_preset.item_selected.connect(func(i: int):
 		deploy_out.text = Deploy.default_output(str(deploy_presets[i].platform), title))
 	if deploy_presets.is_empty():
-		deploy_preset.add_item("(no presets)")
+		deploy_preset.add_item(RPGI18n.T("(no presets)"))
 		deploy_preset.disabled = true
 		deploy_build.disabled = true
-		deploy_build.tooltip_text = "Add an export preset in Project > Export first."
+		deploy_build.tooltip_text = RPGI18n.T("Add an export preset in Project > Export first.")
 	else:
 		deploy_out.text = Deploy.default_output(str(deploy_presets[0].platform), title)
 	var split := VSplitContainer.new()
@@ -1332,7 +1332,7 @@ func _build_deploy() -> void:
 	deploy_log = TextEdit.new()
 	deploy_log.editable = false
 	deploy_log.custom_minimum_size.y = 70
-	deploy_log.placeholder_text = "Build log"
+	deploy_log.placeholder_text = RPGI18n.T("Build log")
 	deploy_log.visible = false
 	split.add_child(deploy_log)
 	deploy_status = _note(v, "")
@@ -1352,7 +1352,7 @@ func _build_deploy() -> void:
 			queue_free())
 	# Kept as the page's last child: tools/editor_preview.gd presses it for the Deploy screenshot.
 	var run := Button.new()
-	run.text = "Run export checks"
+	run.text = RPGI18n.T("Run export checks")
 	v.add_child(run)
 	run.pressed.connect(func(): run_deploy_checks())
 
@@ -1380,7 +1380,7 @@ func run_deploy_checks() -> int:
 		it.set_text(2, str(p.get("message", "")))
 		it.set_tooltip_text(2, str(p.get("message", "")) + ("\nFix: " + str(p.fix_hint) if str(p.get("fix_hint", "")) != "" else "") + "\nDouble-click to open it.")
 		it.set_metadata(0, p)
-	deploy_status.text = "Ready to export: no errors (%d warnings)." % (problems.size() - errors) if errors == 0 else "%d error(s) block export. Fix them (double-click to open), then try again." % errors
+	deploy_status.text = RPGI18n.TF("Ready to export: no errors (%d warnings).", [problems.size() - errors]) if errors == 0 else RPGI18n.TF("%d error(s) block export. Fix them (double-click to open), then try again.", [errors])
 	return errors
 
 
@@ -1417,7 +1417,7 @@ func start_build() -> void:
 		excludes.append_array(Deploy.unused_extension_excludes(data))
 		var r := Deploy.apply_excludes(presets_path, str(preset.section), excludes)
 		if not r.ok:
-			deploy_status.text = "Cannot prepare the preset: %s" % r.message
+			deploy_status.text = RPGI18n.TF("Cannot prepare the preset: %s", [r.message])
 			return
 		note = "Leaving out %d unused asset file(s).\n" % excludes.size()
 	var exe := Deploy.godot_executable()
@@ -1446,7 +1446,7 @@ func _process(_delta: float) -> void:
 		set_process(false)
 		return
 	if _build_thread.is_alive():
-		deploy_status.text = "Building %s... %ds" % [_build_out.get_file(), (Time.get_ticks_msec() - _build_started) / 1000]
+		deploy_status.text = RPGI18n.TF("Building %s... %ds", [_build_out.get_file(), (Time.get_ticks_msec() - _build_started) / 1000])
 		return
 	_finish_build()
 

@@ -35,7 +35,7 @@ static func _categories(args: Dictionary) -> Array:
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var cr: Object = ctx.rpg.extension("crafting")
 	if cr == null:
-		return RPGResult.error("Open crafting: the Item crafting plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Open crafting: the Item crafting plugin is not running."))
 	if ctx.ui.auto_advance:
 		return RPGResult.ok()
 	var r: Dictionary = await ctx.ui.run_contract_scene(cr.SCREEN, {"categories": _categories(args)}, {"rpg": ctx.rpg}, ctx.token)

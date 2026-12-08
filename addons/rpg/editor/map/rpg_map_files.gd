@@ -164,17 +164,17 @@ static func outside_after_resize(data: RPGProjectData, map_id: String, map_node:
 	for ev in ev_file.get("events", []):
 		var p: Array = ev.get("position", [0, 0])
 		if not inside.call(int(p[0]), int(p[1])):
-			out.append("Event '%s' (%s) at %d, %d" % [ev.get("name", ""), ev.get("id", ""), int(p[0]), int(p[1])])
+			out.append(RPGI18n.TF("Event '%s' (%s) at %d, %d", [ev.get("name", ""), ev.get("id", ""), int(p[0]), int(p[1])]))
 	var st: Variant = data.system.get("start", {})
 	if st is Dictionary and str(st.get("map", "")) == map_id and st.get("position") is Array:
 		if not inside.call(int(st.position[0]), int(st.position[1])):
-			out.append("The player's starting position (%d, %d)" % [int(st.position[0]), int(st.position[1])])
+			out.append(RPGI18n.TF("The player's starting position (%d, %d)", [int(st.position[0]), int(st.position[1])]))
 	var vs: Variant = data.system.get("vehicles", {})
 	if vs is Dictionary:
 		for k in vs:
 			var s: Variant = vs[k].get("start") if vs[k] is Dictionary else null
 			if s is Dictionary and str(s.get("map", "")) == map_id and s.get("position") is Array and not inside.call(int(s.position[0]), int(s.position[1])):
-				out.append("The %s's starting position" % k)
+				out.append(RPGI18n.TF("The %s's starting position", [k]))
 	if map_node != null:
 		for c in map_node.get_children():
 			if not (c is TileMapLayer):
@@ -187,7 +187,7 @@ static func outside_after_resize(data: RPGProjectData, map_id: String, map_node:
 						continue
 					n += 1
 			if n > 0:
-				out.append("%d painted %s cell(s)" % [n, {"Regions": "region", RPGImageMap.NAV_LAYER: "navigation", "Shadows": "shadow"}.get(str(c.name), "tile (%s)" % c.name)])
+				out.append(RPGI18n.TF("%d painted %s cell(s)", [n, {"Regions": "region", RPGImageMap.NAV_LAYER: "navigation", "Shadows": "shadow"}.get(str(c.name), "tile (%s)" % c.name)]))
 	return out
 
 
@@ -286,7 +286,7 @@ static func copy_map(data: RPGProjectData, id: String) -> String:
 	var new_id := RPGIds.unique(id + "_copy", data.maps)
 	var props: Dictionary = data.map_props(id).duplicate(true)
 	props["id"] = new_id
-	if create_map(data, new_id, str(e.get("name", id)) + " (copy)", str(props.get("tileset", "")), int(props.get("width", 20)), int(props.get("height", 15)), str(e.get("parent", ""))) != OK:
+	if create_map(data, new_id, str(e.get("name", id)) + RPGI18n.T(" (copy)"), str(props.get("tileset", "")), int(props.get("width", 20)), int(props.get("height", 15)), str(e.get("parent", ""))) != OK:
 		return ""
 	var node := load_map(data, id)
 	node.map_id = new_id

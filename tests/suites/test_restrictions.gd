@@ -240,7 +240,7 @@ func test_confusion_wears_off_when_hit() -> void:
 func test_classic_database_states_carry_restrictions() -> void:
 	var classic := RPGRuleSystem.load_rules("classic", FakeDB.from_folder("res://rpg/database"))
 	var hero := classic.new_actor_battler("hero", 1)
-	assert_eq(classic.state_name("confusion"), "Confusion", "state names resolve for the log")
+	assert_eq(classic.state_name("confusion"), "混乱", "state names resolve for the log")
 	classic.add_state(hero, "confusion")
 	assert_true(classic.is_confused(hero), "the shipped Confusion state restricts the hero")
 	assert_eq(classic.restriction(hero), "attack_anyone", "at MV's attack-anyone level")

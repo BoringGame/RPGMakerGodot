@@ -44,8 +44,8 @@
 	],
 	"settings_schema": [
 		{"key": "menu_entry", "kind": "bool", "label": "Quests entry in the main menu", "default": true},
-		{"key": "menu_label", "kind": "text", "label": "Menu entry label", "default": "Quests", "show_if": {"key": "menu_entry", "equals": true}},
-		{"key": "categories", "kind": "list", "label": "Categories (journal order)", "default": [{"name": "Main"}, {"name": "Side"}],
+		{"key": "menu_label", "kind": "text", "label": "Menu entry label", "default": "任务", "show_if": {"key": "menu_entry", "equals": true}},
+		{"key": "categories", "kind": "list", "label": "Categories (journal order)", "default": [{"name": "主线"}, {"name": "支线"}],
 			"help": "Quests are listed by category in this order; categories not listed come after.",
 			"item_fields": [{"key": "name", "kind": "text", "label": "Category"}]},
 		{"key": "tracker", "kind": "bool", "label": "Tracker on the map (players can turn it off in Options)", "default": true},

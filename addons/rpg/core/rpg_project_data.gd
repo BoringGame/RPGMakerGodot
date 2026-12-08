@@ -103,7 +103,7 @@ func _load(rel: String, fallback: Dictionary) -> Dictionary:
 		load_errors.append({"severity": "error", "file": path, "message": r.error})
 		return fallback.duplicate(true)
 	if not (r.data is Dictionary):
-		load_errors.append({"severity": "error", "file": path, "message": "Top level must be an object."})
+		load_errors.append({"severity": "error", "file": path, "message": RPGI18n.T("Top level must be an object.")})
 		return fallback.duplicate(true)
 	return r.data
 

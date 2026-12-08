@@ -194,4 +194,4 @@ func menu_entry_shown() -> bool:
 func adjust_menu(layout: Array, _config: Dictionary) -> void:
 	for it in layout:
 		if str(it.get("id", "")) == "crafting" and str(it.get("ext", "")) == extension_id:
-			it["label"] = str(setting("menu_label", "Crafting"))
+			it["label"] = str(setting("menu_label", "物品制造"))

@@ -1,78 +1,78 @@
-# Troubleshooting and FAQ
+# 故障排查与常见问题
 
-## Setting up
+## 安装配置
 
-**The RPG and Database tabs don't appear.**
-Open *Project > Project Settings > Plugins* and tick **RPG Kit**. It turns on the Database plugin by itself. If it's ticked and still missing, look at Godot's *Output* panel for a script error, and check that `addons/rpg/` and `addons/rpg_database/` are both in the project, at those exact paths.
+**看不到 RPG 和 Database 标签页。**
+打开 *项目 > 项目设置 > 插件*，勾选 **RPG Kit**。它会顺带把 Database 插件也打开。如果已经勾选却还是没有，请看 Godot 的 *输出* 面板有没有脚本错误，并确认 `addons/rpg/` 与 `addons/rpg_database/` 都在这两个确切路径上。
 
-**Godot's docks disappeared.**
-That is **Maker view**: while you are on the RPG or Database tab, Godot's own docks are hidden. Switch to *2D* or *Script* to get them back, or turn Maker view off in *Project > Maker view* on the RPG tab.
+**Godot 的停靠面板消失了。**
+那是 **Maker 视图**：停留在 RPG 或 Database 标签页时，Godot 自己的面板会被隐藏。切到 *2D* 或 *Script* 就能拿回来，或者在 RPG 标签页的 *项目 > Maker 视图* 里关掉它。
 
-**Playtest says "No main scene".**
-*Create RPG project* sets the kit's game scene as the main scene when there is none. If your project already had a main scene, set *Project Settings > Application > Run > Main Scene* to `res://addons/rpg/runtime/game.tscn` (or start the game from your own scene).
+**试玩时提示“没有主场景”。**
+当项目没有主场景时，*创建 RPG 项目* 会把工具包的游戏场景设为主场景。如果你的项目本来就有主场景，请把 *项目设置 > 应用 > 运行 > 主场景* 设为 `res://addons/rpg/runtime/game.tscn`（或者从你自己的场景启动游戏）。
 
-**Which Godot version?**
-4.5.1. Earlier versions aren't tested; the test runner needs 4.5.
+**该用哪个 Godot 版本？**
+4.5.1。更早的版本未经验证；测试运行器需要 4.5。
 
-## Maps
+## 地图
 
-**I can walk through walls (or can't walk on the floor).**
-Turn on *Overlays > Passability* to see what the tileset says, then fix the tiles with **Tiles** ([Lesson 1](Lesson-1-Your-First-Map.md#5-check-where-the-player-can-walk)). Imported VX/Ace tilesets start with guessed settings. In a playtest, holding **Ctrl** walks through walls on purpose.
+**我能穿墙（或者不能在地板上走）。**
+打开 *叠加显示 > 通行性* 看看图块集怎么说，然后用 **图块** 修正（[第 1 课](Lesson-1-Your-First-Map.md)）。导入的 VX/Ace 图块集初始是推测设置。试玩中按住 **Ctrl** 就是故意穿墙。
 
-**My tree is drawn under the player / over the player's head.**
-That is the **Star** flag in the tile settings: a star tile is drawn above characters.
+**我的树被画在玩家下方 / 玩家头顶上。**
+那是图块设置里的**星标**：带星标的图块绘制在角色之上。
 
-**Autotiles don't join up.**
-Hold **Shift** while painting to place an autotile *without* joining it to its neighbours; without Shift they join.
+**自动图块不接合。**
+绘制时按住 **Shift**，放置的自动图块*不会*与邻居接合；不按 Shift 就会接合。
 
-**My map picture is refused, blurred, or the events don't line up with it.**
-See [Image-backed maps](Image-Backed-Maps.md#troubleshooting): the picture must be a whole number of tiles wide and high, drawn at 1×, with no padding.
+**我准备的地图图片被拒绝、变模糊，或者事件对不上。**
+见[图片地图](Image-Backed-Maps.md)的故障排查：图片的宽高必须是整数格、按 1× 绘制、不要留白。
 
-## Events
+## 事件
 
-**My event does nothing.**
-In a playtest, face it and press **F9**. The debug screen's *Events* page shows the event's pages and **which condition keeps each page off**. Also check the trigger: *Action button* needs the player to face it and press OK; with *Same as characters* priority, the player can't stand on it.
+**我的事件什么都不做。**
+试玩时面朝它按 **F9**。调试画面的 *事件* 页会显示该事件的所有页面，以及**每一页是被哪个条件卡住的**。同时检查触发条件：*决定键* 需要玩家面朝它并按确定键；优先级为 *与角色相同* 时，玩家没法站上去。
 
-**My autorun event repeats forever and the player is stuck.**
-An autorun page runs again as long as it is active. End it with **Control Self Switch** A = ON and a second page with the condition *Self switch A* ([Lesson 5](Lesson-5-Cutscenes-and-Common-Events.md#1-an-autorun-event)).
+**我的自动执行事件无限重复，玩家卡住了。**
+自动执行页只要还生效就会反复运行。用一个 **独立开关操作** A = ON 加一个条件为 *独立开关 A* 的第 2 页来结束它（[第 5 课](Lesson-5-Cutscenes-and-Common-Events.md)）。
 
-**A command shows a warning sign.**
-It has a mistake (a missing reference, an empty required field) or belongs to an extension that is off. Open it to see what's wrong, or press **Check** in the event editor.
+**某条指令显示了警告标记。**
+它有问题（引用缺失、必填项为空），或者属于已关闭的扩展。打开它看看哪里不对，或在事件编辑器里点 **检查**。
 
-**I renamed a switch and now the events are broken.**
-Rename with **Rename ID…** on the Database tab: it updates every reference. Editing the ID in a JSON file by hand doesn't.
+**我改了一个开关的名字，事件就坏了。**
+请用数据库标签页的 **重命名 ID…**：它会更新所有引用。手动在 JSON 文件里改 ID 不会。
 
-## Battles
+## 战斗
 
-**Battle test does nothing.**
-Save the Database first. Battle test runs the game in a separate window, which reads the saved files.
+**战斗测试没有反应。**
+先保存数据库。战斗测试在另一个窗口中运行游戏，读的是已保存的文件。
 
-**The side-view party is drawn as walk sprites.**
-That's what happens when an actor has no *Side-view battler*. Import an MV `sv_actors` sheet or a 2003 BattleCharSet you own and pick it on the Actors tab.
+**侧视队伍被画成行走图。**
+那是因为角色没有 *侧视战斗图*。导入你自有的 MV `sv_actors` 图集或 2003 BattleCharSet，然后在角色页选上。
 
-## Sound
+## 声音
 
-**MIDI music sounds different on another computer.**
-The sound bank is probably missing there (for example `gm.dls` on Linux), so the built-in instruments were used. Use an SF2 soundfont with **Copy into project**, then **Re-render all MIDI** ([MIDI music](MIDI-Music.md)).
+**MIDI 音乐在别的电脑上听起来不一样。**
+那台电脑上大概缺少所选的音源库（例如 Linux 上没有 `gm.dls`），于是用了内置乐器。请使用 SF2 音源库并点 **复制进项目**，然后 **重新渲染所有 MIDI**（[MIDI 音乐](MIDI-Music.md)）。
 
-**MIDI files take a while to import.**
-Each song is rendered to audio once, a few seconds per song. After that it's an ordinary audio file.
+**导入 MIDI 文件比较慢。**
+每首曲子会在导入时渲染一次音频，约几秒钟。之后它就是普通音频文件。
 
-## Building
+## 构建
 
-**The Build button on Tools > Deploy is greyed out.**
-There is no export preset yet. In Godot open *Project > Export…*, press **Add…**, choose a platform, and install the export templates if Godot asks ([Lesson 8](Lesson-8-Playtest-Debug-and-Share.md#5-build-the-game)).
+**工具 > 导出部署里的“构建”按钮是灰的。**
+还没有导出预设。在 Godot 中打开 *项目 > 导出…*，点 **添加…**，选择平台；如果 Godot 提示，就安装导出模板（[第 8 课](Lesson-8-Playtest-Debug-and-Share.md)）。
 
-**The build is blocked.**
-The export checks found errors. They are listed on the Deploy page; double-click one to jump to it.
+**构建被阻塞了。**
+导出检查发现了错误。它们列在导出部署页上，双击可跳转过去。
 
-**F9 and Ctrl walk-through don't work in my exported game.**
-They are playtest-only and turned off in release builds, on purpose.
+**在我导出的游戏里 F9 和 Ctrl 穿墙不管用。**
+它们是仅限试玩的功能，在发布版本中被故意关闭。
 
-## Licences
+## 许可
 
-**Can I sell a game made with the kit?**
-The kit's code is MIT and the starter art and sounds are CC0, so yes, as far as the kit is concerned. Anything you import (RPG Maker RTPs, music rendered with Windows' `gm.dls`, third-party soundfonts) has its own terms: check them.
+**用这个工具包做的游戏能卖吗？**
+工具包代码是 MIT，入门美术与音效是 CC0，所以单就工具包而言可以。你导入的任何东西（RPG Maker RTP、用 Windows `gm.dls` 渲染的音乐、第三方音源库）各有自己的条款：请自行确认。
 
-**Is RPG Maker art included?**
-No. The repository has no RPG Maker files. You import art from RPG Maker you own, into your own project.
+**包含 RPG Maker 的美术吗？**
+不包含。仓库里没有任何 RPG Maker 文件。你需要从自有的 RPG Maker 中把美术导入你自己的项目。

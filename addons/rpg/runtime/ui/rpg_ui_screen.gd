@@ -14,8 +14,8 @@ extends Control
 
 const W := 320
 const H := 240
-const FONT := 11
-const SMALL := 9
+const FONT := 9
+const SMALL := 7
 const ROW := 14
 const ACTIONS := ["up", "down", "left", "right", "ok", "cancel"]
 const REPEAT_DELAY := 0.35
@@ -503,10 +503,23 @@ func play(role: String) -> void:
 
 
 func term(key: String, fallback: String) -> String:
+	var t := fallback
 	if rpg and rpg.data:
-		var t: String = rpg.data.term(key, fallback)
-		return t if t != "" else fallback
-	return fallback
+		var v: String = rpg.data.term(key, fallback)
+		if v != "":
+			t = v
+	# Engine defaults are English; the text table makes a missing author term Chinese too.
+	return RPGI18n.T(t)
+
+
+## UI text that has no term id (screen chrome, button hints): English source -> current language.
+func T(text: String) -> String:
+	return RPGI18n.T(text)
+
+
+## Translates a format string, then fills it.
+func TF(template: String, args: Array) -> String:
+	return RPGI18n.TF(template, args)
 
 
 func record(type: String, id: String) -> Dictionary:

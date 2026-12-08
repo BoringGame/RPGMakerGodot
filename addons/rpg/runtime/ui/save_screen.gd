@@ -81,7 +81,7 @@ func _refresh_help(text := "", bad := false) -> void:
 			text = _blocked
 			bad = true
 		else:
-			text = "Save to which file?" if mode == "save" else "Load which file?"
+			text = term("save_which", "Save to which file?") if mode == "save" else term("load_which", "Load which file?")
 	help.text = text
 	help.add_theme_color_override("font_color", colour(C_BAD) if bad else colour(0))
 
@@ -124,9 +124,9 @@ func _slot_panel(slot: int, rect: Rect2) -> Panel:
 		cur.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		p.add_child(cur)
 	var is_auto: bool = rpg != null and rpg.saves.has_method("is_autosave_slot") and rpg.saves.is_autosave_slot(slot)
-	make_label(p, Vector2(8, 4), "Auto" if is_auto else "File %02d" % slot, FONT, system_colour())
+	make_label(p, Vector2(8, 4), term("save_auto", "Auto") if is_auto else term("save_file", "File %02d") % slot, FONT, system_colour())
 	if not info.get("exists", false):
-		make_label(p, Vector2(8, 26), "Empty", FONT, Color(1, 1, 1, 0.5))
+		make_label(p, Vector2(8, 26), term("save_empty", "Empty"), FONT, Color(1, 1, 1, 0.5))
 		return p
 	if info.has("error"):
 		make_label(p, Vector2(8, 26), str(info.error), FONT, colour(C_BAD))
@@ -146,7 +146,7 @@ func _slot_panel(slot: int, rect: Rect2) -> Panel:
 	make_label(p, Vector2(8, 22), leader, SMALL)
 	var desc := str(info.get("header", {}).get("description", "")) if info.get("header") is Dictionary else ""
 	make_label(p, Vector2(8, 34), desc if desc != "" else str(info.get("map_name", "")), SMALL, null, 68)
-	make_label(p, Vector2(W - 112, 48), "Time " + format_time(float(info.get("play_time", 0))), SMALL, null, 104, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(p, Vector2(W - 112, 48), term("save_time", "Time %s") % format_time(float(info.get("play_time", 0))), SMALL, null, 104, HORIZONTAL_ALIGNMENT_RIGHT)
 	# Local time (the file keeps UTC for sorting).
 	var ts := str(info.get("local_time", ""))
 	if ts == "":
@@ -218,7 +218,7 @@ func _save(slot: int) -> void:
 	play("save")
 	_infos.erase(slot)
 	_redraw_slots()
-	_refresh_help("Saved to file %02d." % slot)
+	_refresh_help(term("save_saved", "Saved to file %02d.") % slot)
 	input_enabled = false
 	if not auto_mode():
 		await get_tree().create_timer(0.4).timeout
@@ -232,7 +232,7 @@ func _load(slot: int) -> void:
 		return
 	play("decision")
 	input_enabled = false
-	_refresh_help("Loading...")
+	_refresh_help(term("save_loading", "Loading..."))
 	# Loading closes every overlay scene; keep this screen alive until it reports back.
 	var was_in_stack: bool = rpg.ui.scene_stack.has(self)
 	rpg.ui.scene_stack.erase(self)

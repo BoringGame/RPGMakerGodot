@@ -625,12 +625,12 @@ func test_transform_enemy_keeps_the_slot_and_takes_the_new_record() -> void:
 	await _open_party_command(scene)
 	var e2: RPGBattler = scene.core.enemies[1]
 	var old_node: Node = scene.enemy_nodes[e2]
-	assert_eq(e2.name, "Slime B")
+	assert_eq(e2.name, "史莱姆 B")
 	await env.rpg.run_commands([{"type": "transform_enemy", "enemy": 2, "into": "goblin"}], {"kind": "api", "id": "t"})
 	var goblin: RPGBattler = scene.core.enemies[1]
 	assert_true(goblin != e2, "the slot is taken by the new record's battler")
 	assert_eq(goblin.id, "goblin", "the record is the new one")
-	assert_eq(goblin.name, "Goblin B", "the A/B suffix moves to the new name")
+	assert_eq(goblin.name, "哥布林 B", "the A/B suffix moves to the new name")
 	assert_eq(goblin.index, 1)
 	assert_eq(goblin.screen_position, Vector2(200, 150), "it stands where the slime stood")
 	assert_eq(env.rpg.rules.max_resource(goblin, "hp"), 150, "goblin's maximum")
@@ -721,7 +721,7 @@ func test_transform_enemy_hidden_member_and_enemy_hp_condition() -> void:
 		{"type": "transform_enemy", "enemy": 1, "into": "goblin"},
 		{"type": "transform_enemy", "enemy": 2, "into": "bat"}], {"kind": "api", "id": "t"})
 	var bat: RPGBattler = scene.core.enemies[1]
-	assert_eq(bat.name, "Bat B", "a hidden member transforms too")
+	assert_eq(bat.name, "蝙蝠 B", "a hidden member transforms too")
 	assert_true(bat.hidden, "and stays hidden")
 	assert_false(env.rpg.state.get_switch("rain"), "the page has not run yet")
 	# Bringing the hidden member in shows the new enemy.

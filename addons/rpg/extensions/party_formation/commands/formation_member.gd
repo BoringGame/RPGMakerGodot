@@ -22,16 +22,16 @@ func summary(args: Dictionary) -> String:
 	for k in ["lock", "require", "move"]:
 		if str(args.get(k, "keep")) != "keep":
 			parts.append(str(args[k]))
-	return "Formation %s: %s" % [args.get("actor", "?"), ", ".join(parts) if not parts.is_empty() else "no change"]
+	return RPGI18n.TF("Formation %s: %s", [args.get("actor", "?"), ", ".join(parts) if not parts.is_empty() else RPGI18n.T("no change")])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var pf: Object = ctx.rpg.extension("party_formation")
 	if pf == null:
-		return RPGResult.error("Change formation member: the Party formation plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Change formation member: the Party formation plugin is not running."))
 	var id := str(args.get("actor", ""))
 	if id == "":
-		return RPGResult.error("Change formation member: no actor.")
+		return RPGResult.error(RPGI18n.T("Change formation member: no actor."))
 	match str(args.get("lock", "keep")):
 		"lock": pf.set_locked(id, true)
 		"unlock": pf.set_locked(id, false)
@@ -42,5 +42,5 @@ func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	if mv in ["active", "reserve"]:
 		var why: String = pf.move(id, mv)
 		if why != "":
-			return RPGResult.error("Change formation member: %s" % why)
+			return RPGResult.error(RPGI18n.TF("Change formation member: %s", [RPGI18n.T(why)]))
 	return RPGResult.ok()

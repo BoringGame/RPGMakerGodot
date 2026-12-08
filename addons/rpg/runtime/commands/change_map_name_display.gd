@@ -12,7 +12,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Change Map Name Display: %s" % ("ON" if args.get("show", true) else "OFF")
+	return "Change Map Name Display: %s" % RPGI18n.T("ON" if args.get("show", true) else "OFF")
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

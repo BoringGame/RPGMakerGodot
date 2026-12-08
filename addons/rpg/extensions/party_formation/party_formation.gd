@@ -158,19 +158,19 @@ func move(id: String, to: String) -> String:
 	var active := active_ids()
 	var reserve := reserve_ids()
 	if not active.has(id) and not reserve.has(id):
-		return "'%s' is not in the party." % id
+		return RPGI18n.TF("'%s' is not in the party.", [id])
 	if to == "active":
 		if active.has(id):
 			return ""
 		if not _make_active(id, active, reserve):
-			return "the battle row is full of required or locked members."
+			return RPGI18n.T("the battle row is full of required or locked members.")
 	elif to == "reserve":
 		if reserve.has(id):
 			return ""
 		if is_required(id):
-			return "'%s' is required and cannot go to the reserve." % id
+			return RPGI18n.TF("'%s' is required and cannot go to the reserve.", [id])
 		if active.size() <= 1:
-			return "the battle row cannot be empty."
+			return RPGI18n.T("the battle row cannot be empty.")
 		active.erase(id)
 		reserve.push_front(id)
 	set_rows(active, reserve)
@@ -240,7 +240,7 @@ func menu_entry_shown() -> bool:
 func adjust_menu(layout: Array, _config: Dictionary) -> void:
 	for item in layout:
 		if str(item.get("id", "")) == "formation" and str(item.get("ext", "")) == extension_id:
-			item["label"] = str(setting("menu_label", "Formation"))
+			item["label"] = str(setting("menu_label", "编队"))
 			var icon: Variant = setting("menu_icon", 0)
 			if icon != null and int(icon) > 0:
 				item["icon"] = int(icon)

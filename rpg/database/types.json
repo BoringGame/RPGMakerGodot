@@ -3,55 +3,111 @@
 	"records": [
 		{
 			"id": "elements",
-			"name": "Elements",
+			"name": "属性",
 			"notes": "",
 			"custom": {},
 			"entries": [
-				{"id": "fire", "name": "Fire"},
-				{"id": "ice", "name": "Ice"},
-				{"id": "physical", "name": "Physical"}
+				{
+					"id": "fire",
+					"name": "火"
+				},
+				{
+					"id": "ice",
+					"name": "冰"
+				},
+				{
+					"id": "physical",
+					"name": "物理"
+				}
 			]
 		},
 		{
 			"id": "skill_types",
-			"name": "Skill types",
+			"name": "技能类型",
 			"notes": "",
 			"custom": {},
 			"entries": [
-				{"id": "magic", "name": "Magic"},
-				{"id": "special", "name": "Special"}
+				{
+					"id": "magic",
+					"name": "魔法"
+				},
+				{
+					"id": "special",
+					"name": "绝招"
+				}
 			]
 		},
 		{
 			"id": "weapon_types",
-			"name": "Weapon types",
+			"name": "武器类型",
 			"notes": "",
 			"custom": {},
 			"entries": [
-				{"id": "sword", "name": "Sword"}
+				{
+					"id": "sword",
+					"name": "剑"
+				},
+				{
+					"id": "staff",
+					"name": "杖"
+				},
+				{
+					"id": "bow",
+					"name": "弓"
+				}
 			]
 		},
 		{
 			"id": "armor_types",
-			"name": "Armor types",
+			"name": "防具类型",
 			"notes": "",
 			"custom": {},
 			"entries": [
-				{"id": "light", "name": "Light armor"},
-				{"id": "shield", "name": "Shield"}
+				{
+					"id": "light",
+					"name": "轻甲"
+				},
+				{
+					"id": "shield",
+					"name": "盾牌"
+				},
+				{
+					"id": "heavy",
+					"name": "重甲"
+				}
 			]
 		},
 		{
 			"id": "equip_slots",
-			"name": "Equipment slots",
+			"name": "装备槽",
 			"notes": "",
 			"custom": {},
 			"entries": [
-				{"id": "weapon", "name": "Weapon", "kind": "weapon"},
-				{"id": "shield", "name": "Shield", "kind": "armor", "armor_types": ["shield"]},
-				{"id": "body", "name": "Body", "kind": "armor", "armor_types": ["light"]},
-				{"id": "accessory", "name": "Accessory", "kind": "armor", "armor_types": []}
+				{
+					"id": "weapon",
+					"kind": "weapon",
+					"name": "武器"
+				},
+				{
+					"id": "shield",
+					"kind": "armor",
+					"name": "盾牌",
+					"armor_types": ["shield"]
+				},
+				{
+					"id": "body",
+					"kind": "armor",
+					"name": "身体",
+					"armor_types": ["light"]
+				},
+				{
+					"id": "accessory",
+					"kind": "armor",
+					"name": "装饰品",
+					"armor_types": []
+				}
 			]
 		}
-	]
+	],
+	"retired_ids": ["type_6"]
 }

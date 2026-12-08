@@ -19,13 +19,13 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	var who := str(args.get("name", ""))
-	return "Gab: %s%s" % [(who + ": ") if who != "" else "", args.get("text", "")]
+	return RPGI18n.TF("Gab: %s%s", [(who + ": ") if who != "" else "", args.get("text", "")])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var g: Object = ctx.rpg.extension("gab")
 	if g == null:
-		return RPGResult.error("Show gab: the Gab window plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Show gab: the Gab window plugin is not running."))
 	var opts := {"name": str(args.get("name", "")), "switch": str(args.get("switch", ""))}
 	if args.get("face") is Dictionary:
 		opts["face"] = args.face

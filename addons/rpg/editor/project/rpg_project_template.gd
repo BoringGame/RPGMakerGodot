@@ -25,7 +25,7 @@ static func create(root := "res://rpg", game_name := "My Game", extensions_root 
 	var out := {"error": OK, "root": root, "map": "start", "messages": [], "screen": STYLES[style].screen}
 	if FileAccess.file_exists(root.path_join("project.json")):
 		out.error = ERR_ALREADY_EXISTS
-		out.messages.append("%s already holds a project." % root)
+		out.messages.append(RPGI18n.TF("%s already holds a project.", [root]))
 		return out
 	for sub in ["", "database", "maps"]:
 		DirAccess.make_dir_recursive_absolute(root.path_join(sub))
@@ -33,7 +33,8 @@ static func create(root := "res://rpg", game_name := "My Game", extensions_root 
 	if not RPGIds.is_valid(pid):
 		pid = "my_game"
 	var files := {
-		"project.json": {"schema_version": 1, "project_id": pid, "name": game_name, "extensions": ["project"], "disabled_extensions": [],
+		"project.json": {"schema_version": 1, "project_id": pid, "name": game_name, "ui_locale": "zh_CN",
+			"extensions": ["project"], "disabled_extensions": [],
 			"rules": "classic", "scenes": {}, "sound_roles": {}, "custom_fields": {}},
 		"profile.json": {"schema_version": 1, "profile": style, "tile_size": STYLES[style].tile_size},
 		"state.json": {"schema_version": 1, "switches": [], "variables": []},
@@ -44,7 +45,7 @@ static func create(root := "res://rpg", game_name := "My Game", extensions_root 
 		var err := RPGJson.save_file(root.path_join(f), files[f])
 		if err != OK:
 			out.error = err
-			out.messages.append("Could not write %s (error %d)." % [f, err])
+			out.messages.append(RPGI18n.TF("Could not write %s (error %d).", [f, err]))
 			return out
 	# Starter database (the Classic rule system's records: hero, classes, skills, items, enemies...).
 	var d := DirAccess.open(TEMPLATE_DIR.path_join("database"))
@@ -60,7 +61,7 @@ static func create(root := "res://rpg", game_name := "My Game", extensions_root 
 		sys.system["title"] = game_name
 		RPGJson.save_file(sys_path, sys)
 	if not FileAccess.file_exists(STARTER_CHIPSET):
-		out.messages.append("The starter asset pack is not installed: import a ChipSet and set it in Database > Tilesets.")
+		out.messages.append(RPGI18n.T("The starter asset pack is not installed: import a ChipSet and set it in Database > Tilesets."))
 	# The automatic `project` extension (spec: each project has one).
 	var ext_manifest := extensions_root.path_join("project/manifest.json")
 	if not FileAccess.file_exists(ext_manifest):
@@ -75,10 +76,10 @@ static func create(root := "res://rpg", game_name := "My Game", extensions_root 
 	# First map: grass with a tree border, and the start position in the middle.
 	var data := RPGProjectData.open(root)
 	var tileset := "town"
-	var err2 := RPGMapFiles.create_map(data, "start", "Start", tileset, 20, 15)
+	var err2 := RPGMapFiles.create_map(data, "start", "起始", tileset, 20, 15)
 	if err2 != OK:
 		out.error = err2
-		out.messages.append("Could not create the first map (error %d)." % err2)
+		out.messages.append(RPGI18n.TF("Could not create the first map (error %d).", [err2]))
 		return out
 	data.reload()
 	var node := RPGMapFiles.load_map(data, "start")

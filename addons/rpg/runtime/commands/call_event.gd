@@ -20,8 +20,8 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	var mode := str(args.get("target", "this"))
-	var name := "this" if mode == "this" else str(args.get("id", "?") if mode == "id" else "[%s]" % args.get("variable", "?"))
-	return "Call Event: %s, page %s" % [name, RPGCommand.describe_operand(args.get("page", 1))]
+	var name := RPGI18n.T("this") if mode == "this" else str(args.get("id", "?") if mode == "id" else "[%s]" % args.get("variable", "?"))
+	return "Call Event: %s, %s %s" % [name, RPGI18n.T("page"), RPGCommand.describe_operand(args.get("page", 1))]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

@@ -85,7 +85,7 @@ func _build() -> void:
 	commands.show_inactive_cursor = true
 	_refresh_commands()
 	var gw := make_window(Rect2(0, 190, 88, 50))
-	make_label(gw, Vector2(6, 4), "Time", SMALL, system_colour())
+	make_label(gw, Vector2(6, 4), term("time", "Time"), SMALL, system_colour())
 	time_label = make_label(gw, Vector2(6, 4), "", FONT, null, 76, HORIZONTAL_ALIGNMENT_RIGHT)
 	time_label.position.y = 15
 	gold_label = make_label(gw, Vector2(6, 30), "", FONT, null, 76, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -129,7 +129,7 @@ func _refresh_commands() -> void:
 		var enabled := bool(it.get("enabled", true))
 		if str(it.id) == "save" and bool(it.get("builtin", false)):
 			enabled = enabled and save_reason() == ""
-		var row := {"text": str(it.get("label", it.id)), "enabled": enabled}
+		var row := {"text": T(str(it.get("label", it.id))), "enabled": enabled}
 		var icon: Variant = it.get("icon")
 		if icon != null and str(icon) != "" and str(icon).is_valid_int():
 			var tex: Texture2D = RPGIcons.texture(int(icon), 12) if RPGIcons.enabled() else null
@@ -141,11 +141,11 @@ func _refresh_commands() -> void:
 
 func save_reason() -> String:
 	if rpg == null or rpg.saves == null:
-		return "Saving is not available."
+		return term("save_unavailable", "Saving is not available.")
 	if rpg.data and not bool(rpg.data.system.get("save_enabled", true)):
-		return "Saving is disabled here."
+		return term("save_disabled", "Saving is disabled here.")
 	if rpg.state and not bool(rpg.state.access.get("save", true)):
-		return "Saving is disabled here."
+		return term("save_disabled", "Saving is disabled here.")
 	if save_waits_for_event():
 		return ""
 	return rpg.saves.save_blocked_reason()
@@ -596,7 +596,7 @@ func _refresh_items(keep := true) -> void:
 func _update_list_help() -> void:
 	var it: Dictionary = list.current()
 	if it.is_empty():
-		help.text = "No items." if mode == "items" else ""
+		help.text = term("no_items", "No items.") if mode == "items" else ""
 		return
 	var type := "items" if mode == "items" else "skills"
 	help.text = str(record(type, str(it.data)).get("description", ""))
@@ -697,7 +697,7 @@ func _input_target(a: String) -> void:
 			var ok := use_item(using.id, targets) if using.kind == "item" else use_skill(skill_actor, using.id, targets)
 			if not ok:
 				play("buzzer")
-				show_notice("It would have no effect.")
+				show_notice(term("no_effect", "It would have no effect."))
 				return
 			if _reserved_ce:
 				# A Common Event effect runs on the map, so the menu closes first (as in RPG Maker).
@@ -974,7 +974,7 @@ func _refresh_candidates(keep := true) -> void:
 	var items := []
 	for id in candidates(equip_actor, slot):
 		items.append({"text": str(record(kind, id).get("name", id)), "right": ":%d" % rpg.state.item_count(id, kind), "data": id, "icon": record_icon(record(kind, id))})
-	items.append({"text": "(Remove)", "colour": Color(1, 1, 1, 0.7), "data": ""})
+	items.append({"text": term("remove_equipment", "(Remove)"), "colour": Color(1, 1, 1, 0.7), "data": ""})  # short list label
 	cand_list.set_items(items, keep)
 
 
@@ -1071,7 +1071,7 @@ func _input_equip(a: String) -> void:
 func _preview_candidate() -> void:
 	var id := str(cand_list.current().get("data", ""))
 	_refresh_equip_stats(id)
-	help.text = str(record(_slot_kind(current_slot()), id).get("description", "")) if id != "" else "Take off the equipment."
+	help.text = str(record(_slot_kind(current_slot()), id).get("description", "")) if id != "" else term("remove_equipment_help", "Take off the equipment.")
 
 
 func _end_candidates() -> void:
@@ -1126,7 +1126,7 @@ func open_status(i: int) -> void:
 	if st != "":
 		make_states(top, Vector2(64, 48), b, 108, SMALL, colour(C_BAD))
 	else:
-		make_label(top, Vector2(64, 48), "Normal", SMALL, colour(0))
+		make_label(top, Vector2(64, 48), term("status_normal", "Normal"), SMALL, colour(0))
 	var y := 8.0
 	var shown := 0
 	for res in resource_ids():
@@ -1140,10 +1140,10 @@ func open_status(i: int) -> void:
 		shown += 1
 	var sw := make_window(Rect2(0, 68, 150, 172), v)
 	var sy := 6.0
-	make_label(sw, Vector2(8, sy), "Parameters", SMALL, system_colour())
+	make_label(sw, Vector2(8, sy), term("parameters", "Parameters"), SMALL, system_colour())
 	sy += 14
 	for s in rules().stats():
-		make_label(sw, Vector2(12, sy), str(s.get("label", s.id)), SMALL, null, 90)
+		make_label(sw, Vector2(12, sy), T(str(s.get("label", s.id))), SMALL, null, 90)
 		make_label(sw, Vector2(96, sy), str(rules().effective_stat(b, str(s.id))), SMALL, null, 44, HORIZONTAL_ALIGNMENT_RIGHT)
 		sy += 14
 	var ew := make_window(Rect2(152, 68, 168, 66), v)
@@ -1151,13 +1151,13 @@ func open_status(i: int) -> void:
 	var at_max: bool = b.level >= rules().max_level(b)
 	make_label(ew, Vector2(8, 6), term("exp", "EXP"), SMALL, system_colour())
 	make_label(ew, Vector2(60, 5), str(b.exp), FONT, null, 100, HORIZONTAL_ALIGNMENT_RIGHT)
-	make_label(ew, Vector2(8, 22), "Next level", SMALL, system_colour())
+	make_label(ew, Vector2(8, 22), term("next_level", "Next level"), SMALL, system_colour())
 	make_label(ew, Vector2(60, 21), "-" if at_max else str(maxi(0, next_total - b.exp)), FONT, null, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 	var prev_total: int = rules().exp_for_level(b.class_id, b.level)
 	var ratio := 1.0 if at_max else float(b.exp - prev_total) / float(maxi(1, next_total - prev_total))
 	make_gauge(ew, Rect2(8, 42, 152, 5), ratio, Color(0.7, 0.55, 1.0))
 	var qw := make_window(Rect2(152, 136, 168, 104), v)
-	make_label(qw, Vector2(8, 6), "Equipment", SMALL, system_colour())
+	make_label(qw, Vector2(8, 6), term("equipment", "Equipment"), SMALL, system_colour())
 	var qy := 20.0
 	var slots := []
 	for e in record("types", "equip_slots").get("entries", []):
@@ -1177,12 +1177,12 @@ func open_status(i: int) -> void:
 	profile_win = null
 	if desc != "":
 		profile_win = make_window(Rect2(0, 68, W, 172), v)
-		make_label(profile_win, Vector2(8, 6), "Profile", SMALL, system_colour())
+		make_label(profile_win, Vector2(8, 6), term("profile", "Profile"), SMALL, system_colour())
 		var lab := make_label(profile_win, Vector2(8, 22), desc, SMALL, null, W - 16)
 		lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lab.size.y = 140
 		profile_win.visible = false
-		make_label(v, Vector2(170, 226), "OK: profile", SMALL, Color(1, 1, 1, 0.5), 150, HORIZONTAL_ALIGNMENT_CENTER)
+		make_label(v, Vector2(170, 226), term("profile_ok", "OK: profile"), SMALL, Color(1, 1, 1, 0.5), 150, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## The status screen's profile window (null when the actor has no description).
@@ -1214,7 +1214,7 @@ func open_game_end() -> void:
 	var v := _new_view()
 	var w := make_window(Rect2(110, 92, 100, 44), v)
 	end_list = make_list(w, Rect2(6, 8, 88, 2 * ROW))
-	end_list.set_items([{"text": "To Title"}, {"text": term("cancel", "Cancel")}])
+	end_list.set_items([{"text": term("to_title", "To Title")}, {"text": term("cancel", "Cancel")}])
 	mode = "end"
 	commands.active = false
 

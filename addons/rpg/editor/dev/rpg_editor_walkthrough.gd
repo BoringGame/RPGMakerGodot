@@ -19,7 +19,7 @@ func run(p_plugin: EditorPlugin, p_screen: Node, p_folder: String) -> void:
 	tree = base.get_tree()
 	await _wait(3.0)
 	for tab in ["RPG", "Database"]:
-		EditorInterface.set_main_screen_editor(tab)
+		EditorInterface.set_main_screen_editor(RPGI18n.T(tab))
 		await _wait(1.5)
 		_save(base.get_viewport().get_texture().get_image(), "editor_real_%s" % tab.to_lower())
 	if screen == null:
@@ -76,7 +76,7 @@ func run(p_plugin: EditorPlugin, p_screen: Node, p_folder: String) -> void:
 		_shot(tw, "editor_real_tools_%s" % tab.to_lower().replace(" ", "_"))
 		_close(tw)
 	# Database tabs.
-	EditorInterface.set_main_screen_editor("Database")
+	EditorInterface.set_main_screen_editor(RPGI18n.T("Database"))
 	await _wait(0.8)
 	var db: Node = EditorInterface.get_editor_main_screen().get_node_or_null("Database")
 	if db != null and "_tabs" in db:
@@ -111,7 +111,7 @@ func _new_window(n: Node, before: Array) -> Window:
 
 func _shot(w: Window, name: String) -> void:
 	if w == null:
-		push_warning("RPG walkthrough: no window for %s" % name)
+		push_warning(RPGI18n.T("RPG walkthrough: no window for %s") % name)
 		return
 	_save(w.get_texture().get_image(), name)
 

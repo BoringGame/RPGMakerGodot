@@ -16,17 +16,17 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	var who := "every enemy" if bool(args.get("all", false)) else str(args.get("enemy", "?"))
-	return "Reveal %s as %s" % [who, args.get("level", "seen")]
+	var who := RPGI18n.T("every enemy") if bool(args.get("all", false)) else str(args.get("enemy", "?"))
+	return RPGI18n.TF("Reveal %s as %s", [who, RPGI18n.T(str(args.get("level", "seen")))])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var bk: Object = ctx.rpg.extension("bestiary")
 	if bk == null:
-		return RPGResult.error("Reveal enemy: the Bestiary plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Reveal enemy: the Bestiary plugin is not running."))
 	var id := "" if bool(args.get("all", false)) else str(args.get("enemy", ""))
 	if id == "" and not bool(args.get("all", false)):
-		return RPGResult.error("Reveal enemy: no enemy chosen.")
+		return RPGResult.error(RPGI18n.T("Reveal enemy: no enemy chosen."))
 	if id != "" and not ctx.data.has_record("enemies", id):
 		return RPGResult.error("Reveal enemy: enemy '%s' does not exist." % id)
 	bk.reveal(id, str(args.get("level", "seen")))

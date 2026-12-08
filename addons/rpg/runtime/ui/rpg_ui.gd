@@ -18,6 +18,27 @@ const DEFAULT_SCENES := {
 const WINDOWSKIN_SCRIPT := "res://addons/rpg/import/rpg_windowskin.gd"
 const CHARSET_SCRIPT := "res://addons/rpg/import/rpg_charset.gd"
 const ASSETS_SCRIPT := "res://addons/rpg/core/rpg_assets.gd"
+## Default UI font: Noto Sans SC (SIL Open Font License 1.1, see addons/rpg/assets/fonts/OFL.txt).
+## Ships with the plugin so a new project gets the same glyphs; Godot's system-font fallback
+## still covers zh_CN on machines without a CJK font.
+const UI_FONT_PATH := "res://addons/rpg/assets/fonts/NotoSansSC-Regular.otf"
+static var _ui_font: Font = null
+
+
+## The shared UI font, or null when the project replaced it with its own theme.
+static func default_ui_font() -> Font:
+	if _ui_font != null:
+		return _ui_font
+	if ResourceLoader.exists(UI_FONT_PATH):
+		var res: Resource = load(UI_FONT_PATH)
+		if res is Font:
+			_ui_font = res
+	if _ui_font == null and FileAccess.file_exists(UI_FONT_PATH):
+		# Works before the editor has imported the font (headless runs from a fresh checkout).
+		var f := FontFile.new()
+		if f.load_dynamic_font(UI_FONT_PATH) == OK:
+			_ui_font = f
+	return _ui_font
 
 var root: Control
 var message_box: Control
@@ -166,12 +187,12 @@ func apply_windowskin(skin := "") -> void:
 
 
 func _apply_font_defaults(t: Theme) -> void:
-	t.default_font_size = 11
+	t.default_font = default_ui_font()
 
 
 static func fallback_theme() -> Theme:
 	var t := Theme.new()
-	t.default_font_size = 11
+	t.default_font = default_ui_font()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.08, 0.12, 0.35, 0.92)
 	sb.border_color = Color(0.85, 0.88, 1.0)
@@ -386,7 +407,7 @@ func balloon(character: Node2D, kind: String) -> Signal:
 func show_error(text: String) -> void:
 	if toast == null:
 		return
-	toast.text = "Event error: " + text
+	toast.text = RPGI18n.T("Event error: ") + text
 	toast.visible = true
 	var t := create_tween()
 	t.tween_interval(6.0)

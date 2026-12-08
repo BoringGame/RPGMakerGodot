@@ -68,7 +68,7 @@ static func preview(data: RPGProjectData, to_id: String) -> Dictionary:
 		"resources_removed": [], "resources_added": [], "capabilities_lost": [], "uses": [], "formula_problems": [],
 		"base_values": [], "classes_without_equip": []}
 	if to_def.is_empty():
-		out["formula_problems"].append("Rule system '%s' was not found." % to_id)
+		out["formula_problems"].append(RPGI18n.TF("Rule system '%s' was not found.", [to_id]))
 		return out
 	var old_stats := _ids(from_def.get("stats", []))
 	var new_stats := _ids(to_def.get("stats", []))
@@ -190,42 +190,42 @@ static func _base_value_lines(rs: RPGRuleSystem) -> Array:
 
 ## Human-readable summary of a preview, for the confirmation dialog.
 static func describe(p: Dictionary) -> String:
-	var lines := ["Switch rules from '%s' to '%s'." % [p.from, p.to], ""]
+	var lines := [RPGI18n.T("Switch rules from '%s' to '%s'.") % [p.from, p.to], ""]
 	if not p.ok:
 		lines.append_array(p.formula_problems)
 		return "\n".join(lines)
 	if not p.stats_removed.is_empty():
-		lines.append("Stats no longer used: %s" % ", ".join(p.stats_removed))
+		lines.append(RPGI18n.T("Stats no longer used: %s") % ", ".join(p.stats_removed))
 	if not p.stats_added.is_empty():
-		lines.append("New stats (start from the new system's defaults): %s" % ", ".join(p.stats_added))
+		lines.append(RPGI18n.T("New stats (start from the new system's defaults): %s") % ", ".join(p.stats_added))
 	if not p.resources_removed.is_empty():
-		lines.append("Resources no longer used: %s" % ", ".join(p.resources_removed))
+		lines.append(RPGI18n.T("Resources no longer used: %s") % ", ".join(p.resources_removed))
 	if not p.resources_added.is_empty():
-		lines.append("New resources: %s" % ", ".join(p.resources_added))
+		lines.append(RPGI18n.T("New resources: %s") % ", ".join(p.resources_added))
 	if not p.capabilities_lost.is_empty():
-		lines.append("The default battle needs capabilities the new system lacks: %s" % ", ".join(p.capabilities_lost))
+		lines.append(RPGI18n.T("The default battle needs capabilities the new system lacks: %s") % ", ".join(p.capabilities_lost))
 	if not p.formula_problems.is_empty():
-		lines.append("Formula problems in the new system: %d" % p.formula_problems.size())
+		lines.append(RPGI18n.T("Formula problems in the new system: %d") % p.formula_problems.size())
 	if not p.get("classes_without_equip", []).is_empty():
 		lines.append("")
-		lines.append("Classes with no \"Can equip\" lists can equip anything now. Under the new system they can equip only the types that Equip Weapon / Equip Armor traits name, until you fill in their lists: %s" % ", ".join(p.classes_without_equip))
+		lines.append(RPGI18n.T("Classes with no \"Can equip\" lists can equip anything now. Under the new system they can equip only the types that Equip Weapon / Equip Armor traits name, until you fill in their lists: %s") % ", ".join(p.classes_without_equip))
 	if not p.get("base_values", []).is_empty():
 		lines.append("")
-		lines.append("The new system gives every class and enemy base values that their other traits (equipment, states, the actor) add to. A class or enemy that lists one of these traits itself uses its own value instead:")
+		lines.append(RPGI18n.T("The new system gives every class and enemy base values that their other traits (equipment, states, the actor) add to. A class or enemy that lists one of these traits itself uses its own value instead:"))
 		for l in p.base_values:
 			lines.append("  • " + str(l))
 	lines.append("")
 	if p.uses.is_empty():
-		lines.append("No database values, formulas or event commands name a removed stat or resource.")
+		lines.append(RPGI18n.T("No database values, formulas or event commands name a removed stat or resource."))
 	else:
-		lines.append("%d place(s) name a removed stat or resource:" % p.uses.size())
+		lines.append(RPGI18n.T("%d place(s) name a removed stat or resource:") % p.uses.size())
 		for i in mini(p.uses.size(), 40):
 			var u: Dictionary = p.uses[i]
 			lines.append("  • %s %s %s: %s" % [u.file, u.record, u.field, u.detail])
 		if p.uses.size() > 40:
-			lines.append("  ... and %d more" % (p.uses.size() - 40))
+			lines.append(RPGI18n.T("  ... and %d more") % (p.uses.size() - 40))
 	lines.append("")
-	lines.append("Nothing is deleted: old values stay in the files, so switching back restores them. A backup of project.json and the database is written to rpg/.backup/ first. Saved games made with the old rules may not load correctly.")
+	lines.append(RPGI18n.T("Nothing is deleted: old values stay in the files, so switching back restores them. A backup of project.json and the database is written to rpg/.backup/ first. Saved games made with the old rules may not load correctly."))
 	return "\n".join(lines)
 
 

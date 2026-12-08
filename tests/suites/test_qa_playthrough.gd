@@ -268,10 +268,10 @@ func test_g24_cancel_on_an_empty_name_stays() -> void:
 func test_g6_long_labels_shrink_instead_of_clipping() -> void:
 	var menu: Node = env.rpg.ui.open_scene(env.rpg.ui.scene_path("menu"))
 	await frames(1)
-	var l: Label = menu.make_label(menu, Vector2.ZERO, "Moonveil Manor, upper floor", 11, null, 60)
-	assert_true(l.get_theme_font_size("font_size") < 11 or l.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS, "shrunk or ellipsized")
-	var s: Label = menu.make_label(menu, Vector2.ZERO, "Hi", 11, null, 60)
-	assert_eq(s.get_theme_font_size("font_size"), 11, "short text untouched")
+	var l: Label = menu.make_label(menu, Vector2.ZERO, "Moonveil Manor, upper floor", 9, null, 60)
+	assert_true(l.get_theme_font_size("font_size") < 9 or l.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS, "shrunk or ellipsized")
+	var s: Label = menu.make_label(menu, Vector2.ZERO, "Hi", 9, null, 60)
+	assert_eq(s.get_theme_font_size("font_size"), 9, "short text untouched")
 	env.rpg.ui.close_scene(menu)
 
 

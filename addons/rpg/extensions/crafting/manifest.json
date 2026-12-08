@@ -54,7 +54,7 @@
 	],
 	"settings_schema": [
 		{"key": "menu_entry", "kind": "bool", "label": "Crafting entry in the main menu", "default": true},
-		{"key": "menu_label", "kind": "text", "label": "Menu entry label", "default": "Crafting", "show_if": {"key": "menu_entry", "equals": true}},
+		{"key": "menu_label", "kind": "text", "label": "Menu entry label", "default": "物品制造", "show_if": {"key": "menu_entry", "equals": true}},
 		{"key": "unknown", "kind": "choice", "options": ["mask", "grey", "hide", "show"], "option_labels": ["Shown as ??????", "Greyed out (name shown)", "Not listed", "Shown like the others"], "default": "mask",
 			"label": "Recipes whose ingredients the party has never had",
 			"help": "A recipe is known once the party has held every ingredient, or has made it before."},

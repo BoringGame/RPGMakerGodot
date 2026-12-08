@@ -3,7 +3,7 @@
 	"maps": [
 		{
 			"id": "town",
-			"name": "Town",
+			"name": "河岸镇",
 			"events": "res://rpg/maps/town.events.json",
 			"order": 0,
 			"parent": "",
@@ -12,7 +12,7 @@
 		},
 		{
 			"id": "house_inside",
-			"name": "Elder's house",
+			"name": "长者的家",
 			"events": "res://rpg/maps/house_inside.events.json",
 			"order": 0,
 			"parent": "town",
@@ -21,7 +21,7 @@
 		},
 		{
 			"id": "field",
-			"name": "Green Field",
+			"name": "绿野",
 			"events": "res://rpg/maps/field.events.json",
 			"order": 1,
 			"parent": "",
@@ -30,7 +30,7 @@
 		},
 		{
 			"id": "garden",
-			"name": "Garden",
+			"name": "花园",
 			"events": "res://rpg/maps/garden.events.json",
 			"order": 0,
 			"parent": "field",

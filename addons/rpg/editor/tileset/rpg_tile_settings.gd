@@ -43,7 +43,7 @@ static func open(p_data: RPGProjectData, p_tileset_id: String) -> RPGTileSetting
 	s.tileset_id = p_tileset_id
 	s.record = p_data.record("tilesets", p_tileset_id)
 	if s.record.is_empty():
-		s.errors.append("No tileset record '%s'." % p_tileset_id)
+		s.errors.append(RPGI18n.TF("No tileset record '%s'.", [p_tileset_id]))
 	else:
 		var report: Dictionary = RPGTilesetBuilder.build_with_report(s.record, {})
 		s.errors.append_array(report.get("errors", []))
@@ -76,7 +76,7 @@ func load_file() -> void:
 		else:
 			file["tiles"] = {}
 	if not (file.tiles is Dictionary):
-		errors.append("'tiles' in %s is not an object; it was replaced." % path())
+		errors.append(RPGI18n.TF("'tiles' in %s is not an object; it was replaced.", [path()]))
 		file["tiles"] = {}
 	if not file.has("schema_version"):
 		file["schema_version"] = 1
@@ -160,7 +160,7 @@ func get_value(key: String, field: String) -> int:
 ## Sets one field of a tile's override (field: passage, flags or terrain).
 func set_value(key: String, field: String, value: int) -> void:
 	if not FIELDS.has(field):
-		push_error("RPGTileSettings: unknown field '%s'." % field)
+		push_error(RPGI18n.T("RPGTileSettings: unknown field '%s'.") % field)
 		return
 	var entry: Dictionary = {}
 	var existing: Variant = tiles().get(key)

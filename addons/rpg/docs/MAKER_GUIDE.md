@@ -1,79 +1,79 @@
-# Make your first RPG in 15 minutes
+# 15 分钟做出你的第一个 RPG
 
-*Open this guide from the RPG tab: **Tools > Maker guide**.*
+*在 RPG 标签页中可以随时打开本指南：**工具 > 制作指南**。*
 
-This guide is for anyone who has never made a game before. You only need the mouse and a little typing. No programming!
+本指南写给从没做过游戏的人。你只需要鼠标和一点点打字。不需要写代码！
 
-## 1. Open the project
+## 1. 打开工程
 
-Open this folder in Godot. At the top of the window, click the **RPG** tab. (In a brand-new Godot project the tab says *Start a new RPG*: type your game's name and press **Create RPG project**.) On the left you see little squares of grass, water and walls. These are your **tiles**. Below them is a list of your **maps**.
+用 Godot 打开这个文件夹。在窗口顶部点击 **RPG** 标签页。（在全新的 Godot 工程里，标签页显示为 *开始新的 RPG*：输入你的游戏名，然后按 **创建 RPG 工程**。）左侧是一块块草地、水面和墙的小方格子。这些就是你的**图块**。它们下方是你的**地图**列表。
 
-> Tip: the sample game *Sample Quest* is already here. Press **▶ Playtest** (top right) to play it first!
+> 小提示：示例游戏 *Sample Quest* 已经在这里了。先按右上角的 **▶ 试玩** 玩一遍吧！
 
-## 2. Make a map
+## 2. 新建一张地图
 
-1. Right-click **Sample Quest** in the map list and choose **New map...**.
-2. Give it a name like `My Forest`, a size (try 20 × 15), and press OK.
-3. Your new map is empty. Let's paint!
+1. 在地图列表里右键 **Sample Quest**，选择 **新建地图**。
+2. 给它起个名字，比如 `我的森林`，再选个尺寸（试试 20 × 15），然后按确定。
+3. 新地图是空的。开始画吧！
 
-## 3. Paint
+## 3. 画地图
 
-- Click a tile in the palette (tab **A**), then click or drag on the map.
-- Grass and water **join up by themselves** (these are called *autotiles*).
-- **Rect** draws a box, **Fill** pours paint into an area like a bucket.
-- Tab **C** has trees, houses and furniture. They go *on top* of the ground automatically. (Tab **B** holds more ground tiles, which replace what is under them.)
-- Made a mistake? Press **Ctrl+Z**.
-- Right-click a tile on the map to pick it up again.
+- 在调色板（标签页 **A**）里点一个图块，然后在地图上单击或拖动。
+- 草地和水面会**自动拼接**（这类图块叫*自动图块*）。
+- **矩形**用于画方框，**填充**像倒油漆一样铺满一片区域。
+- 标签页 **C** 里是树木、房屋和家具，它们会自动盖在地面*之上*。（标签页 **B** 是更多地面图块，会替换掉下面的内容。）
+- 画错了？按 **Ctrl+Z**。
+- 在地图上右键某个图块，可以重新取样。
 
-Want to see where the player can walk? Open **Overlays > Passability**. Red means "can't walk here".
+想知道玩家能走到哪里？打开 **叠加显示 > 通行度**。红色表示“这里走不过去”。
 
-## 4. Add a character who talks
+## 4. 加一个会说话的角色
 
-1. Click **Event** on the toolbar (or press F6).
-2. Right-click a grass tile and choose **Quick event > Sign**. Type a message like `Welcome to my forest!` and press OK.
-3. Now try a person: double-click an empty tile. The **event editor** opens.
-   - Pick a **Graphic** (click the picture box and choose a character).
-   - In the command list, double-click the **◆** line, choose **Show text**, and type what they say.
-   - Press OK.
+1. 点击工具栏上的 **事件**（或按 F6）。
+2. 右键一块草地，选择 **快速事件 > 告示牌**。输入一句 `欢迎来到我的森林！`，然后按确定。
+3. 再试试加个人物：双击一块空地，**事件编辑器**就会打开。
+   - 选一个**外观**（点击图片框，挑一个角色）。
+   - 在命令列表里双击那行 **◆**，选择 **显示文本**，输入他要说的话。
+   - 按确定。
 
-## 5. Add a treasure chest
+## 5. 加一个宝箱
 
-Still in **Event** mode, right-click a tile, choose **Quick event > Treasure**, and pick what is inside (a Potion, or some gold). The chest opens only once, and remembers that it was opened even after you save the game.
+仍然在**事件**模式下，右键一块图块，选择 **快速事件 > 宝箱**，再挑里面装什么（一瓶药水，或者一些金币）。宝箱只能打开一次，并且即使你保存过游戏，它也会记住自己已经被打开过。
 
-## 6. Connect your map to the town
+## 6. 把地图和小镇连起来
 
-1. Open the **Town** map. Right-click a tile at the edge and choose **Quick event > Transfer**.
-2. Choose **My Forest** and the tile where the player should arrive.
-3. Do the same in **My Forest** to get back.
+1. 打开 **Town** 地图。在边缘右键一块图块，选择 **快速事件 > 传送**。
+2. 选择 **我的森林**，以及玩家应该到达的那块图块。
+3. 在 **我的森林** 里照做一遍，就能走回来了。
 
-## 7. Playtest
+## 7. 试玩
 
-In **Event** mode, right-click a tile and choose **▶ Playtest from here** to start right there, or press **▶ Playtest** (top right) to start from the title screen.
+在**事件**模式下右键一块图块，选择 **▶ 从这里试玩** 就能从该处开始；或者按右上角的 **▶ 试玩**，从标题画面开始。
 
-| Key | What it does |
+| 按键 | 作用 |
 | --- | --- |
-| Arrow keys or WASD | Walk |
-| Shift | Run |
-| Z, Enter or Space | Talk, open, choose |
-| X or Esc | Back, open the menu |
-| F9 (playtest only) | Debug screen |
+| 方向键或 WASD | 行走 |
+| Shift | 奔跑 |
+| Z、Enter 或空格 | 对话、打开、选择 |
+| X 或 Esc | 返回、打开菜单 |
+| F9（仅试玩时） | 调试界面 |
 
-## 8. Change the game's data
+## 8. 改游戏数据
 
-Click the **Database** tab at the top. You can rename the hero, change what a Potion heals, make the Slime stronger, or add a new item to the shop. Press **Save all** when you are done.
+点击上方的 **数据库** 标签页。你可以给主角改名、改药水的回复量、让史莱姆更强，或者往商店里加一件新物品。改完后按 **全部保存**。
 
-## 9. Share your game
+## 9. 分享你的游戏
 
-When you are ready, open **Tools > Deploy** and press **Run export checks**. If it says *Ready to export*, use Godot's **Project > Export** to make a game anyone can play.
+准备好之后，打开 **工具 > 导出**，按 **运行导出检查**。如果显示 *可以导出：无错误*，就用 Godot 的 **项目 > 导出** 打出一个谁都能玩的游戏。
 
-## Words you will see
+## 你会遇到的词
 
-| Word | Meaning |
+| 词 | 含义 |
 | --- | --- |
-| **Tile** | One little square of the map |
-| **Event** | Anything on the map that does something: people, doors, chests, signs |
-| **Page** | An event can have several pages; the last page whose conditions are true is used |
-| **Switch** | An on/off light the game remembers ("door unlocked?") |
-| **Variable** | A number the game remembers ("how many fish caught?") |
-| **Self switch** | A switch that belongs to just one event (A, B, C, D), like "this chest is open" |
-| **Common event** | Commands you can use from many places, like "heal the party" |
+| **图块** | 地图上的一个小方格子 |
+| **事件** | 地图上会做事的东西：人物、门、宝箱、告示牌 |
+| **页** | 一个事件可以有多页；条件成立且排在最后的那一页生效 |
+| **开关** | 游戏会记住的“开/关”状态（“门解锁了吗？”） |
+| **变量** | 游戏会记住的数字（“钓了几条鱼？”） |
+| **独立开关** | 只属于某个事件的开关（A、B、C、D），比如“这个宝箱已经开了” |
+| **公共事件** | 可以在很多地方调用的命令，比如“治疗全队” |

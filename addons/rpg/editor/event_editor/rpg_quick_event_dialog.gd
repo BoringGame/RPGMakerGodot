@@ -42,7 +42,7 @@ var _hidden_for_pick: Array = []
 static func open_for(p_map_id: String, p_cell: Vector2i, template_name: String, p_data: RPGProjectData, p_on_created: Callable, p_undo_redo: Object = null) -> RPGQuickEventDialog:
 	var tpls := RPGQuickEvents.templates()
 	if not tpls.has(template_name):
-		push_error("RPG Kit: quick event template '%s' not found." % template_name)
+		push_error(RPGI18n.T("RPG Kit: quick event template '%s' not found.") % template_name)
 		return null
 	var d := RPGQuickEventDialog.new()
 	d.setup(p_map_id, p_cell, tpls[template_name], p_data, p_on_created, p_undo_redo)
@@ -135,14 +135,14 @@ static func create_event(p_map_id: String, p_cell: Vector2i, tpl: Dictionary, an
 	writer.data = p_data
 	writer.map_id = p_map_id
 	if p_undo_redo != null and p_undo_redo.has_method("create_action"):
-		p_undo_redo.create_action("Quick event: %s" % tpl.get("name", ""))
+		p_undo_redo.create_action(RPGI18n.TF("Quick event: %s", [tpl.get("name", "")]))
 		p_undo_redo.add_do_method(writer, "write", path, f.to_text())
 		p_undo_redo.add_undo_method(writer, "write", path, old_text)
 		p_undo_redo.commit_action(true)
 	else:
 		writer.write(path, f.to_text())
 	if writer.last_error != OK:
-		return {"ok": false, "id": "", "errors": [{"key": "", "message": "Could not write %s (error %d)." % [path, writer.last_error]}]}
+		return {"ok": false, "id": "", "errors": [{"key": "", "message": RPGI18n.TF("Could not write %s (error %d).", [path, writer.last_error])}]}
 	return {"ok": true, "id": id, "errors": []}
 
 
@@ -155,11 +155,11 @@ func setup(p_map_id: String, p_cell: Vector2i, tpl: Dictionary, p_data: RPGProje
 	undo_redo = p_undo_redo
 	_resolver = sound_resolver(data)
 	_auto_sounds = auto_sound_answers(tpl, data)
-	title = "Quick event: %s" % tpl.get("name", "")
-	ok_button_text = "Create"
+	title = RPGI18n.TF("Quick event: %s", [RPGI18n.T(str(tpl.get("name", "")))])
+	ok_button_text = RPGI18n.T("Create")
 	var vb := VBoxContainer.new()
 	var intro := Label.new()
-	intro.text = str(tpl.get("description", "")) + "\nCell (%d, %d) on map '%s'." % [cell.x, cell.y, map_id]
+	intro.text = RPGI18n.T(str(tpl.get("description", ""))) + "\n" + RPGI18n.TF("Cell (%d, %d) on map '%s'.", [cell.x, cell.y, map_id])
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# An autowrapping label needs a width, or the dialog measures it one word per line and
 	# grows thousands of pixels tall.
@@ -175,8 +175,8 @@ func setup(p_map_id: String, p_cell: Vector2i, tpl: Dictionary, p_data: RPGProje
 		if _auto_sounds.has("sound_" + str(role)):
 			continue
 		_asked_roles.append(role)
-		var f := {"key": "sound_" + role, "kind": "resource", "res": "sound", "label": "Sound for '%s'" % role, "required": true,
-			"help": "The asset pack has no sound for this role. Pick one."}
+		var f := {"key": "sound_" + role, "kind": "resource", "res": "sound", "label": RPGI18n.TF("Sound for '%s'", [role]), "required": true,
+			"help": RPGI18n.T("The asset pack has no sound for this role. Pick one.")}
 		var last := str(last_sounds.get(role, ""))
 		if last != "" and RPGResourcePicker.exists("sound", last):
 			f["default"] = last
@@ -232,7 +232,7 @@ func _refresh_msg() -> void:
 	for p in _form.problems():
 		if not keys.has(str(p.get("field", ""))):
 			lines.append(str(p.message))
-	_msg.text = "" if lines.is_empty() else lines[0] + ("  (and %d more)" % (lines.size() - 1) if lines.size() > 1 else "")
+	_msg.text = "" if lines.is_empty() else lines[0] + (RPGI18n.T("  (and %d more)") % (lines.size() - 1) if lines.size() > 1 else "")
 
 
 ## Forwards "Pick on map" to the host and hides this dialog until the host answers.

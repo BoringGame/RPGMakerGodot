@@ -1,7 +1,7 @@
 {
 	"schema_version": 1,
 	"system": {
-		"currency": "G",
+		"currency": "金币",
 		"default_battle_scene": "res://addons/rpg/runtime/ui/battle/battle_scene.gd",
 		"music": {
 			"battle": "battle",
@@ -12,15 +12,26 @@
 		"start": {
 			"map": "town",
 			"position": [14, 12],
-			"facing": "up"
+			"facing": "down"
 		},
 		"starting_gold": 100,
 		"starting_items": {
 			"potion": 2
 		},
 		"starting_party": ["hero"],
-		"title": "Sample Quest",
+		"title": "RPG KIT",
 		"title_image": "title",
+		"vehicles": {
+			"airship": {
+				"name": "飞艇"
+			},
+			"boat": {
+				"name": "小舟"
+			},
+			"ship": {
+				"name": "大船"
+			}
+		},
 		"window_skin": "system"
 	}
 }

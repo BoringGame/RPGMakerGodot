@@ -3,7 +3,7 @@
 	"records": [
 		{
 			"id": "slimes",
-			"name": "Slime x2",
+			"name": "史莱姆 x2",
 			"notes": "",
 			"can_escape": true,
 			"custom": {},
@@ -15,7 +15,7 @@
 		},
 		{
 			"id": "bats",
-			"name": "Bat x2",
+			"name": "蝙蝠 x2",
 			"notes": "",
 			"can_escape": true,
 			"custom": {},
@@ -27,7 +27,7 @@
 		},
 		{
 			"id": "goblin_boss",
-			"name": "Goblin and Slimes",
+			"name": "哥布林和史莱姆",
 			"notes": "",
 			"can_escape": false,
 			"custom": {},
@@ -39,9 +39,9 @@
 			"pages": [
 				{
 					"id": "goblin_snarls",
-					"name": "Goblin snarls",
+					"name": "哥布林低吼",
 					"commands": [
-						{"type": "show_text", "face": null, "text": "The goblin snarls!"}
+						{"type": "show_text", "face": null, "text": "哥布林发出低吼！"}
 					],
 					"conditions": [
 						{"kind": "turn", "every": 0, "n": 2}

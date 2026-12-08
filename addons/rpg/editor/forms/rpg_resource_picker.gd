@@ -60,7 +60,7 @@ func _init(p_kind := "picture", p_none: Variant = "") -> void:
 	if AUDIO_KINDS.has(kind):
 		_play = Button.new()
 		_play.text = "▶"
-		_play.tooltip_text = "Play"
+		_play.tooltip_text = RPGI18n.T("Play")
 		_play.pressed.connect(func(): play(str(_value)))
 		add_child(_play)
 	_refresh()
@@ -201,12 +201,12 @@ func play_with(asset_name: String, volume: float, pitch: float) -> void:
 
 func _refresh() -> void:
 	var v := asset_name_of(_value)
-	_button.text = "(none)" if v == "" else (v.get_file() if v.begins_with("res://") else v)
+	_button.text = RPGI18n.T("(none)") if v == "" else (v.get_file() if v.begins_with("res://") else v)
 	_button.tooltip_text = v
 	if _value is Dictionary and _value.has("index") and v != "":
 		_button.text = "%s  #%s" % [v, str(_value.index)]
 	if v != "" and Engine.is_editor_hint() and not exists(kind, v):
-		_button.text = "⚠ %s (missing)" % v
+		_button.text = RPGI18n.TF("⚠ %s (missing)", [v])
 	if _preview.visible:
 		_preview.texture = texture(kind, v) if v != "" else null
 
@@ -217,7 +217,7 @@ func _open() -> void:
 		var vb := VBoxContainer.new()
 		_popup.add_child(vb)
 		_search = LineEdit.new()
-		_search.placeholder_text = "Search %s…" % kind
+		_search.placeholder_text = RPGI18n.T("Search %s…") % RPGI18n.T(FOLDERS.get(kind, kind))
 		_search.clear_button_enabled = true
 		_search.text_changed.connect(func(_t): _fill())
 		_search.text_submitted.connect(func(_t): choose_highlighted())
@@ -252,7 +252,7 @@ func _open() -> void:
 		var row := HBoxContainer.new()
 		vb.add_child(row)
 		var ok := Button.new()
-		ok.text = "Choose"
+		ok.text = RPGI18n.T("Choose")
 		ok.pressed.connect(func():
 			var sel := _list.get_selected_items()
 			if not sel.is_empty():
@@ -260,8 +260,8 @@ func _open() -> void:
 		row.add_child(ok)
 		if store_path:
 			var other := Button.new()
-			other.text = "Other file…"
-			other.tooltip_text = "Pick any image in the project (res://)"
+			other.text = RPGI18n.T("Other file…")
+			other.tooltip_text = RPGI18n.T("Pick any image in the project (res://)")
 			other.pressed.connect(_browse)
 			row.add_child(other)
 		add_child(_popup)
@@ -276,7 +276,7 @@ func _fill() -> void:
 	_names.clear()
 	var q := _search.text.strip_edges().to_lower()
 	_names.append("")
-	_list.add_item("(none)")
+	_list.add_item(RPGI18n.T("(none)"))
 	for n in list_names(kind):
 		if q != "" and str(n).to_lower().find(q) == -1:
 			continue
@@ -341,7 +341,7 @@ func _browse() -> void:
 	fd.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	fd.access = FileDialog.ACCESS_RESOURCES
 	fd.filters = PackedStringArray(["*.png ; PNG images"])
-	fd.title = "Pick an image"
+	fd.title = RPGI18n.T("Pick an image")
 	fd.file_selected.connect(func(path: String) -> void:
 		if _popup != null:
 			_popup.hide()

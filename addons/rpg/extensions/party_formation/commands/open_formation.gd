@@ -9,18 +9,18 @@ static func descriptor() -> Dictionary:
 
 
 func summary(_args: Dictionary) -> String:
-	return "Open formation"
+	return RPGI18n.T("Open formation")
 
 
 func run(ctx: RPGContext, _args: Dictionary) -> RPGResult:
 	var pf: Object = ctx.rpg.extension("party_formation")
 	if pf == null:
-		return RPGResult.error("Open formation: the Party formation plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Open formation: the Party formation plugin is not running."))
 	if ctx.ui.auto_advance:
 		return RPGResult.ok()
 	var node: Node = pf.make_screen()
 	if node == null:
-		return RPGResult.error("Open formation: the formation screen could not be opened.")
+		return RPGResult.error(RPGI18n.T("Open formation: the formation screen could not be opened."))
 	var r := await ctx.wait_signal(node.closed)
 	ctx.ui.close_scene(node)
 	return RPGResult.ok() if r.ok else RPGResult.cancelled()

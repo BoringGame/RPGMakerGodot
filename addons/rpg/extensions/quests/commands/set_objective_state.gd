@@ -18,13 +18,13 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Objective %s/%s: %s" % [args.get("quest", "?"), args.get("objective", "?"), LABELS.get(str(args.get("state", "completed")), str(args.get("state", "")))]
+	return RPGI18n.TF("Objective %s/%s: %s", [args.get("quest", "?"), args.get("objective", "?"), RPGI18n.T(LABELS.get(str(args.get("state", "completed")), str(args.get("state", ""))))])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var q: Object = ctx.rpg.extension("quests")
 	if q == null:
-		return RPGResult.error("Set objective state: the Quest journal plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Set objective state: the Quest journal plugin is not running."))
 	var id := str(args.get("quest", ""))
 	var oid := str(args.get("objective", "")).strip_edges()
 	if q.quest(id).is_empty():

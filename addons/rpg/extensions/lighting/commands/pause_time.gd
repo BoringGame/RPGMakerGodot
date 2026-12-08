@@ -13,12 +13,12 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Clock: %s" % ("stopped" if str(args.get("action", "pause")) == "pause" else "running")
+	return RPGI18n.TF("Clock: %s", [("stopped" if str(args.get("action", "pause")) == "pause" else "running")])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var l: Object = ctx.rpg.extension("lighting")
 	if l == null:
-		return RPGResult.error("Pause time: the Lighting plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Pause time: the Lighting plugin is not running."))
 	l.set_paused(str(args.get("action", "pause")) == "pause")
 	return RPGResult.ok()

@@ -1,9 +1,16 @@
 {
 	"schema_version": 1,
-	"project_id": "sample_quest",
 	"name": "Sample Quest",
+	"project_id": "sample_quest",
 	"custom_fields": {
-		"weapons": [{"key": "fishing_power", "kind": "int", "label": "Fishing power", "default": 0}]
+		"weapons": [
+			{
+				"kind": "int",
+				"key": "fishing_power",
+				"label": "钓鱼能力",
+				"default": 0
+			}
+		]
 	},
 	"disabled_extensions": [],
 	"extensions": ["project"],
@@ -19,5 +26,6 @@
 		"shop": "",
 		"title": ""
 	},
-	"sound_roles": {}
+	"sound_roles": {},
+	"ui_locale": "zh_CN"
 }

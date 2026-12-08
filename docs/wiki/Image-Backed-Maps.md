@@ -1,118 +1,118 @@
-# Image-backed maps
+# 图片地图
 
-Some makers draw a whole room or garden in a paint program (Aseprite, Krita, Photoshop) instead of building it from tiles. RPG Maker users call this *parallax mapping*. An **image-backed map** uses that picture as the map: you paint where characters can walk, then add events in Event mode as usual. You never open Godot's 2D editor.
+有些制作者喜欢在绘图软件（Aseprite、Krita、Photoshop）里把整个房间或花园画出来，而不是用图块拼。RPG Maker 用户把这种做法叫*视差地图*。**图片地图**就是把那张图当作地图来用：你画出角色能走的地方，然后像平常一样在事件模式里加事件。你完全不需要打开 Godot 的 2D 编辑器。
 
-In this lesson you make a small garden from the kit's sample picture, paint where the player can walk, add a gate back to town and a gardener who talks, and walk behind an arch.
+这一课我们用工具包自带的示例图片做一个小花园：画出玩家可行走的范围，加一道回镇上的门和一个会说话的园丁，然后从拱门后面走过去。
 
-*You need:* the kit installed and a project open ([Installation](Installation.md)). The sample pictures are `assets/starter/MapImage/garden.png` and `garden_fg.png`.
+*你需要：*已安装工具包并打开了项目（[安装](Installation.md)）。示例图片是 `assets/starter/MapImage/garden.png` 和 `garden_fg.png`。
 
-![An image-backed map in Navigation mode](images/image_map_navigation.png)
+![导航模式下的图片地图](images/image_map_navigation.png)
 
-## The parts of an image-backed map
+## 图片地图的组成部分
 
-| Part | What it is | Who sees it |
+| 部分 | 是什么 | 谁能看到 |
 | --- | --- | --- |
-| **Base image** | The picture of the map. It is drawn under everything. | Players and you |
-| **Foreground image** | Optional. A transparent picture the same size, drawn *over* the characters: wall tops, tree crowns, arches, door frames. | Players and you (you can dim or hide it while editing) |
-| **Navigation** | Where characters can walk, painted cell by cell. | Only you, as an overlay |
-| **Tiles** | Ordinary tile layers still work on top: animated water, a chest, a fix-up. Optional. | Players and you |
-| **Regions** | Numbers you paint for encounters and events, as on any map. | Only you |
-| **Parallax background** | A *different* feature: a picture behind the map that scrolls at its own speed and can loop (skies, seas). An image-backed map's picture is fixed to the map instead. | Players |
+| **底图** | 地图的图片，绘制在所有内容之下 | 玩家和你 |
+| **前景图** | 可选。与底图同尺寸的透明图片，绘制在角色*之上*：墙顶、树冠、拱门、门框 | 玩家和你（编辑时可变暗或隐藏） |
+| **导航** | 角色能走的地方，逐格涂出 | 只有你，以叠加层显示 |
+| **图块** | 普通的图块图层依然可以叠在上面：动态水面、一个宝箱、一处修补。可选 | 玩家和你 |
+| **区域** | 为遭遇和事件涂的数字，和普通地图一样 | 只有你 |
+| **远景背景** | 一个*不同*的功能：地图背后会以自身速度滚动、可以循环的图片（天空、海洋）。图片地图的图片是固定在地图上的 | 玩家 |
 
-## Preparing the picture
+## 准备图片
 
-- One **cell** is one tile of your project: 16×16 px in a 2000/2003-style project, 32×32 for XP/VX/VX Ace, 48×48 for MV/MZ. The New map dialog shows your project's tile size.
-- The picture's width and height must be **whole numbers of cells**. 320×240 px is 20×15 cells at 16 px. If yours is 330×240, the kit tells you to make it 320 or 336 px wide. It never stretches, crops or pads your picture: change the canvas size in your paint program (not the image size, which would blur it).
-- Draw at **1×**, one picture pixel per screen pixel of the game before the game's own scaling. The kit draws it sharp (no smoothing).
-- Save as **PNG**. The foreground must be exactly the same size as the base, with transparent pixels wherever the base should show.
-- The largest side allowed is 8192 px, and the editor warns above 4096 px. A picture takes width × height × 4 bytes of video memory once loaded (a 4096×4096 picture is 64 MB), however small the PNG file is. Split a big area into several maps joined by transfers.
+- 一个**格**等于项目的一个图块：2000/2003 风格项目是 16×16 px，XP/VX/VX Ace 是 32×32，MV/MZ 是 48×48。新建地图对话框会显示你项目的图块尺寸。
+- 图片的宽高必须是**整数格**。320×240 px 在 16 px 图块下就是 20×15 格。如果你的图是 330×240，工具包会提示你把宽度做成 320 或 336 px。它绝不会拉伸、裁剪或补白你的图片：请在你的绘图软件里改画布大小（不是图像大小，那会让图变模糊）。
+- 按 **1×** 绘制，一个图片像素对应游戏缩放前的一个屏幕像素。工具包会锐利地绘制它（不做平滑）。
+- 保存为 **PNG**。前景图必须与底图尺寸完全一致，凡是应露出底图的地方都用透明像素。
+- 允许的最大边长是 8192 px，超过 4096 px 时编辑器会警告。一张图片载入后会占用 宽 × 高 × 4 字节的显存（4096×4096 的图就是 64 MB），无论 PNG 文件多小。把一个很大的区域拆成几张用场所移动相连的地图。
 
-Put the pictures in your project with **Tools > Resources > Import...**, asset type **Map image (image-backed maps)**. They go to `assets/project/MapImage/`.
+用 **工具 > 资源 > 导入…**，素材类型选 **地图图片（图片地图）**，把图片放进项目。它们会进入 `assets/project/MapImage/`。
 
-## 1. Create the map
+## 1. 创建地图
 
-1. On the **RPG** tab, right-click the project's name in the map tree and choose **New image-backed map...** (or choose **New map...** and set **Map type** to *Image-backed map*).
-2. **Base image**: click it and pick `garden`. The **Size** line shows the tile size and the map size it makes: *The image is 320×240 px, so the map is 20×15 cells.* Width and height are filled in for you.
-3. **Foreground image (optional)**: pick `garden_fg`.
-4. **Navigation to start with**: *All blocked (paint the floor)* suits a room with a small floor. Choose *All walkable (paint the walls)* for an open field.
-5. Fill in **Map ID** (`garden`) and **Display name** (`The Garden`). **Tileset** can stay *(none)*; pick one if you want to add tiles later.
-6. Press **Create**.
+1. 在 **RPG** 标签页中右键地图树里的项目名称，选择 **新建图片地图…**（或者选 **新建地图…**，把**地图类型**设为 *图片地图*）。
+2. **底图**：点它并选择 `garden`。**尺寸** 一行会显示图块尺寸以及由此得出的地图尺寸：*图片为 320×240 px，因此地图为 20×15 格。* 宽高会自动填好。
+3. **前景图（可选）**：选择 `garden_fg`。
+4. **初始导航**：*全部阻挡（自行涂出地面）* 适合地面较小的房间。开阔的野外可以选 *全部可通行（自行涂出墙）*。
+5. 填写 **地图 ID**（`garden`）和 **显示名称**（`花园`）。**图块集** 可保持 *（无）*；以后想加图块再选。
+6. 点 **创建**。
 
-![New map: an image-backed map](images/image_map_new_dialog.png)
+![新建地图：一张图片地图](images/image_map_new_dialog.png)
 
-If the picture doesn't fit the grid, the dialog says why in red and keeps your typing, and nothing is written until you fix it.
+如果图片与网格对不上，对话框会用红字说明原因并保留你已填的内容，在你修正之前不会写入任何东西。
 
-The new map opens in **Navigation** mode.
+新地图会以**导航**模式打开。
 
-## 2. Paint where characters can walk
+## 2. 涂出角色能走的地方
 
-Navigation mode (**Shift+F7**, or **Navigation** on the toolbar) shows the navigation over the picture:
+导航模式（**Shift+F7**，或工具栏上的**导航**）会在图片上显示导航信息：
 
-| Mark | Meaning |
+| 标记 | 含义 |
 | --- | --- |
-| Red tint with a cross | Blocked |
-| Small open square | Walkable |
-| Amber tint, lines towards some sides, bars across the others | Can only be entered and left through the sides with lines (a one-way ledge, a counter) |
+| 红色着色加一个叉 | 阻挡 |
+| 小的空心方块 | 可通行 |
+| 琥珀色着色，部分方向有线条、其余方向有横杠 | 只能从有线条的那几边进入和离开（单向平台、柜台） |
 
-The palette's **N** tab holds the brushes: *walkable*, *blocked*, then every one-sided combination. The usual tools work: **Pencil**, **Rectangle**, **Ellipse** and **Fill**, right-click to pick up a cell's value, **Ctrl+Z** to undo.
+调色板的 **N** 页存放画笔：*可通行*、*阻挡*，以及每一种单方向组合。常规工具都能用：**铅笔**、**矩形**、**椭圆**、**填充**，右键吸取某一格的值，**Ctrl+Z** 撤销。
 
-For the garden:
+对花园来说：
 
-1. Pick *walkable* and drag **Rectangle**s over the lawn and the path.
-2. Pick *blocked* and paint the hedges, the pond, the bench, the tree trunk and the two arch posts.
-3. Leave the gate (the gap in the bottom hedge) walkable.
+1. 选*可通行*，用**矩形**在草坪和小路上拖出区域。
+2. 选*阻挡*，涂掉绿篱、池塘、长椅、树干和两根拱柱。
+3. 把大门（下方绿篱的缺口）留为可通行。
 
-The navigation is saved with the map, separately from the pictures. Characters walk on it even where no tile is painted. If you do paint a tile on top (a fence), that tile can block too; it can never open a cell the navigation blocks.
+导航随地图一起保存，与图片分开。即使某处没画任何图块，角色也能在导航允许的地方行走。如果你在其上画了图块（一道篱笆），该图块也可以阻挡；但它永远无法打通被导航阻挡的格子。
 
-To see the navigation in other modes, tick **Overlays > Navigation (image-backed maps)**.
+要在其他模式下查看导航，勾选 **叠加显示 > 导航（图片地图）**。
 
-## 3. A gate back to town, and a gardener
+## 3. 回镇上的门，以及一个园丁
 
-Switch to **Event** mode (F6). The grid lines up with the picture from the first cell to the last.
+切换到**事件**模式（F6）。网格从第一格到最后一格与图片对齐。
 
-1. **The gate**: right-click the gate cell in the bottom hedge and choose **Quick events > Transfer**. For the destination press **Pick on map…**, open the town and click a tile. The picker shows every map as it looks, pictures included.
-2. **The gardener**: double-click a lawn cell to make an event. Give it a character graphic, set the trigger to *Action button*, and add **Show Text**: *"Mind the roses!"*. See [Lesson 2](Lesson-2-Events-and-Dialogue.md) if you need a refresher.
-3. Back in town, add a transfer into the garden (Quick events > Transfer, destination: the cell just inside the gate).
+1. **大门**：右键下方绿篱上的门格，选择 **快捷事件 > 场所移动**。目的地点 **在地图上选取…**，打开城镇并点某一格。选择器会显示每张地图的实际样子，图片也包含在内。
+2. **园丁**：双击草坪上的一格新建事件。给它一个角色图像，触发条件设为 *决定键*，加上 **显示文本**：*“小心玫瑰！”*。需要复习的话见[第 2 课](Lesson-2-Events-and-Dialogue.md)。
+3. 回到城镇，加一个通往花园的场所移动（快捷事件 > 场所移动，目的地：门内那一格）。
 
-![Events on the garden](images/image_map_events.png)
+![花园上的事件](images/image_map_events.png)
 
-Everything from the other lessons works here: pages and conditions, autorun cutscenes, move routes (their preview is drawn over the picture), regions and encounters, **Playtest from here**.
+其他课程里的内容在这里全都适用：事件页与条件、自动执行过场、移动路线（预览会画在图片上）、区域与遇敌、**从这里试玩**。
 
-## 4. Walk behind the arch
+## 4. 从拱门后面走过
 
-Press **▶ Playtest** (F9), go through the gate and walk up the path. The arch's beam and the tree's crown are in the foreground picture, so the hero walks *behind* them.
+按 **▶ 试玩**（F9），穿过大门沿小路往上走。拱门的横梁和树冠在前景图里，所以主角会从它们*后面*走过。
 
-![Walking behind the arch](images/image_map_play_behind.png)
+![从拱门后面走过](images/image_map_play_behind.png)
 
-While editing, the toolbar's **Foreground: show / dim / hide** box lets you see under the foreground. It changes only the editor; the game always draws the foreground in full. Events stay visible and clickable either way.
+编辑时，工具栏的 **前景：显示 / 变暗 / 隐藏** 框可以让你看到前景下面的内容。它只影响编辑器；游戏里前景总是完整绘制。两种情况事件都保持可见可点。
 
-## Changing the picture later
+## 之后更换图片
 
-- **Same size**: save over the PNG in your paint program. When you come back to Godot, the map shows the new picture. Navigation, regions, tiles and events don't change.
-- **A different picture of the same size**: right-click the map, **Properties...**, pick another **Base image** or **Foreground image**. To remove the foreground, set it to *(none)*; nothing else changes.
-- **A different size**: the kit shows a review before changing anything. A bigger picture makes the map bigger (the new cells start blocked, or walkable if you started the map walkable). A smaller one lists everything that would be cut off (events, painted regions and navigation, starting positions) and only deletes them if you press **Resize and delete these**. Starting positions are moved inside instead. **Cancel** leaves the map and its pictures as they were. This change can't be undone.
+- **尺寸相同**：在绘图软件里直接覆盖保存那个 PNG。回到 Godot 时，地图就会显示新图。导航、区域、图块和事件都不变。
+- **同尺寸的另一张图**：右键地图，**属性…**，另选一张**底图**或**前景图**。要去掉前景，把它设为 *（无）*；其他都不变。
+- **尺寸不同**：工具包会在改动任何东西之前给出复核。更大的图片会让地图变大（新增的格子初始为阻挡；如果你建图时选了可通行，则为可通行）。更小的图片会列出所有将被切掉的内容（事件、已涂的区域与导航、起始位置），只有你在 **调整尺寸并删除这些** 上确认后才会删除。起始位置会被移进地图内。**取消** 则保持地图及其图片原样。此操作无法撤销。
 
-## Checks before playtest and export
+## 试玩与导出前的检查
 
-The checks that run before **Playtest** and **Tools > Deploy** stop with a clear message if a map's picture is missing or unreadable, isn't a whole number of cells, is too big, has a foreground of another size, or no longer matches the map's size. They name the map and the file. **Leave out unused assets** keeps every picture an image-backed map uses.
+**试玩** 之前和 **工具 > 导出部署** 时运行的检查，会在以下情况带着明确提示中止：某张地图的图片缺失或不可读、不是整数格、尺寸过大、前景图尺寸不一致，或者已与地图尺寸不符。它们会指出是哪张地图、哪个文件。**排除未使用的素材** 会保留图片地图用到的每一张图。
 
-## What it doesn't do
+## 它不做什么
 
-- It doesn't work out where walls are from the picture: you paint the navigation.
-- It doesn't turn a picture into a tileset, or split tall objects into base and foreground for you.
-- There is no in-game decoration or furniture editor, no polygon or physics collision, no picture swaps for seasons or repairs (use a [Show Picture](Event-Command-Reference.md) or a tile layer), and no streaming of huge pictures. Split big areas into several maps.
-- **Shift contents** is not available on image-backed maps, because the picture can't move with the tiles and events.
+- 它不会从图片里推断墙在哪：导航由你自己涂。
+- 它不会把图片转成图块集，也不会替你拆分高物体为底图和前景。
+- 没有游戏内的装饰或家具编辑器，没有多边形或物理碰撞，没有四季或修缮的图片切换（可用[显示图片](Event-Command-Reference.md)或图块图层实现），也没有超大图片的流式加载。大区域请拆成几张地图。
+- **整体平移** 在图片地图上不可用，因为图片无法随图块和事件一起移动。
 
-## Troubleshooting
+## 故障排查
 
-| Problem | Fix |
+| 问题 | 处理 |
 | --- | --- |
-| *The image is … not a whole number of … px tiles* | Change the canvas size (not the image size) to one of the sizes the message suggests. |
-| The picture looks blurred | It was resized in the paint program. Draw at 1× and change only the canvas. The kit itself never smooths it. |
-| Events sit one cell off the art | The picture has padding or was drawn on a different grid. Turn on **Overlays > Grid** and check that the grid lines fall where your art's cells do. |
-| *Base image … does not exist* | The file was moved or renamed. Pick it again in **Properties...**. |
-| The hero is drawn over a wall top | The wall top isn't in the foreground picture. Copy those pixels into the foreground, leave the rest transparent, and keep the canvas the same size. |
-| The hero is hidden in the open | Something in the foreground picture isn't transparent there. |
-| The hero walks through a wall | Paint those cells *blocked* in Navigation mode. |
+| *图片的 … 不是 … px 图块的整数倍* | 把画布大小（不是图像大小）改成提示中给出的尺寸之一。 |
+| 图片看起来模糊 | 它在绘图软件里被缩放过。请按 1× 绘制，只改画布。工具包本身从不做平滑。 |
+| 事件比美术偏了一格 | 图片带有留白，或在别的网格上绘制。打开 **叠加显示 > 网格**，检查网格线是否与美术的格子重合。 |
+| *底图 … 不存在* | 文件被移动或改名了。在 **属性…** 里重新选一次。 |
+| 主角被画在墙顶之上 | 墙顶没有放进前景图。把这些像素复制到前景图，其余保持透明，画布尺寸不变。 |
+| 主角在开阔处被遮住 | 前景图在该处不透明。 |
+| 主角穿墙 | 在导航模式里把那些格子涂成*阻挡*。 |
 
-Next: [Lesson 8: Playtest, debug and share](Lesson-8-Playtest-Debug-and-Share.md) covers building the game for players.
+接下来：[第 8 课：试玩、调试与分享](Lesson-8-Playtest-Debug-and-Share.md) 讲如何为玩家打包游戏。

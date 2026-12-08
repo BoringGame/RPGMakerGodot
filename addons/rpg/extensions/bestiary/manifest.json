@@ -38,7 +38,7 @@
 			"option_labels": ["A dark silhouette and ??????", "?????? only", "Not listed until seen"],
 			"default": "silhouette", "label": "Enemies never seen"},
 		{"key": "menu_entry", "kind": "bool", "label": "Bestiary in the main menu", "default": true},
-		{"key": "menu_label", "kind": "text", "label": "Menu label", "default": "Bestiary"},
+		{"key": "menu_label", "kind": "text", "label": "Menu label", "default": "敌人图鉴"},
 		{"key": "menu_icon", "kind": "icon", "label": "Menu icon (the menu's command column is narrow: with icons, long labels are cut)", "default": 0}
 	]
 }

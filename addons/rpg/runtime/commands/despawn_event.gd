@@ -15,7 +15,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Despawn Event: %s" % RPGCommand.describe_operand(args.get("event", "this"))
+	return "Despawn Event: %s" % RPGCommand.describe_operand(args.get("event", RPGI18n.T("this")))
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

@@ -18,7 +18,7 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	var img := str(args.get("image", "")) if args.get("image") != null else ""
-	return "Change Parallax: %s" % (img if img != "" else "(none)")
+	return "Change Parallax: %s" % (img if img != "" else RPGI18n.T("(none)"))
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

@@ -87,11 +87,11 @@ func set_status(quest_id: String, new_status: String) -> bool:
 	# The note comes after the tracker is up to date, so it can sit below it.
 	match new_status:
 		"active":
-			_toast(("New quest: %s" if old == "unknown" else "Quest updated: %s") % quest_name(quest_id))
+			_toast(RPGI18n.TF("New quest: %s" if old == "unknown" else "Quest updated: %s", [quest_name(quest_id)]))
 		"completed":
-			_toast("Quest completed: %s" % quest_name(quest_id))
+			_toast(RPGI18n.TF("Quest completed: %s", [quest_name(quest_id)]))
 		"failed":
-			_toast("Quest failed: %s" % quest_name(quest_id))
+			_toast(RPGI18n.TF("Quest failed: %s", [quest_name(quest_id)]))
 	return true
 
 
@@ -140,12 +140,12 @@ func set_objective_state(quest_id: String, objective_id: String, state: String) 
 		var text := str(rec.get("text", objective_id))
 		match state:
 			"completed":
-				_toast("Objective complete: %s" % text)
+				_toast(RPGI18n.TF("Objective complete: %s", [text]))
 			"failed":
-				_toast("Objective failed: %s" % text)
+				_toast(RPGI18n.TF("Objective failed: %s", [text]))
 			"shown":
 				if old == "hidden":
-					_toast("New objective: %s" % text)
+					_toast(RPGI18n.TF("New objective: %s", [text]))
 	return true
 
 
@@ -211,13 +211,13 @@ func menu_entry_shown() -> bool:
 func adjust_menu(layout: Array, _config: Dictionary) -> void:
 	for it in layout:
 		if str(it.get("id", "")) == "quests" and str(it.get("ext", "")) == extension_id:
-			it["label"] = str(setting("menu_label", "Quests"))
+			it["label"] = str(setting("menu_label", "任务"))
 
 
 func option_entries() -> Array:
 	if not bool(setting("tracker", true)):
 		return []
-	return [{"key": "tracker", "kind": "bool", "label": "Quest Tracker", "default": true, "help": "Show the tracked quest's objectives on the map."}]
+	return [{"key": "tracker", "kind": "bool", "label": RPGI18n.T("Quest Tracker"), "default": true, "help": RPGI18n.T("Show the tracked quest's objectives on the map.")}]
 
 
 func on_option_changed(_key: String, _value: Variant) -> void:
@@ -317,7 +317,7 @@ func _refresh_tracker() -> void:
 	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 	var ly := 16.0
 	if lines.is_empty():
-		var none := _label(p, Vector2(8, ly), "(no open objectives)", 8, TRACKER_W - 14)
+		var none := _label(p, Vector2(8, ly), RPGI18n.T("(no open objectives)"), 8, TRACKER_W - 14)
 		none.modulate.a = 0.6
 	for t in lines:
 		var m: Control = MARK.new()

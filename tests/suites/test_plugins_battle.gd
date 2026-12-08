@@ -261,7 +261,7 @@ func test_action_hook_cancels_changes_and_redirects() -> void:
 	await _wait_until(func(): return out.has("r") or scene.core.turn >= 3)
 	for e in scene.core.enemies:
 		assert_eq(e.get_resource("hp"), scene.max_res(e, "hp"), "cancelled actor actions do nothing")
-	assert_false(_log(scene, out).has(env.rpg.rules.term("attack", ["Alex"])), "a cancelled action shows nothing")
+	assert_false(_log(scene, out).has(env.rpg.rules.term("attack", [env.rpg.state.actor("hero").name])), "a cancelled action shows nothing")
 	scene.core.force_result("escape")
 	await _wait_until(func(): return out.has("r"))
 	# A cancelled item is given back.
@@ -293,7 +293,7 @@ func test_action_hook_cancels_changes_and_redirects() -> void:
 	var out3 := {}
 	var scene3 := _start_battle({"troop": "slimes", "auto": true, "can_lose": true}, out3)
 	await _wait_until(func(): return out3.has("r") or scene3.core.turn >= 2)
-	assert_true(_log(scene3, out3).has(env.rpg.rules.term("guard", ["Alex"])), "the attack became a guard")
+	assert_true(_log(scene3, out3).has(env.rpg.rules.term("guard", [env.rpg.state.actor("hero").name])), "the attack became a guard")
 	scene3.core.force_result("escape")
 	await _wait_until(func(): return out3.has("r"))
 	# Enemies redirected onto themselves.
@@ -511,9 +511,9 @@ func test_w6_styled_popups() -> void:
 	var crit: Control = eg.battle_popup(hero, "25", "critical", null)
 	assert_true(crit != null)
 	var texts: Array = crit.get_children().map(func(l): return l.text)
-	assert_true(texts.has("25") and texts.has("Critical!"), "the number and the tag: %s" % [texts])
+	assert_true(texts.has("25") and texts.has("暴击！"), "the number and the tag: %s" % [texts])
 	var miss: Control = eg.battle_popup(hero, "Miss", "miss", null)
-	assert_eq(miss.get_child(0).text, "Miss")
+	assert_eq(miss.get_child(0).text, "未命中")
 	var heal: Control = eg.battle_popup(hero, "30", "heal", null)
 	assert_eq(heal.get_child(0).text, "+30", "a + before recovery")
 	assert_true(eg.battle_popup(hero, "1", "damage", Control.new()) == null, "an earlier extension's node is kept")
@@ -803,7 +803,7 @@ func test_w10_screen_masks_and_tabs() -> void:
 	var screen: Node = bk.make_screen()
 	await frames(1)
 	var texts: Array = screen.list.items.map(func(it): return it.text)
-	assert_eq(texts, ["001 Slime", "002 ??????", "003 ??????"], "unseen enemies are masked")
+	assert_eq(texts, ["001 史莱姆", "002 ??????", "003 ??????"], "unseen enemies are masked")
 	assert_false(screen.list.items[1].enabled)
 	assert_eq(screen.current_id(), "slime")
 	assert_true(screen._completion.text.ends_with("33%"), screen._completion.text)

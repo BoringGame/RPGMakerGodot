@@ -229,7 +229,7 @@ func test_slip_death_with_a_survivor_is_no_game_over() -> void:
 	var r: Dictionary = env.game.player.party_walk()
 	assert_true(r.knocked_out)
 	assert_false(r.all_dead, "Mira is still standing")
-	assert_true(r.messages.has("%s falls!" % b.name), "the knockout state's added message")
+	assert_true(r.messages.has("%s 倒下了！" % b.name), "the knockout state's added message")
 
 
 # --- RPG Maker 2000-style change every N steps ---------------------------------------------------

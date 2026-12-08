@@ -15,7 +15,7 @@ var columns := 1
 var row_h := ROW
 var index := 0
 var top_row := 0
-var font_size := 11
+var font_size := 9
 ## Draw the cursor even when the list does not have focus (dimmed).
 var show_inactive_cursor := false
 var active := true:

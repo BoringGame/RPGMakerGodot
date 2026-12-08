@@ -10,7 +10,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Fade Out BGM: %s s" % args.seconds
+	return "Fade Out BGM: %s%s" % [args.seconds, RPGI18n.T(" s")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

@@ -3,11 +3,14 @@
 	"records": [
 		{
 			"id": "knockout",
-			"name": "Knockout",
+			"name": "死亡",
 			"notes": "",
 			"custom": {},
 			"icon": 183,
-			"messages": {"added": "%1 falls!", "removed": "%1 is revived!"},
+			"messages": {
+				"added": "%1 倒下了！",
+				"removed": "%1 复活了！"
+			},
 			"priority": 100,
 			"remove_at_battle_end": false,
 			"restriction": "cannot_act",
@@ -15,39 +18,58 @@
 		},
 		{
 			"id": "poison",
-			"name": "Poison",
+			"name": "中毒",
 			"notes": "",
 			"custom": {},
 			"icon": 176,
-			"messages": {"added": "%1 is poisoned!", "removed": "%1 is no longer poisoned."},
+			"messages": {
+				"added": "%1 中毒了！",
+				"removed": "%1 的中毒解除了。"
+			},
 			"priority": 50,
 			"remove_at_battle_end": false,
 			"restriction": "none",
-			"slip": {"can_kill": false, "percent": 10, "resource": "hp"},
+			"slip": {
+				"can_kill": false,
+				"percent": 10,
+				"resource": "hp"
+			},
 			"traits": []
 		},
 		{
 			"id": "sleep",
-			"name": "Sleep",
+			"name": "睡眠",
 			"notes": "",
 			"custom": {},
 			"icon": 177,
-			"messages": {"added": "%1 falls asleep!", "removed": "%1 wakes up."},
+			"messages": {
+				"added": "%1 睡着了！",
+				"removed": "%1 醒来了。"
+			},
 			"priority": 60,
 			"remove_at_battle_end": true,
 			"remove_on_damage": 100,
 			"restriction": "cannot_act",
-			"traits": [{"kind": "stat_rate", "id": "agi", "value": 50}],
+			"traits": [
+				{
+					"id": "agi",
+					"kind": "stat_rate",
+					"value": 50
+				}
+			],
 			"turns_max": 4,
 			"turns_min": 2
 		},
 		{
 			"id": "confusion",
-			"name": "Confusion",
+			"name": "混乱",
 			"notes": "",
 			"custom": {},
 			"icon": 178,
-			"messages": {"added": "%1 is confused!", "removed": "%1 is no longer confused."},
+			"messages": {
+				"added": "%1 陷入混乱了！",
+				"removed": "%1 的混乱解除了。"
+			},
 			"priority": 50,
 			"remove_at_battle_end": true,
 			"remove_on_damage": 100,

@@ -12,12 +12,12 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Save description: %s" % (str(args.get("text", "")) if str(args.get("text", "")) != "" else "(map name)")
+	return RPGI18n.TF("Save description: %s", [(str(args.get("text", "")) if str(args.get("text", "")) != "" else "(map name)")])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var sp: Object = ctx.rpg.extension("save_plus")
 	if sp == null:
-		return RPGResult.error("Set save description: the Save & autosave plus plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Set save description: the Save & autosave plus plugin is not running."))
 	sp.set_description(RPGText.expand_plain(str(args.get("text", "")), ctx.rpg))
 	return RPGResult.ok()

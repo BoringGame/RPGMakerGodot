@@ -1,129 +1,129 @@
-# Lesson 4: Switches, variables and story
+# 第 4 课：开关、变量与剧情
 
-A story needs memory: has the hero met the king? How many apples have they picked? In this lesson you build a small quest: a farmer asks for three apples, you pick them from trees around the village, and the farmer pays you when you return.
+故事需要记忆：主角见过国王了吗？摘了几个苹果？这一课我们做一个小的任务：农夫要三个苹果，你从村子周围的树上摘下来，回去交给农夫，他付你报酬。
 
-## The game's memory
+## 游戏的记忆
 
-| Name | Holds | Example |
+| 名称 | 保存的内容 | 例子 |
 | --- | --- | --- |
-| **Switch** | ON or OFF, for the whole game | `farmer_quest_started` |
-| **Variable** | a value for the whole game: usually a whole number, or a decimal, true/false or text (set on the Switches and variables tab) | `apples` |
-| **Self switch** | ON or OFF (A, B, C, D) for one event | "this tree was picked" |
-| **Self variable** | a named value (number, true/false or text) for one event | `times_opened` on this chest |
+| **开关** | 整个游戏的 ON 或 OFF | `farmer_quest_started` |
+| **变量** | 整个游戏的一个值：通常是整数，也可以是小数、真/假或文本（在“开关与变量”页设置） | `apples` |
+| **独立开关** | 属于某个事件的 ON 或 OFF（A、B、C、D） | “这棵树已被摘过” |
+| **独立变量** | 属于某个事件的具名值（数字、真/假或文本） | 这个宝箱上的 `times_opened` |
 
-Switches and variables have **names**, not numbers: `talked_to_king`, not "Switch 0012". You create them on the Database's **Switches and variables** tab, or straight from any switch or variable field with **New…**: type the name and it exists.
+开关和变量都有**名字**，不是编号：是 `talked_to_king`，而不是“开关 0012”。你可以在数据库的**开关与变量**页创建它们，也可以在任何开关或变量输入框里直接点 **新建…**：输入名字，它就被创建出来了。
 
-Everything is saved with the game.
+所有内容都会随游戏一起保存。
 
-## 1. The farmer asks
+## 1. 农夫提出请求
 
-1. Make an event `farmer`. For its graphic pick one of the people on the starter `hero` sheet (it holds several characters).
-2. Page 1, trigger *Action button*:
+1. 创建一个事件 `farmer`。图像从初始的 `hero` 图集里挑一个人（该图集里有好几个人）。
+2. 第 1 页，触发条件 *决定键*：
    ```
-   ◆ Text: Farmer: Could you bring me 3 apples from the trees around the village?
-   ◆ Control Switch: farmer_quest_started = ON
+   ◆ 文本：农夫：能帮我从村子周围的树上摘 3 个苹果来吗？
+   ◆ 开关操作：farmer_quest_started = ON
    ```
-   In the switch field, press **New…** and type `farmer_quest_started`.
+   在开关输入框里点 **新建…**，输入 `farmer_quest_started`。
 
-## 2. Pages and conditions
+## 2. 事件页与条件
 
-An event can have several **pages**. Each page has **conditions**, and the game uses the **last page whose conditions are all true**. Pages with no conditions are always true.
+一个事件可以有多个**事件页**。每个事件页都有**条件**，游戏使用**条件全部为真的最后一页**。没有条件的事件页永远为真。
 
-Press **New page** in the farmer's event. Page 2 starts empty: give it the same graphic (or use *Copy page* and *Paste page* to start from page 1). Under **Conditions** press **+ Add** and choose *Switch* `farmer_quest_started` *is ON*:
+在农夫的事件里点 **新建事件页**。第 2 页初始是空的：给它同样的图像（或者用 *复制事件页* 和 *粘贴事件页* 从第 1 页开始改）。在**条件**下点 **+ 添加**，选择 *开关* `farmer_quest_started` *为 ON*：
 
 ```
-Page 2   (condition: farmer_quest_started is ON)
-◆ Text: Farmer: Any luck with those apples?
+第 2 页   （条件：farmer_quest_started 为 ON）
+◆ 文本：农夫：那些苹果有进展吗？
 ```
 
-Now the farmer says the first line once, and the second line from then on.
+现在农夫会先说第一句，之后一直说第二句。
 
-Page conditions can be:
+事件页条件可以是：
 
-| Condition | True when… |
+| 条件 | 为真的时机 |
 | --- | --- |
-| Switch | a switch is ON (or OFF) |
-| Variable | a variable compares with a value: =, ≠, <, ≤, >, ≥ |
-| Self switch | one of this event's self switches is ON (or OFF) — or another event's, on any map |
-| Self variable | one of this event's self variables compares with a value — or another event's, on any map |
-| Item / weapon / armour held | the party has at least N of it |
-| Actor | an actor is in the party — or a check on them: name, class, a skill learned, equipment, a state, their level, HP or SP (a value or a percentage of their max) |
-| Formula | a formula (the [formula language](Rule-Systems.md), with the project's variables as `v.name`) is true or non-zero |
+| 开关 | 某个开关为 ON（或 OFF） |
+| 变量 | 某个变量与一个值比较：=、≠、<、≤、>、≥ |
+| 独立开关 | 本事件的某个独立开关为 ON（或 OFF）——也可以是任意地图上其他事件的 |
+| 独立变量 | 本事件的某个独立变量与一个值比较——也可以是任意地图上其他事件的 |
+| 持有物品 / 武器 / 防具 | 队伍至少持有 N 个 |
+| 角色 | 某角色在队伍中——或关于该角色的检查：名字、职业、已学技能、装备、状态、等级、HP 或 SP（具体值或百分比） |
+| 公式 | 一个公式（[公式语言](Rule-Systems.md)，项目的变量写作 `v.name`）为真或非零 |
 
-Plugins can add more: the quest journal adds *Quest*, lighting adds *Time of day*. **There is no limit** to the number of conditions on a page; all must be true.
+插件可以添加更多：任务日志插件加 *任务*，光照插件加 *时段*。一个事件页的条件数量**没有上限**，但必须全部为真。
 
-## 3. Apple trees
+## 3. 苹果树
 
-Make an event on a tree (for its graphic, choose *Tile* and pick a tree tile, or leave it invisible on top of a painted tree), trigger *Action button*:
-
-```
-Page 1   (condition: farmer_quest_started is ON)
-◆ Play SE: decision
-◆ Control Variable: apples add 1
-◆ Text: You picked an apple! (\V[apples] / 3)
-◆ Control Self Switch: A = ON
-Page 2   (condition: Self switch A is ON)
-   (nothing: an empty tree)
-```
-
-Page 1's condition makes the trees useless before the quest begins; page 2 makes each tree give only one apple. Copy the event (right-click > *Copy*, then *Paste* on another tree) to make three trees. Each copy has its own self switches.
-
-**Control Variable** can *set*, *add*, *subtract*, *multiply*, *divide* or take the remainder (*mod*). The value can be a **number**, another **variable**, a **random** number between two values, or **game data**: how many of an item the party holds, gold, steps, play time, party size, an actor's level, EXP, stats or the item id in one of its equip slots. Game data also covers:
-
-- **Character** — where someone is: the player, this event, an event by ID, or a follower number (0 is right behind the player). The fields are X and Y (map cells), screen X and Y (pixels, for picture HUDs), and direction. Direction uses RPG Maker's numbers — 2 down, 4 left, 6 right, 8 up — so tutorials port straight over.
-- **Map id** — the id of the map the running event is on.
-- **Party member** — the actor id in a party slot (0 is the leader; empty when there is no one in that slot).
-- **Last used** — what the most recent battle action used and targeted: the item or skill, the actor who acted, and the actor or enemy it targeted. The values stick after the battle ends.
-- **Counter** — saves, battles, victories, defeats or escapes so far.
-- **Enemy** — one enemy's HP or other stat during a battle (battle events read these live).
-- **Timer** — the whole seconds timer 1 or timer 2 has left (RPG Maker's *Other: Timer*). Divide by 60 for the minutes and take the remainder for the seconds.
-
-Whole numbers divide the way your rule system's RPG Maker does. With the Classic rules a division is cut towards zero and the remainder keeps the variable's sign, as in RPG Maker 2000 and 2003: −7 ÷ 2 is −3 and the remainder is −1. With the VX Ace rules it is rounded down and the remainder takes the sign of the number you divide by, as in VX Ace: −7 ÷ 2 is −4 and the remainder is 1 — so *mod 20* wraps a negative column back onto a 20-wide map. Dividing by zero (or taking the remainder by zero) sets the variable to 0 and the event goes on, as in RPG Maker; the Godot debugger shows a warning that names the variable.
-
-The target can be one variable, a **range** of them (every declared variable between the two ends, in the order they were declared; random values re-roll for each one), or **indirect**: a variable whose *value is the id* of the variable to change. The value can be indirect the same way (**Pointer** mode reads the variable whose id another variable holds). **Control Switch** has the same target modes: a range turns every declared switch between its two ends ON or OFF (or flips them) at once, and the indirect target reads the switch's id from a variable.
-
-The fourth target is **Self variable**: a named value that belongs to one event instead of the whole game — `times_opened add 1` on a chest counts how often it was opened, and copies of the event each keep their own count. No need to declare it anywhere; the first value you store fixes its type, and after that the same rules as variables apply (numbers coerce into text, text that isn't a number is refused). A self variable works everywhere a value is needed: as an operand in **Control Variable** (Self variable mode), in **Conditional Branch** and as a page condition (*Self variable*), and in messages as `\E[times_opened]`.
-
-Self switches and self variables don't have to be this event's, either: fill in **Event** with another event's id, and **Map** to reach an event on another map (blank = this event, this map). A lever in one room can open a door two maps away, and a page can be gated on another event's self switch. **Control Self Switch** also has **Reset one event** and **Reset whole map**, which erase the self switches *and* self variables of that event (or every event on the map) — handy for a dungeon that re-locks itself.
-
-## 4. Conditional Branch: the farmer checks
-
-Go back to the farmer's page 2 and replace its line:
+在一棵树上新建事件（图像可以选 *图块* 然后挑一个树的图块；也可以留空，叠在已经画好的树上面），触发条件 *决定键*：
 
 ```
-Page 2   (condition: farmer_quest_started is ON)
-◆ Conditional Branch: apples >= 3
-  Then
-    ◆ Text: Farmer: Wonderful! Here, take this.
-    ◆ Change Gold: + 50
-    ◆ Control Switch: farmer_quest_done = ON
-  Else
-    ◆ Text: Farmer: Any luck with those apples?
+第 1 页   （条件：farmer_quest_started 为 ON）
+◆ 播放 SE：decision
+◆ 变量操作：apples 加 1
+◆ 文本：你摘了一个苹果！（\V[apples] / 3）
+◆ 独立开关操作：A = ON
+第 2 页   （条件：独立开关 A 为 ON）
+   （什么都没有：一棵空树）
 ```
 
-**Conditional Branch** (category *flow*) checks one condition and runs *Then* or *Else*. It has every page condition above, plus *Gold*, *Vehicle* and *Timer*, plus some only a branch can check (they need the running event): *Character facing*, *Button* (held, just pressed, or repeating), *Started by* (the action button, a touch, autorun, parallel, or Call Event) and *Can pass* (a character can step N cells in a direction).
+第 1 页的条件让这些树在任务开始前毫无用处；第 2 页让每棵树只给一个苹果。复制这个事件（右键 > *复制*，再到另一棵树上 *粘贴*）做出三棵树。每个副本都有各自的独立开关。
 
-The *Timer* condition pairs with **Control Timer** (category *switches and variables*), RPG Maker 2003's countdown: *Set* stores the time (in seconds, from an operand like a variable) and the display options, *Start* begins the countdown and *Stop* holds it where it is. There are two timers — timer 2 reads top left, timer 1 top right — and a timer set to show is drawn on the map and the battle screen with the digits of the System graphic. What a timer does in a battle is one of the Set options: *pause* (hold while the fighting lasts), *keep counting*, or *abort* — the battle ends the moment it reaches 0, no rewards, as an escape. A page or branch can then check the time left ("Timer 1 is 30 s or less"), and the timers travel with a save.
+**变量操作**可以*赋值*、*加*、*减*、*乘*、*除*或取余（*mod*）。值可以是**数字**、另一个**变量**、两个值之间的一个**随机数**，或者**游戏数据**：队伍持有某物品的数量、金钱、步数、游戏时长、队伍人数、某角色的等级、经验、各项数值，或它某个装备栏里的物品 id。游戏数据还包括：
 
-Add page 3 with the condition `farmer_quest_done is ON` and the line "Thanks again!". Because page 3 is the last page that is true, it wins once the quest is done.
+- **角色**——某人在哪：玩家、本事件、按 ID 指定的事件，或跟随者的编号（0 是紧跟在玩家身后的那个）。字段有 X 和 Y（地图格）、屏幕 X 和 Y（像素，用于图片 HUD）以及朝向。朝向使用 RPG Maker 的数字——2 下、4 左、6 右、8 上——所以现成的教程可以照搬。
+- **地图 id**——正在运行的事件所在地图的 id。
+- **队伍成员**——队伍某位置上的角色 id（0 是队长；该位置没人时为空）。
+- **上次使用**——最近一次战斗行动使用了什么、针对了谁：物品或技能、行动者，以及目标（角色或敌人）。战斗结束后这些值仍然保留。
+- **计数器**——目前为止的存档次数、战斗次数、胜利次数、失败次数或逃跑次数。
+- **敌人**——战斗中某个敌人的 HP 或其他数值（战斗事件可实时读取）。
+- **计时器**——计时器 1 或计时器 2 剩余的整秒数（即 RPG Maker 的 *其他：计时器*）。除以 60 得分钟，取余得秒。
 
-## 5. Show it on screen
+整数除法的规则取决于你的规则系统对应的 RPG Maker 版本。Classic 规则下向零截断、余数保持被除数符号，与 RPG Maker 2000/2003 一致：−7 ÷ 2 得 −3，余 −1。VX Ace 规则下向下取整、余数取除数符号，与 VX Ace 一致：−7 ÷ 2 得 −4，余 1——所以 *mod 20* 能把负的列绕回 20 格宽的地图上。除以零（或对零取余）会把变量设为 0 并继续执行，与 RPG Maker 相同；Godot 调试器会给出一条指名该变量的警告。
 
-Messages show variables and switches with codes: `\V[apples]` shows the number, `\S[farmer_quest_done]` shows ON or OFF, and `\E[times_opened]` a self variable of the event showing the text (`\E[map/event/name]` for any other event's). See [Message codes](Message-Codes.md).
+目标可以是一个变量、一段**范围**（两端之间所有已声明的变量，按声明顺序；随机值会为每个变量重新抽取），或者是**间接**的：用某个变量的*值作为要修改变量的 id*。值也可以用同样的方式间接取得（**指针**模式下读取另一个变量所存 id 对应的变量）。**开关操作**有相同的目标模式：一段范围会一次性把它两端之间所有已声明的开关置为 ON 或 OFF（或取反），间接目标则从变量中读取开关的 id。
 
-## 6. Check your work
+第四种目标是**独立变量**：一个属于某个事件而不是整个游戏的具名值——宝箱上的 `times_opened 加 1` 记录它被打开过几次，事件的各个副本各自维护自己的计数。无需在任何地方声明；你第一次存入的值决定了它的类型，之后适用与变量相同的规则（数字会转成文本，不是数字的文本会被拒绝）。凡需要值的地方独立变量都能用：**变量操作**的运算数（独立变量模式）、**条件分支**、事件页条件（*独立变量*），以及消息里的 `\E[times_opened]`。
 
-Playtest and press **F9** (playtest only) to open the **debug screen**: every switch and variable, which you can change on the spot. Its *Events* page shows the event in front of you, its pages, and **which condition keeps each page off**, which is the quickest way to find out why an event isn't doing what you expect.
+独立开关和独立变量也不一定非得是本事件的：把**事件**填成其他事件的 id、把**地图**填成其他地图，就能操作远处的事件（留空即本事件、本地图）。一个房间里的拉杆可以打开两张地图之外的门，事件页也可以由别的事件的独立开关来把关。**独立开关操作**还有 **重置单个事件** 和 **重置本地图**，会抹掉该事件（或地图上所有事件）的独立开关*和*独立变量——用来做一座会自己重新上锁的地牢很方便。
 
-![The debug screen's Events page](images/debug_events.png)
+## 4. 条件分支：农夫验收
 
-On the editor side, **Tools > Event search** finds every event that uses a switch or variable (including in page conditions). Search for `farmer_quest_started` to see every place it is set or checked.
+回到农夫的第 2 页，把那一行替换掉：
 
-## Try it yourself
+```
+第 2 页   （条件：farmer_quest_started 为 ON）
+◆ 条件分支：apples >= 3
+  在满足时
+    ◆ 文本：农夫：太好了！来，拿着这个。
+    ◆ 增减金钱：+ 50
+    ◆ 开关操作：farmer_quest_done = ON
+  不满足时
+    ◆ 文本：农夫：那些苹果有进展吗？
+```
 
-- Use a **Loop** with **Break Loop** to ask "How many apples will you sell? (Input Number)" until the answer is valid.
-- Use **Label** and **Jump to Label** to repeat a shop keeper's question. The label can sit anywhere in the event, inside a branch, a loop or a choice too: the jump runs the rest of that branch and goes on after it, and a loop it lands in keeps looping until **Break Loop**.
-- Add a choice to the farmer that only appears while the party has a *Golden apple* (Show Choices' *Shown only while switch is ON*, with a switch you set when the golden apple is found).
-- Make a chest that pays out more every time: a self variable `times_opened`, then *Change Gold +* with the value `10 multiply times_opened`… or invent your own reward.
+**条件分支**（分类 *流程*）检查一个条件，然后执行 *在满足时* 或 *不满足时* 的分支。它拥有上面所有事件页条件，外加 *金钱*、*载具* 和 *计时器*，还有一些只有分支才能检查的条件（它们需要正在运行的事件）：*角色朝向*、*按键*（按住、刚按下或重复）、*启动方式*（决定键、接触、自动执行、并行处理或调用事件）以及 *可通行*（某角色能否沿某个方向走 N 格）。
 
-Next: [Lesson 5: Cutscenes and common events](Lesson-5-Cutscenes-and-Common-Events.md).
+*计时器* 条件与 **计时器操作**（分类 *开关与变量*）配合使用，也就是 RPG Maker 2003 的倒计时：*设置* 存入时间（秒，可来自变量之类的运算数）和显示选项，*开始* 启动倒计时，*停止* 把它冻结在当前值。共有两个计时器——计时器 2 显示在左上角，计时器 1 在右上角——设置为显示的计时器会用系统图形里的数字画在地图和战斗画面上。计时器在战斗中如何表现是“设置”的选项之一：*暂停*（战斗期间停住）、*继续计数*，或者 *中止*——一到 0 战斗立刻结束，没有奖励，等同逃跑。事件页或条件分支随后可以检查剩余时间（“计时器 1 剩余 30 秒或更少”），计时器也会随存档一起保存。
+
+再加第 3 页，条件为 `farmer_quest_done 为 ON`，内容写“再次感谢！”。因为第 3 页是条件为真的最后一页，任务完成后它就胜出。
+
+## 5. 在画面上显示
+
+消息可以用代码显示变量和开关：`\V[apples]` 显示数字，`\S[farmer_quest_done]` 显示 ON 或 OFF，`\E[times_opened]` 显示本事件的独立变量文本（其他事件用 `\E[map/event/name]`）。详见[消息代码](Message-Codes.md)。
+
+## 6. 检查你的成果
+
+试玩时按 **F9**（仅在试玩中有效）打开**调试画面**：那里列出所有开关和变量，并可当场修改。它的 *事件* 页显示你面前的事件、它的事件页，以及**每一页是被哪个条件卡住的**，这是查清“事件为什么没按预期工作”的最快方法。
+
+![调试画面的事件页](images/debug_events.png)
+
+在编辑器一侧，**工具 > 事件搜索**能找到所有用到某个开关或变量的事件（包括用在事件页条件里的）。搜 `farmer_quest_started`，就能看到它被设置或检查的每一处。
+
+## 自己动手试试
+
+- 用 **循环** 配合 **跳出循环** 反复询问“你要卖几个苹果？（输入数字）”，直到回答有效。
+- 用 **标签** 和 **跳转到标签** 重复店主的问题。标签可以放在事件的任何位置，包括分支、循环或选项里面：跳转会先执行完该分支剩下的内容再继续，若跳进一个循环则一直循环到 **跳出循环**。
+- 给农夫加一个只在队伍持有*金苹果*时才出现的选项（用“显示选项”的 *仅在开关为 ON 时显示*，开关在找到金苹果时打开）。
+- 做一个每次给钱更多的宝箱：用独立变量 `times_opened`，然后 *增减金钱 +*，值写成 `10 乘以 times_opened`……或者干脆发明你自己的奖励。
+
+下一课：[第 5 课：过场动画与公共事件](Lesson-5-Cutscenes-and-Common-Events.md)。

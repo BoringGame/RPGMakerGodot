@@ -15,7 +15,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Change Vehicle Graphic: %s" % str(args.get("vehicle", "boat")).capitalize()
+	return "Change Vehicle Graphic: %s" % RPGI18n.T(str(args.get("vehicle", "boat")).capitalize())
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

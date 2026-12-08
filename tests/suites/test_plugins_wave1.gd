@@ -215,13 +215,13 @@ func test_w2_font_size_bold_italic_keywords_and_macros() -> void:
 	assert_eq(RPGText.expand("the crystal glows", rpg).bbcode, "the [color=#ff0000]crystal[/color] glows", "keyword, any case")
 	assert_eq(RPGText.expand("crystals", rpg).bbcode, "crystals", "whole words only")
 	assert_eq(RPGText.expand("\\M[TOWN]!", rpg).bbcode, "[color=#%s]Oakvale[/color]!" % RPGText.PALETTE[2].to_html(false), "macro with codes")
-	assert_eq(RPGText.expand("\\N[hero]", rpg).bbcode, "Alex", "names untouched without the actor setting")
+	assert_eq(RPGText.expand("\\N[hero]", rpg).bbcode, "亚历克斯", "names untouched without the actor setting")
 	assert_eq(RPGText.expand_plain("Take the \\{Crystal", rpg), "Take the Crystal", "choice labels drop the formatting")
 
 
 func test_w2_actor_names_coloured_when_set() -> void:
 	plugin_env(["message_plus"], {"message_plus": {"colour_actor_names": true, "actor_colour": [0, 255, 0, 255]}})
-	assert_eq(RPGText.expand("Hi \\N[hero], Alex!", env.rpg).bbcode, "Hi [color=#00ff00]Alex[/color], [color=#00ff00]Alex[/color]!")
+	assert_eq(RPGText.expand("Hi \\N[hero], 亚历克斯!", env.rpg).bbcode, "Hi [color=#00ff00]亚历克斯[/color], [color=#00ff00]亚历克斯[/color]!")
 
 
 func test_w2_name_box_position_and_fonts() -> void:
@@ -278,7 +278,7 @@ func test_w3_codes_actor_sound_option_and_command() -> void:
 	await type_out(box, {"text": "abc", "face": {"sheet": "hero_face", "index": 0}})
 	assert_eq(str(ls.played[0].file), "cursor", "hero's sound")
 	assert_true(float(ls.played[0].pitch_scale) > 1.3)
-	assert_eq(ls.speaker_actor({"name": "Alex"}), "hero", "found by name too")
+	assert_eq(ls.speaker_actor({"name": "亚历克斯"}), "hero", "found by name too")
 	rec["custom"] = had
 	# The player's option turns it off.
 	env.rpg.extensions.set_option("letter_sounds.enabled", false)

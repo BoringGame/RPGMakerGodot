@@ -81,21 +81,21 @@ static func limits(data: RPGProjectData = null) -> Dictionary:
 ## in headless tools): {ok, size: Vector2i, error}.
 static func read_size(path: String) -> Dictionary:
 	if path == "":
-		return {"ok": false, "size": Vector2i.ZERO, "error": "No image chosen."}
+		return {"ok": false, "size": Vector2i.ZERO, "error": RPGI18n.T("No image chosen.")}
 	if not FileAccess.file_exists(path):
 		# An exported game has only the imported texture.
 		if ResourceLoader.exists(path):
 			var t: Variant = load(path)
 			if t is Texture2D:
 				return {"ok": true, "size": Vector2i(t.get_size()), "error": ""}
-		return {"ok": false, "size": Vector2i.ZERO, "error": "The image file '%s' does not exist." % path}
+		return {"ok": false, "size": Vector2i.ZERO, "error": RPGI18n.TF("The image file '%s' does not exist.", [path])}
 	var img := Image.new()
 	var err := img.load(ProjectSettings.globalize_path(path)) if path.begins_with("res://") or path.begins_with("user://") else img.load(path)
 	if err != OK or img.is_empty():
-		return {"ok": false, "size": Vector2i.ZERO, "error": "'%s' could not be read as an image (error %d). Save it as a PNG." % [path.get_file(), err]}
+		return {"ok": false, "size": Vector2i.ZERO, "error": RPGI18n.TF("'%s' could not be read as an image (error %d). Save it as a PNG.", [path.get_file(), err])}
 	var s := Vector2i(img.get_width(), img.get_height())
 	if s.x <= 0 or s.y <= 0:
-		return {"ok": false, "size": s, "error": "'%s' has no pixels (%d×%d)." % [path.get_file(), s.x, s.y]}
+		return {"ok": false, "size": s, "error": RPGI18n.TF("'%s' has no pixels (%d×%d).", [path.get_file(), s.x, s.y])}
 	return {"ok": true, "size": s, "error": ""}
 
 

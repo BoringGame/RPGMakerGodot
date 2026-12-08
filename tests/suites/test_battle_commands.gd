@@ -187,7 +187,7 @@ func test_default_menu_with_skill_disabled() -> void:
 	var out := {}
 	var scene := _start({"troop": "slimes", "can_escape": true, "can_lose": true}, out)
 	await _at_actor_menu(scene)
-	assert_eq(_texts(scene), ["Attack", "Skills", "Guard", "Items"], "the default menu, named by the terms table")
+	assert_eq(_texts(scene), ["攻击", "技能", "防御", "物品"], "the default menu, named by the terms table")
 	assert_false(_enabled(scene, 1), "Skill is disabled while the hero knows no battle skills")
 	await _finish(scene, out)
 
@@ -200,7 +200,7 @@ func test_class_list_builds_the_menu_and_row_swaps() -> void:
 	var hero = scene.core.party[0]
 	assert_eq(hero.row, 0, "the hero starts in the front row")
 	await _at_actor_menu(scene)
-	assert_eq(_texts(scene), ["Attack", "Magic", "Guard", "Row"], "the class's list builds the menu")
+	assert_eq(_texts(scene), ["攻击", "魔法", "防御", "队列"], "the class's list builds the menu")
 	scene.cmd_list.select(3)
 	scene.handle_action("ok")
 	await _finish(scene, out)
@@ -214,7 +214,7 @@ func test_skill_type_command_filters_the_skill_list() -> void:
 	var out := {}
 	var scene := _start({"troop": "slimes", "can_escape": true, "can_lose": true}, out)
 	await _at_actor_menu(scene)
-	assert_eq(_texts(scene), ["Attack", "Special", "Skills"], "skill type commands and the all-skills command mix")
+	assert_eq(_texts(scene), ["攻击", "绝招", "技能"], "skill type commands and the all-skills command mix")
 	scene.cmd_list.select(1)
 	scene.handle_action("ok")
 	assert_true(await _wait_until(func(): return is_instance_valid(scene) and scene.phase == "skill"), "the skill list opens")
@@ -253,7 +253,7 @@ func test_event_command_fires_command_used_pages() -> void:
 	var out := {}
 	var scene := _start({"troop": "slimes", "can_escape": true, "can_lose": true}, out)
 	await _at_actor_menu(scene)
-	assert_eq(_texts(scene), ["Attack", "Transform"], "an Event command is named by its label")
+	assert_eq(_texts(scene), ["攻击", "Transform"], "an Event command is named by its label")
 	scene.cmd_list.select(1)
 	scene.handle_action("ok")
 	await _finish(scene, out)
@@ -267,10 +267,10 @@ func test_actor_escape_command_uses_the_party_escape() -> void:
 	var out := {}
 	var scene := _start({"troop": "slimes", "can_escape": true, "can_lose": true}, out)
 	await _at_actor_menu(scene)
-	assert_eq(_texts(scene), ["Attack", "Escape"], "Escape can sit in an actor's command list")
+	assert_eq(_texts(scene), ["攻击", "逃跑"], "Escape can sit in an actor's command list")
 	scene.cmd_list.select(1)
 	scene.handle_action("ok")
 	# The chance-based attempt logs one of the two escape terms right away.
-	assert_true(await _wait_until(func(): return not is_instance_valid(scene) or scene.log_label.text.to_lower().contains("escape"), 10.0),
+	assert_true(await _wait_until(func(): return not is_instance_valid(scene) or scene.log_label.text.contains("逃"), 10.0),
 		"the actor-level Escape runs the party escape")
 	await _finish(scene, out)

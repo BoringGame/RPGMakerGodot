@@ -65,7 +65,7 @@ func refresh(keep := true) -> void:
 	for key in TABS:
 		var n: int = p.quests_with(key).size()
 		var l: Label = tab_labels[key]
-		l.text = "%s (%d)" % [TAB_LABELS[key], n]
+		l.text = "%s (%d)" % [RPGI18n.T(str(TAB_LABELS[key])), n]
 		l.add_theme_color_override("font_color", colour(4) if key == tab else Color(1, 1, 1, 0.5))
 	var items := []
 	for qid in p.quests_with(tab):
@@ -92,7 +92,7 @@ func show_detail() -> void:
 	var qid := current_quest()
 	var w := detail.size.x
 	if qid == "":
-		var none := make_label(detail, Vector2(0, 2), "No %s quests." % TAB_LABELS[tab].to_lower(), FONT, Color(1, 1, 1, 0.6), w)
+		var none := make_label(detail, Vector2(0, 2), RPGI18n.TF("No %s quests.", [RPGI18n.T(str(TAB_LABELS[tab]))]), FONT, Color(1, 1, 1, 0.6), w)
 		none.name = "Empty"
 		return
 	var rec: Dictionary = p.quest(qid)
@@ -141,7 +141,7 @@ func show_detail() -> void:
 		if o.state != "hidden":
 			shown.append(o)
 	if not shown.is_empty():
-		make_label(detail, Vector2(0, y), "Objectives", SMALL, system_colour(), w)
+		make_label(detail, Vector2(0, y), RPGI18n.T("Objectives"), SMALL, system_colour(), w)
 		y += 12.0
 	var rewards := RPGText.expand_plain(str(rec.get("rewards", "")), rpg).strip_edges()
 	var bottom := detail.size.y - (24.0 if rewards != "" else 12.0)
@@ -159,10 +159,10 @@ func show_detail() -> void:
 		ol.name = "Objective_%s" % o.id
 		y += 11.0
 	if rewards != "":
-		make_label(detail, Vector2(0, detail.size.y - 24), "Rewards: " + rewards.replace("\n", ", "), SMALL, system_colour(), w).name = "Rewards"
+		make_label(detail, Vector2(0, detail.size.y - 24), RPGI18n.TF("Rewards: %s", [rewards.replace("\n", ", ")]), SMALL, system_colour(), w).name = "Rewards"
 	var hint := ""
 	if tab == "active":
-		hint = "Tracking  (OK: stop)" if qid == p.tracked() else "OK: track this quest"
+		hint = RPGI18n.T("Tracking  (OK: stop)") if qid == p.tracked() else RPGI18n.T("OK: track this quest")
 	if hint != "":
 		var hl := make_label(detail, Vector2(0, detail.size.y - 12), hint, SMALL, Color(1, 1, 1, 0.55), w, HORIZONTAL_ALIGNMENT_RIGHT)
 		hl.name = "Hint"

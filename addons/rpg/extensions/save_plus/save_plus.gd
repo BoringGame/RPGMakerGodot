@@ -87,7 +87,7 @@ func on_menu_opened(_menu: Node) -> void:
 
 func on_autosaved(_slot: int, ok: bool, _reason: String) -> void:
 	if ok and bool(setting("toast", true)):
-		show_toast(str(setting("toast_text", "Autosaved")))
+		show_toast(str(setting("toast_text", "已自动存档")))
 
 
 ## A small note at the top right that fades out.
@@ -106,7 +106,7 @@ func show_toast(text: String) -> void:
 	p.size = Vector2(TOAST_W, 18)
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", 9)
+	l.add_theme_font_size_override("font_size", 7)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.size = p.size

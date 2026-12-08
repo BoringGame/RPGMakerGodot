@@ -18,18 +18,18 @@ static func descriptor() -> Dictionary:
 func summary(args: Dictionary) -> String:
 	var parts := PackedStringArray()
 	if str(args.get("light", "on")) != "keep":
-		parts.append("light %s" % args.get("light", "on"))
+		parts.append(RPGI18n.TF("light %s", [RPGI18n.T(str(args.get("light", "on")))]))
 	if float(args.get("radius", 0.0)) > 0.0:
-		parts.append("radius %s" % str(args.radius))
+		parts.append(RPGI18n.TF("radius %s", [str(args.radius)]))
 	if str(args.get("flashlight", "keep")) != "keep":
-		parts.append("flashlight %s" % args.flashlight)
-	return "Player light: %s" % (", ".join(parts) if not parts.is_empty() else "no change")
+		parts.append(RPGI18n.TF("flashlight %s", [RPGI18n.T(str(args.flashlight))]))
+	return RPGI18n.TF("Player light: %s", [(", ".join(parts) if not parts.is_empty() else RPGI18n.T("no change"))])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var l: Object = ctx.rpg.extension("lighting")
 	if l == null:
-		return RPGResult.error("Set player light: the Lighting plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Set player light: the Lighting plugin is not running."))
 	var on: Variant = null
 	match str(args.get("light", "on")):
 		"on": on = true

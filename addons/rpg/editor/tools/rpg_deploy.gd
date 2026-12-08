@@ -125,19 +125,19 @@ static func where_used(data: RPGProjectData, path: String, asset_root := "res://
 	var out := []
 	var base := path.get_file().get_basename()
 	if runtime_names(data).has(base):
-		out.append("runtime default '%s'" % base)
+		out.append(RPGI18n.TF("runtime default '%s'", [base]))
 	var places: Array = [["project.json", data.project], ["profile.json", data.profile], ["System", data.system], ["state.json", data.state_defs]]
 	for t in data.db:
 		for r in data.db[t].records:
 			if r is Dictionary:
 				places.append(["database/%s.json '%s'" % [t, r.get("id", "")], r])
 	for id in data.common_events:
-		places.append(["common event '%s'" % id, data.common_events[id]])
+		places.append([RPGI18n.TF("common event '%s'", [id]), data.common_events[id]])
 	for map_id in data.maps:
-		places.append(["map '%s' properties" % map_id, data.map_props(map_id)])
+		places.append([RPGI18n.TF("map '%s' properties", [map_id]), data.map_props(map_id)])
 		for ev in data.map_events(map_id):
 			if ev is Dictionary:
-				places.append(["map '%s' event '%s'" % [map_id, ev.get("id", "")], ev])
+				places.append([RPGI18n.TF("map '%s' event '%s'", [map_id, ev.get("id", "")]), ev])
 	for p in places:
 		if out.size() >= limit:
 			break
@@ -194,18 +194,18 @@ static func apply_excludes(cfg_path: String, section: String, excludes: PackedSt
 		return {"ok": true, "message": ""}
 	var original := FileAccess.get_file_as_string(cfg_path)
 	if original == "":
-		return {"ok": false, "message": "Cannot read %s." % cfg_path}
+		return {"ok": false, "message": RPGI18n.TF("Cannot read %s.", [cfg_path])}
 	var backup := cfg_path + BACKUP_SUFFIX
 	if not FileAccess.file_exists(backup):
 		var bf := FileAccess.open(backup, FileAccess.WRITE)
 		if bf == null:
-			return {"ok": false, "message": "Cannot write %s." % backup}
+			return {"ok": false, "message": RPGI18n.TF("Cannot write %s.", [backup])}
 		bf.store_string(original)
 		bf.close()
 	var cfg := ConfigFile.new()
 	if cfg.parse(original) != OK or not cfg.has_section(section):
 		restore_presets(cfg_path)
-		return {"ok": false, "message": "Preset %s not found in %s." % [section, cfg_path]}
+		return {"ok": false, "message": RPGI18n.TF("Preset %s not found in %s.", [section, cfg_path])}
 	var parts := PackedStringArray()
 	var existing := str(cfg.get_value(section, "exclude_filter", "")).strip_edges()
 	if existing != "":
@@ -214,7 +214,7 @@ static func apply_excludes(cfg_path: String, section: String, excludes: PackedSt
 	cfg.set_value(section, "exclude_filter", ", ".join(parts))
 	if cfg.save(cfg_path) != OK:
 		restore_presets(cfg_path)
-		return {"ok": false, "message": "Cannot write %s." % cfg_path}
+		return {"ok": false, "message": RPGI18n.TF("Cannot write %s.", [cfg_path])}
 	return {"ok": true, "message": ""}
 
 
@@ -244,7 +244,7 @@ static func clean_log(output: String) -> String:
 			continue
 		lines.append(line)
 	if stored > 0:
-		lines.append("(%d files packed)" % stored)
+		lines.append(RPGI18n.TF("(%d files packed)", [stored]))
 	return "\n".join(lines)
 
 
@@ -262,9 +262,9 @@ static func summarize_output(exit_code: int, output: String, out_path := "", sin
 			break
 	var said := ("\nGodot said: " + first_error) if first_error != "" else ""
 	if lower.contains("no export template found") or (lower.contains("export template") and (lower.contains("not found") or lower.contains("missing"))):
-		return {"ok": false, "message": "Export templates for this Godot version are not installed. Open Editor > Manage Export Templates, install them, then build again." + said}
+		return {"ok": false, "message": RPGI18n.T("Export templates for this Godot version are not installed. Open Editor > Manage Export Templates, install them, then build again.") + said}
 	if lower.contains("invalid export preset name"):
-		return {"ok": false, "message": "Godot does not know this preset. Check Project > Export." + said}
+		return {"ok": false, "message": RPGI18n.T("Godot does not know this preset. Check Project > Export.") + said}
 	var failed := lower.contains("cannot export project") or lower.contains("project export failed") or lower.contains("failed to export")
 	var written := out_path == "" or (FileAccess.file_exists(out_path) and (since_unix <= 0 or FileAccess.get_modified_time(out_path) >= since_unix - 2))
 	if not failed and written and (exit_code == 0 or out_path != ""):
@@ -273,4 +273,4 @@ static func summarize_output(exit_code: int, output: String, out_path := "", sin
 			msg += " (Godot exited with code %d after writing it; the build is complete.)" % exit_code
 		return {"ok": true, "message": msg}
 	var why := first_error if first_error != "" else (("exit code %d" % exit_code) if exit_code != 0 else "no file was written")
-	return {"ok": false, "message": "Export failed: %s. See the log for details." % why}
+	return {"ok": false, "message": RPGI18n.TF("Export failed: %s. See the log for details.", [why])}

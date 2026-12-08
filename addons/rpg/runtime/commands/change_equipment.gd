@@ -22,7 +22,7 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	var it := str(args.get("item", "")) if args.get("item") != null else ""
-	return "Change Equipment: %s %s = %s" % [args.get("actor", "?"), args.get("slot", "?"), it if it != "" else "(none)"]
+	return "Change Equipment: %s %s = %s" % [args.get("actor", "?"), args.get("slot", "?"), it if it != "" else RPGI18n.T("(none)")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

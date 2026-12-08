@@ -23,14 +23,14 @@ func summary(args: Dictionary) -> String:
 		parts.append(str(args.visible))
 	if str(args.get("enabled", "keep")) != "keep":
 		parts.append(str(args.enabled))
-	return "Menu entry %s: %s" % [args.get("entry", "?"), ", ".join(parts) if not parts.is_empty() else "no change"]
+	return RPGI18n.TF("Menu entry %s: %s", [args.get("entry", "?"), ", ".join(parts) if not parts.is_empty() else RPGI18n.T("no change")])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var mp: Object = ctx.rpg.extension("menu_plus")
 	if mp == null:
-		return RPGResult.error("Change menu entry: the Menu & options plus plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Change menu entry: the Menu & options plus plugin is not running."))
 	if str(args.get("entry", "")).strip_edges() == "":
-		return RPGResult.error("Change menu entry: no menu command ID.")
+		return RPGResult.error(RPGI18n.T("Change menu entry: no menu command ID."))
 	mp.set_access(str(args.entry).strip_edges(), str(args.get("visible", "keep")), str(args.get("enabled", "keep")))
 	return RPGResult.ok()

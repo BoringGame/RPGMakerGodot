@@ -32,7 +32,7 @@ static func make(p_style: String, text: String, cfg: Dictionary, rpg: Node = nul
 		"miss":
 			size_px = BASE_SIZE - 2
 			col = cfg.get("miss", Color(0.75, 0.75, 0.78))
-			shown = str(cfg.get("miss_text", "Miss"))
+			shown = str(cfg.get("miss_text", "未命中"))
 		"heal":
 			col = cfg.get("heal", Color(0.47, 1, 0.55))
 			if bool(cfg.get("heal_sign", true)) and not shown.begins_with("+"):
@@ -51,7 +51,7 @@ static func make(p_style: String, text: String, cfg: Dictionary, rpg: Node = nul
 	var main := _label(shown, size_px, col, theme)
 	p.add_child(main)
 	if p_style == "critical":
-		var tag := _label(str(cfg.get("critical_text", "Critical!")), 9, col.lerp(Color(1, 0.35, 0.25), 0.5), theme)
+		var tag := _label(str(cfg.get("critical_text", "暴击！")), 9, col.lerp(Color(1, 0.35, 0.25), 0.5), theme)
 		tag.position.y -= size_px - 2
 		p.add_child(tag)
 	return p

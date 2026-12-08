@@ -1546,7 +1546,7 @@ func show_action(r: Dictionary) -> void:
 		var res: Dictionary = eff.result
 		if not res.get("hit", false):
 			if str(res.get("error", "")) == "":
-				popup(t, "Miss", Color(0.85, 0.85, 0.85), "miss")
+				popup(t, term("battle_miss_word", "Miss"), Color(0.85, 0.85, 0.85), "miss")
 				if actor_nodes.has(t):
 					actor_nodes[t].play_motion("evade")
 			continue

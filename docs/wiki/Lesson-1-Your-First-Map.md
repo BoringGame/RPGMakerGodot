@@ -1,107 +1,107 @@
-# Lesson 1: Your first map
+# 第 1 课：你的第一张地图
 
-In this lesson you make a small village map: grass, a path, a pond, some trees and a house. You will learn the tile palette, autotiles, layers, the drawing tools and passability.
+这一课里，我们要做一个小的村庄地图：草地、一条小路、一个池塘、一些树和一栋房子。你会学到图块调色板、自动图块、图层、绘制工具和通行性。
 
-*You need:* the kit installed, with the sample project or a project you created ([Installation](Installation.md)).
+*你需要：*已经装好工具包，并有示例项目或你自己创建的项目（[安装](Installation.md)）。
 
-## 1. Make a new map
+## 1. 新建一张地图
 
-1. On the **RPG** tab, right-click the project's name at the top of the map tree and choose **New map…**
-2. Fill in the form:
-   - **Map ID**: a short name used inside the game, such as `village`. IDs are names, not numbers, and they never change by accident.
-   - **Name (editor only)**: what the map tree shows, such as `My Village`.
-   - **Display name**: what players see when they enter the map (leave it empty to show nothing).
-   - **Tileset**: the starter project has *Town and field*.
-   - **Width** and **Height**: try 25 × 18 tiles. You can change it later.
-3. Press **OK**. The new map is empty and selected in the tree.
+1. 在 **RPG** 标签页中，右键地图树顶部的项目名称，选择 **新建地图…**
+2. 填写表单：
+   - **地图 ID**：游戏内部使用的短名称，例如 `village`。ID 是名字而不是数字，绝不会被意外改掉。
+   - **名称（仅编辑器）**：地图树上显示的名字，例如 `我的村庄`。
+   - **显示名称**：玩家进入地图时看到的名称（留空则什么都不显示）。
+   - **图块集**：初始项目里是 *城镇与田野*。
+   - **宽度**与**高度**：可以试试 25 × 18 格，之后还能改。
+3. 点 **确定**。新地图是空的，并已在地图树中被选中。
 
-To put a map *inside* another one (a house inside a town, as in the sample's *Elder's house*), right-click the parent map and choose *New map…*. The tree is only for keeping things tidy; any map can lead to any other.
+要把一张地图放进另一张地图*里*（比如城镇里的一栋房子，示例中的 *长老的家* 就是这样），右键父地图选择 *新建地图…*。地图树只负责让结构整齐；任何地图之间都可以互相跳转。
 
-## 2. Paint the ground
+## 2. 绘制地面
 
-The **tile palette** is on the left. Tab **A** holds the ground: grass, dirt, water, walls and floors.
+左侧是**图块调色板**。**A** 页放的是地面：草地、泥土、水、墙和地板。
 
-1. Choose the **Fill** tool on the toolbar, click a grass tile in the palette, then click the map. The whole map becomes grass.
-2. Choose the **Pencil**, click the dirt tile and draw a path across the map with the mouse held down.
-3. Notice that the path's edges **join up by themselves**. These tiles are **autotiles**: each one picks the right edge and corner pieces from its neighbours.
-4. Choose **Rectangle**, click the water tile and drag a box for a pond. Its shore is drawn for you.
+1. 选工具栏上的**填充**工具，点调色板里的草地图块，再点地图。整张地图就变成草地了。
+2. 选**铅笔**，点泥土图块，按住鼠标在地图上画出小路。
+3. 你会注意到，小路的边缘会**自动接合**。这些图块是**自动图块**：每一块都会根据邻居自动选配合适的边角和边缘。
+4. 选**矩形**，点水图块，拖出一个方框作为池塘，岸边会自动画好。
 
-Made a mistake? **Ctrl+Z** undoes, **Ctrl+Y** redoes. Right-click a tile on the map to pick it up into the palette (the eyedropper); right-drag to pick up an area. Hold **Shift** while painting to place an autotile *without* joining it to its neighbours.
+画错了？**Ctrl+Z** 撤销，**Ctrl+Y** 重做。在地图上右键点某个图块可以把它吸进调色板（取色器）；右键拖动可吸取一整片区域。绘制时按住 **Shift**，放置的自动图块*不会*与邻居接合。
 
-**Ellipse** draws round shapes.
+**椭圆**工具用来画圆形。
 
-## 3. Add trees and a house
+## 3. 加树和房子
 
-With the starter tileset (RPG Maker 2000 style), tab **B** holds more ground tiles and tab **C** holds things that stand *on* the ground: trees, fences, rocks, roofs, walls, doors, furniture.
+用初始图块集（RPG Maker 2000 风格）时，**B** 页放更多地面图块，**C** 页放立在地面*之上*的东西：树、篱笆、石头、屋顶、墙、门、家具。
 
-1. Click a tree in tab **C** and click the map. The tree is placed *on top* of the grass; the grass stays underneath.
-2. Drag across several tiles in the palette to pick a block (for example a whole house), then click the map to stamp it.
+1. 点 **C** 页里的树，再点地图。树会被放到草地*上面*，草地仍然留在下面。
+2. 在调色板里拖选多个图块可以取一整块（比如一整栋房子），然后点地图盖上去。
 
-This works because of **layers**. A map has four. With **Auto layer** chosen on the toolbar, tabs A and B paint Layer 1 (the ground) and tab C paints Layer 2 (things on the ground), so you rarely need to think about it. To work on one layer only, pick *Layer 1–4* in the same box; the other layers are dimmed. Layers 3 and 4 are only used when you pick them.
+这能成立，靠的是**图层**。一张地图有四个图层。工具栏选了**自动图层**时，A、B 页画的是图层 1（地面），C 页画的是图层 2（地面上的物件），所以通常你根本不用操心。要只编辑某一个图层，在同一个选择框里选 *图层 1–4*，其他图层会变暗。图层 3 和 4 只在你主动选择时才会用到。
 
-To **erase** an object, paint with the first tile of tab C (the empty one): it is the eraser. **Fill** with the eraser clears an area.
+要**擦除**物件，就用 C 页的第一格（空图块）绘制：它就是橡皮。用橡皮做**填充**可以一次清掉一片区域。
 
-With VX, VX Ace and MV tilesets (imported from RPG Maker you own) the palette has RPG Maker's tabs instead: A, A5, B, C, D and E, where B to E all stand on the ground and the first tile of B erases. Deep water, bushes and other see-through ground tiles are drawn over whatever ground is underneath, as RPG Maker does.
+使用 VX、VX Ace 和 MV 图块集（从你自有的 RPG Maker 导入）时，调色板会换成 RPG Maker 的标签：A、A5、B、C、D、E，其中 B 到 E 都立在地面之上，B 的第一格是橡皮。深水、灌木等可透视的地面图块会像 RPG Maker 那样，叠加绘制在下方地面上。
 
-## 4. Shadows
+## 4. 阴影
 
-The **Shadow** tool draws the soft shadow on the left of a building, a quarter tile at a time. Click and drag along a wall's lower side. The editor also draws shadows by itself next to walls you paint; hand-drawn ones are kept when you paint floor nearby.
+**阴影**工具可以在建筑左侧画出柔和阴影，一次四分之一格。沿着墙的下侧点击拖动即可。编辑器也会在你绘制的墙旁边自动画阴影；之后在旁边画地板时，手绘的阴影会保留。
 
-## 5. Check where the player can walk
+## 5. 检查玩家能走哪里
 
-Open **Overlays** on the toolbar and tick **Passability**. Tiles the player can't walk on get a red cross. Fully walkable tiles show a dot; tiles that block only some directions show a line towards each side that is open.
+打开工具栏的**叠加显示**，勾选**通行性**。玩家走不上去的图块会打红叉。完全可通行的图块显示一个点；只挡住部分方向的图块，在每个开放的方向上显示一条线。
 
-![Passability overlay on the sample town](images/event_overlay.png)
+![示例城镇的通行性叠加显示](images/event_overlay.png)
 
-Whether a tile can be walked on comes from the tileset's **tile settings**. Press **Tiles** on the toolbar to see and change them:
+图块能否通行，来自图块集的**图块设置**。点工具栏的**图块**可以查看并修改：
 
-![Tile settings](images/tile_settings.png)
+![图块设置](images/tile_settings.png)
 
-| Mode | What it sets |
+| 模式 | 设置内容 |
 | --- | --- |
-| Passage (4-dir) | Which sides of the tile can be entered. Click a side to open or close it; the centre toggles all four. |
-| Passable on/off | The whole tile at once. |
-| Star (above) | The tile is drawn above the player (tree tops, roofs, arches). |
-| Bush | The lower part of characters is hidden in it (tall grass). |
-| Counter | The player can talk *across* it (shop counters). |
-| Ladder | Characters climb it facing away. |
-| Damage floor | Hurts the party each step (poison swamps, lava). The damage is set in *Database > System*. |
-| Terrain tag | A number events can read with *Get Location Info*. |
+| 通行（四方向） | 图块的哪几边可以进入。点某一侧开关该方向，点中心则四边一起切换。 |
+| 可通行 开/关 | 一次性设置整块图块。 |
+| 星标（在上） | 图块绘制在玩家之上（树冠、屋顶、拱门）。 |
+| 灌木 | 角色下半身会被遮住（高草）。 |
+| 柜台 | 玩家可以*隔着*它对话（商店柜台）。 |
+| 梯子 | 角色背对镜头攀爬。 |
+| 伤害地面 | 每走一步都会伤害队伍（毒沼、岩浆）。伤害值在 *数据库 > 系统* 中设置。 |
+| 地形标签 | 一个数字，事件可用 *获取位置信息* 读取。 |
 
-Your changes are saved in `rpg/tileset_overrides/`, so they survive when the tileset is imported again. **Reset to default** undoes one tile.
+你的修改保存在 `rpg/tileset_overrides/` 下，所以图块集重新导入后依然有效。**恢复默认**可以撤销单个图块的改动。
 
-## 6. Regions
+## 6. 区域
 
-Regions are numbers you paint on the map. Players never see them; they are for you. Use them to say "monsters A appear here, monsters B over there" (see [Lesson 7](Lesson-7-Battles.md)), or to check where the player is from an event.
+区域是你在图上涂的数字。玩家永远看不到它们，它们只给你自己用。你可以用它表示“这一带出现 A 类怪物，那边出现 B 类怪物”（见[第 7 课](Lesson-7-Battles.md)），也可以在事件里判断玩家所处的位置。
 
-1. Switch to **Region** mode (F7). The palette shows tab **R** with the numbers.
-2. Pick a number and paint it like a tile.
+1. 切换到**区域**模式（F7）。调色板显示 **R** 页以及各个数字。
+2. 选一个数字，像画图块一样涂上去。
 
-## 7. Map properties
+## 7. 地图属性
 
-Right-click the map in the tree and choose **Properties…** to change:
+在地图树上右键地图，选择**属性…**，可以修改：
 
-- **Tileset**, **Width**, **Height**.
-- **Scroll type**: whether the map wraps around (for world maps).
-- **Music** and **Background sound**: a file, "(keep playing)" or "(stop)". The music starts when the player enters.
-- **Battle background** and **Battle scene** (empty means the default battle).
-- **Disable dashing**.
-- **Parallax background**: a picture behind the map, for skies and seas. (To draw a whole map as one picture instead, see [Image-backed maps](Image-Backed-Maps.md).)
-- **Encounters**: the average number of steps between random battles, and the enemy groups that can appear (see [Lesson 7](Lesson-7-Battles.md)).
-- **Notes**: your own notes.
+- **图块集**、**宽度**、**高度**。
+- **滚动方式**：地图是否环绕（用于世界地图）。
+- **音乐**与**背景音**：文件、“（继续播放）”或“（停止）”。音乐会在玩家进入时开始播放。
+- **战斗背景**与**战斗场景**（留空表示使用默认战斗）。
+- **禁用奔跑**。
+- **远景背景**：地图背后的一张大图，用于天空、海洋。（若想把整张地图当作一张图来画，见[图片地图](Image-Backed-Maps.md)。）
+- **遇敌**：随机战斗之间的平均步数，以及可能出现的敌群（见[第 7 课](Lesson-7-Battles.md)）。
+- **备注**：你自己的笔记。
 
-![Map properties](images/editor_map_properties.png)
+![地图属性](images/editor_map_properties.png)
 
-## 8. Where does the player start?
+## 8. 玩家从哪里开始？
 
-The game starts on the **starting map**. Right-click your map in the tree and choose **Set as starting map**, or, in **Event** mode, right-click a tile and choose *Set starting position > Player*.
+游戏从**起始地图**开始。在地图树上右键你的地图选择**设为起始地图**；或者在**事件**模式里右键某个图块，选择 *设置起始位置 > 玩家*。
 
-Press **▶ Playtest** (F9) and walk around your village. Try to walk into the pond and the trees.
+按 **▶ 试玩**（F9），在你的村庄里走走，试着往池塘和树里撞一撞。
 
-## Try it yourself
+## 自己动手试试
 
-- Right-click the map tree and choose **Generate dungeon…** to make a cave from rooms and corridors.
-- **Load sample map…** copies one of the kit's sample maps into your project to study.
-- **Shift contents…** moves the whole map's contents up, down, left or right by a number of tiles; what is pushed off one edge comes in at the other. This helps when you make a map bigger on its left or top side.
+- 右键地图树选择 **生成地牢…**，用房间和走廊自动生成一个洞穴。
+- **载入示例地图…** 可以把工具包自带的一张示例地图复制进你的项目里研究。
+- **整体平移…** 会把整张地图的内容按指定格数上下左右移动；从一边挤出去的内容会从另一边进来。当你要在地图左侧或上方扩出一片空间时很有用。
 
-Next: [Lesson 2: Events and dialogue](Lesson-2-Events-and-Dialogue.md).
+下一课：[第 2 课：事件与对话](Lesson-2-Events-and-Dialogue.md)。

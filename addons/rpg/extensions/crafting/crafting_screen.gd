@@ -107,14 +107,14 @@ func _show_current() -> void:
 	var it: Dictionary = list.current()
 	var w := info.size.x
 	if it.is_empty():
-		help.text = "No recipes yet."
+		help.text = RPGI18n.T("No recipes yet.")
 		owned_label.text = ""
 		return
 	var d: Dictionary = it.data
 	var p := plugin()
 	var r: Dictionary = p.recipe(d.kind, d.id)
-	help.text = "You don't know how to make this yet." if not d.known else str(record(d.kind, d.id).get("description", ""))
-	make_label(info, Vector2(0, 0), "Ingredients", SMALL, system_colour(), w)
+	help.text = RPGI18n.T("You don't know how to make this yet.") if not d.known else str(record(d.kind, d.id).get("description", ""))
+	make_label(info, Vector2(0, 0), RPGI18n.T("Ingredients"), SMALL, system_colour(), w)
 	var y := 13.0
 	for ing in r.get("ingredients", []):
 		var have: int = rpg.state.item_count(ing.id, ing.kind)
@@ -141,9 +141,9 @@ func _show_current() -> void:
 		if y > info.size.y - 26:
 			break
 	var made_each := int(r.get("yield", 1))
-	var line := "Makes %d" % made_each if d.masked else "Makes %d %s" % [made_each, _shown_name(d.kind, d.id)]
+	var line := RPGI18n.TF("Makes %d", [made_each]) if d.masked else RPGI18n.TF("Makes %d %s", [made_each, _shown_name(d.kind, d.id)])
 	make_label(info, Vector2(0, info.size.y - 12), line, SMALL, Color(1, 1, 1, 0.7), w)
-	owned_label.text = "Owned %d   Made %d" % [rpg.state.item_count(d.id, d.kind), p.crafted_count(d.kind, d.id)]
+	owned_label.text = RPGI18n.TF("Owned %d   Made %d", [rpg.state.item_count(d.id, d.kind), p.crafted_count(d.kind, d.id)])
 
 
 # --- input ---------------------------------------------------------------------------------------
@@ -215,7 +215,7 @@ func _make() -> void:
 	made.append({"kind": d.kind, "id": d.id, "count": n})
 	_set_mode("list")
 	refresh()
-	help.text = "Made %s x%d." % [_shown_name(d.kind, d.id), n]
+	help.text = RPGI18n.TF("Made %s x%d.", [_shown_name(d.kind, d.id), n])
 
 
 ## Makes the recipe under the cursor `times` times, as OK, OK would (tests).

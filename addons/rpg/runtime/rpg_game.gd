@@ -644,7 +644,7 @@ func _show_map_name(props: Dictionary) -> void:
 		return
 	var lab := Label.new()
 	lab.text = dn
-	lab.add_theme_font_size_override("font_size", 11)
+	lab.add_theme_font_size_override("font_size", 9)
 	var pc := PanelContainer.new()
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE  # a click there still reaches the map
 	pc.add_child(lab)

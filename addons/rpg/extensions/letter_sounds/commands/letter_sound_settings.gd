@@ -26,15 +26,15 @@ func summary(args: Dictionary) -> String:
 			var f := str(args.get("sound", {}).get("file", "")) if args.get("sound") is Dictionary else ""
 			parts.append("sound " + (f if f != "" else "blip"))
 		"default":
-			parts.append("sound as set up")
+			parts.append(RPGI18n.T("sound as set up"))
 	if int(args.get("interval", 0)) != 0:
-		parts.append("every %d" % int(args.interval))
-	return "Letter sound: %s" % (", ".join(parts) if not parts.is_empty() else "no change")
+		parts.append(RPGI18n.TF("every %d", [int(args.interval)]))
+	return RPGI18n.TF("Letter sound: %s", [(", ".join(parts) if not parts.is_empty() else RPGI18n.T("no change"))])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var ls: Object = ctx.rpg.extension("letter_sounds")
 	if ls == null:
-		return RPGResult.error("Change letter sound: the Letter sounds plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Change letter sound: the Letter sounds plugin is not running."))
 	ls.change(str(args.get("enabled", "keep")), str(args.get("sound_mode", "keep")), args.get("sound"), int(args.get("interval", 0)))
 	return RPGResult.ok()

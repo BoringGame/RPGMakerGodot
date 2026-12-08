@@ -13,7 +13,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Weather: %s" % args.get("weather", "none")
+	return "Weather: %s" % RPGI18n.T(str(args.get("weather", "none")))
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

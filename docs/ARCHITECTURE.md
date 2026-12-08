@@ -1,385 +1,361 @@
-# RPG Kit: architecture and internal contracts
+# RPG Kit：架构与内部契约
 
-This is the implementation map for the addon described in `Godot as RPG Maker Design Spec.md`
-(revision 1.2). The spec is the source of truth for behaviour; this file fixes the concrete
-names, paths and data shapes the code uses so that the parts agree.
+这是 `Godot as RPG Maker Design Spec.md`（修订 1.2）所描述插件的实现地图。行为以该规格为准；本文件固定代码实际使用的具体名称、路径与数据形状，好让各部分保持一致。
 
-Godot baseline: **4.5** (tested with 4.5.1 stable). Language: GDScript only. Indent with tabs.
+Godot 基线：**4.5**（早期版本用 4.5.1 测试；当前项目已用 4.7.2 验证）。语言：仅 GDScript。缩进用制表符。
 
-## Folder layout
+## 本地化契约
+
+`addons/rpg/core/rpg_i18n.gd` 负责翻译编辑器/运行时的界面文字。`zh_CN.json` 以英文源串的原文为键；缺失的键回退到源串。`T()` 翻译字面量，`TF()` 翻译格式模板（占位符必须一致），`TS()` 翻译指令摘要（整串、`"标签: 值"` 头部，或某条句式规则）。游戏内术语存放在 `rpg/database/terms.json`，**不**由这张表翻译。
+
+翻译的权威来源是 `addons/rpg/i18n/zh_CN.source.tsv`；`tools/build_i18n.gd` 按 TSV 顺序从它重新生成 JSON，`tools/check_i18n.gd` 校验占位符一致性、TSV 与 JSON 的同步，以及绕过 `T()` 的界面字面量。`TS()` 的句式规则是数据，放在 `addons/rpg/i18n/summary_rules.json`（`timer` / `summary`），首次使用时编译为 `RegEx`；新增一条指令摘要不需要动 GDScript。这两个工具都不在测试运行范围内。
+
+`rpg/project.json` 的 `ui_locale`（默认 `zh_CN`）选择界面语言；`tests/run_tests.gd` 固定为 `en`。本分支中 `rpg/` 里的游戏数据和 `new_project` 模板都用中文撰写，因此 `ui_locale=en` 得到英文界面加中文数据，这是有意为之。快捷事件模板保留其英文源文本：`RPGQuickEvents.compile()` 在填充占位符之前会把文本/名称字段过一遍 `T()`，所以标签和它创建出来的事件都跟随界面语言。
+
+数据库记录的 ID（`hero`、`potion`、`slime`、术语 id、指令键、路径）是事件、存档和测试使用的稳定引用。本地化只改显示字段（`name`、`text`）；改动 ID 需要迁移每一处引用。
+
+## 目录结构
 
 ```
-project.godot                     sample project (the addon is developed in place)
+project.godot                     示例项目（插件就地开发）
 addons/rpg/
-  plugin.cfg, plugin.gd           EditorPlugin entry (editor only)
-  core/                           shared by editor AND runtime; must never touch EditorInterface/EditorPlugin
-    rpg_json.gd        RPGJson        parse/normalise/stable stringify/atomic write
-    rpg_ids.gd         RPGIds         ID rules (lowercase ascii, digits, _, starts with letter)
-    rpg_project_data.gd RPGProjectData loads every rpg/ file into registries
-    rpg_validator.gd   RPGValidator   structure + reference checks -> RPGProblem list
-    rpg_formula.gd     RPGFormula     restricted formula language (parser + evaluator)
-    rpg_random.gd      RPGRandom      seeded RNG with savable state
-    rpg_quick_events.gd RPGQuickEvents template compiler
-    profiles/          profile descriptors (JSON) + RPGProfile loader
-  import/                         asset import (pure code, usable by editor tools and at runtime)
-    rpg_chipset_2k.gd  RPGChipset2k   RM2000/2003 ChipSet decoder (autotiles, animation, lower/upper)
-    rpg_tileset_builder.gd RPGTilesetBuilder  builds a Godot TileSet from a decoded sheet + overrides
-    rpg_autotile.gd    RPGAutotile    neighbour masks, 47/48-variant selection, painting helpers
-    rpg_charset.gd     RPGCharset     CharSet/FaceSet frame rectangles
-    rpg_windowskin.gd  RPGWindowSkin  System graphic -> Theme
-  runtime/                        the game; reads exported files only
-    rpg_service.gd     (autoload "RPG", no class_name)
-    rpg_game_state.gd  RPGGameState   switches, variables, self switches, party, items, gold
-    rpg_battler.gd     RPGBattler     actor/enemy runtime data
-    rpg_command.gd     RPGCommand     base class for every command (built-in and custom)
-    rpg_context.gd     RPGContext     restricted API handed to commands
-    rpg_result.gd      RPGResult      typed command result
-    rpg_cancel_token.gd RPGCancelToken
-    rpg_interpreter.gd RPGInterpreter lifecycle, call stack, budget
-    rpg_scheduler.gd   RPGScheduler   main queue + parallel interpreters
-    rpg_command_registry.gd RPGCommandRegistry  manifests -> descriptors + command objects
-    rpg_extension_host.gd RPGExtensionHost  runs enabled extensions (entry scripts, hooks)
-    rpg_extension.gd   RPGExtension   optional base class of extension entry scripts
-    rpg_map.gd         RPGMap         map scene root script
-    rpg_character.gd   RPGCharacter   grid mover (player, events, followers)
-    rpg_event.gd       RPGEvent       map event node (pages, triggers)
-    rpg_player.gd      RPGPlayer
-    rpg_movement.gd    RPGMovement    passability, occupancy, reservations
-    rpg_save_service.gd RPGSaveService
-    commands/          built-in commands, listed in commands/manifest.json
-    ui/                default systems (message box, title, menu, shop, battle, ...)
-    rules/classic/     Classic (XP-style) rule system
-  extensions/                     kit plugins (menu_plus, message_plus, letter_sounds, gab,
-                                  save_plus, enemy_gauges, victory_aftermath, party_formation,
-                                  bestiary); off until a project lists them
-  editor/                         editor-only UI (main screens, docks, dialogs)
-rpg/                              project data (see spec "Project layout")
-assets/                           asset packs (each with pack.json)
-extensions/project/               the automatic project extension
-scenes/                           custom scenes (run_scene, battles)
-tests/                            headless test runner and suites
-tools/                            headless build scripts (sample project generator)
+  plugin.cfg, plugin.gd           EditorPlugin 入口（仅编辑器）
+  core/                           编辑器与运行时共用；绝不能触碰 EditorInterface/EditorPlugin
+	rpg_json.gd        RPGJson        解析/规范化/稳定序列化/原子写入
+	rpg_ids.gd         RPGIds         ID 规则（小写 ascii、数字、_，以字母开头）
+	rpg_project_data.gd RPGProjectData 把 rpg/ 下所有文件载入各注册表
+	rpg_validator.gd   RPGValidator   结构与引用检查 -> RPGProblem 列表
+	rpg_formula.gd     RPGFormula     受限公式语言（解析器 + 求值器）
+	rpg_random.gd      RPGRandom      状态可保存的带种子 RNG
+	rpg_quick_events.gd RPGQuickEvents 模板编译器
+	profiles/          配置描述文件（JSON）+ RPGProfile 加载器
+  import/                         素材导入（纯代码，编辑器工具与运行时都可用）
+	rpg_chipset_2k.gd  RPGChipset2k   RM2000/2003 ChipSet 解码器（自动图块、动画、下层/上层）
+	rpg_tileset_builder.gd RPGTilesetBuilder  由解码后的图集 + 覆盖项构建 Godot TileSet
+	rpg_autotile.gd    RPGAutotile    邻接掩码、47/48 变体选择、绘制辅助
+	rpg_charset.gd     RPGCharset     CharSet/FaceSet 帧矩形
+	rpg_windowskin.gd  RPGWindowSkin  系统图形 -> Theme
+  runtime/                        游戏本体；只读取导出后的文件
+	rpg_service.gd     （自动加载 "RPG"，无 class_name）
+	rpg_game_state.gd  RPGGameState   开关、变量、独立开关、队伍、物品、金钱
+	rpg_battler.gd     RPGBattler     角色/敌人运行时数据
+	rpg_command.gd     RPGCommand     所有指令（内置与自定义）的基类
+	rpg_context.gd     RPGContext     交给指令的受限 API
+	rpg_result.gd      RPGResult      带类型的指令结果
+	rpg_cancel_token.gd RPGCancelToken
+	rpg_interpreter.gd RPGInterpreter 生命周期、调用栈、预算
+	rpg_scheduler.gd   RPGScheduler   主队列 + 并行解释器
+	rpg_command_registry.gd RPGCommandRegistry  manifest -> 描述符与指令对象
+	rpg_extension_host.gd RPGExtensionHost  运行已启用的扩展（入口脚本、钩子）
+	rpg_extension.gd   RPGExtension   扩展入口脚本的可选基类
+	rpg_map.gd         RPGMap         地图场景根脚本
+	rpg_character.gd   RPGCharacter   网格移动（玩家、事件、跟随者）
+	rpg_event.gd       RPGEvent       地图事件节点（事件页、触发）
+	rpg_player.gd      RPGPlayer
+	rpg_movement.gd    RPGMovement    通行性、占用、预留
+	rpg_save_service.gd RPGSaveService
+	commands/          内置指令，列在 commands/manifest.json 中
+	ui/                默认系统（对话框、标题、菜单、商店、战斗……）
+	rules/classic/     Classic（XP 风格）规则系统
+  extensions/                     自带插件（menu_plus、message_plus、letter_sounds、gab、
+								  save_plus、enemy_gauges、victory_aftermath、party_formation、
+								  bestiary）；在项目列出它们之前处于关闭状态
+  editor/                         仅编辑器使用的界面（主屏幕、停靠面板、对话框）
+rpg/                              项目数据（见规格中的 "Project layout"）
+assets/                           素材包（每个都有 pack.json）
+extensions/project/               自动生成的项目扩展
+scenes/                           自定义场景（run_scene、战斗）
+tests/                            无界面测试运行器与套件
+tools/                            无界面构建脚本（示例项目生成器等）
 ```
 
-## Running Godot headless
+## 以无界面模式运行 Godot
 
 ```
-GODOT="path/to/Godot_v4.5.1-stable_win64_console.exe"   # or put the path in tools/godot_path.local for tools/t.sh
-"$GODOT" --headless --path . --import          # refresh class cache after adding class_name scripts
-"$GODOT" --headless --path . --script res://tests/run_tests.gd   # all suites
+GODOT="path/to/Godot_v4.7.2-stable_win64_console.exe"   # 或把路径写进 tools/godot_path.local 供 tools/t.sh 使用
+"$GODOT" --headless --path . --import          # 添加带 class_name 的脚本后刷新类缓存
+"$GODOT" --headless --path . --script res://tests/run_tests.gd   # 全部套件
 "$GODOT" --headless --path . --script res://tests/run_tests.gd -- --suite=formula
 ```
 
-Test suites live in `tests/suites/test_*.gd`, extend `res://tests/rpg_test_case.gd`, and define
-`func test_*()` methods (may be coroutines). Use `assert_eq(a, b, msg)`, `assert_true(c, msg)`,
-`assert_false`, `assert_ne`. The runner prints PASS/FAIL per test and exits non-zero on failure.
+测试套件位于 `tests/suites/test_*.gd`，继承 `res://tests/rpg_test_case.gd`，并定义
+`func test_*()` 方法（可以是协程）。使用 `assert_eq(a, b, msg)`、`assert_true(c, msg)`、
+`assert_false`、`assert_ne`。运行器为每个测试打印 PASS/FAIL，失败时以非零码退出。
 
-## Data shapes (canonical)
+## 数据形状（规范）
 
-All top-level JSON files carry `"schema_version": 1`. IDs match `^[a-z][a-z0-9_]*$`.
-Numbers that are whole are normalised to `int` on load (`RPGJson.parse_file`).
+所有顶层 JSON 文件都带 `"schema_version": 1`。ID 匹配 `^[a-z][a-z0-9_]*$`。
+整数在载入时会规范化为 `int`（`RPGJson.parse_file`）。
 
-* `rpg/project.json`: `{schema_version, project_id, name, profile_ref, rules, extensions: ["project"], scenes: {title, message_box, menu, shop, save, battle, name_input, game_over, options}}`
-* `rpg/profile.json`: `{schema_version, profile: "rm2k", tile_size: 16}`
-* `rpg/state.json`: `{schema_version, switches: [{id, label, folder, description}], variables: [{id, type: "int"|"float"|"bool"|"string", default, label, folder, description}]}`
-* `rpg/map_index.json`: `{schema_version, maps: [{id, name, parent, order, scene, properties, events}], favourites: []}`
-* `rpg/maps/<id>.map.json`: `{schema_version, id, display_name, tileset, width, height, scroll: "none"|"loop_v"|"loop_h"|"loop_both", music, bgs, battle_background, disable_dash, parallax, encounters: {steps, groups: [{troop, weight, regions: []}]}, notes, custom, image_map?}` (`image_map`: image-backed maps only, see below)
-* `rpg/maps/<id>.events.json`: as the spec's canonical example.
-* `rpg/common_events.json`: `{schema_version, common_events: [{id, name, trigger: "none"|"autorun"|"parallel", switch, commands}]}`
-* `rpg/database/<type>.json`: `{schema_version, records: [ {id, name, notes, custom: {}, ...} ]}`
-  types: actors, classes, skills, items, weapons, armors, enemies, troops, states, animations, tilesets, types, terms.
-  `rpg/database/system.json`: `{schema_version, system: {...}}`.
-* Tileset record: `{id, name, profile: "rm2k", sheet: "res://assets/<pack>/ChipSet/<file>.png"}`;
-  user overrides in `rpg/tileset_overrides/<tileset_id>.json`: `{schema_version, tiles: {"<tile_key>": {passage, flags, terrain}}}`.
+* `rpg/project.json`：`{schema_version, project_id, name, profile_ref, rules, extensions: ["project"], scenes: {title, message_box, menu, shop, save, battle, name_input, game_over, options}}`
+* `rpg/profile.json`：`{schema_version, profile: "rm2k", tile_size: 16}`
+* `rpg/state.json`：`{schema_version, switches: [{id, label, folder, description}], variables: [{id, type: "int"|"float"|"bool"|"string", default, label, folder, description}]}`
+* `rpg/map_index.json`：`{schema_version, maps: [{id, name, parent, order, scene, properties, events}], favourites: []}`
+* `rpg/maps/<id>.map.json`：`{schema_version, id, display_name, tileset, width, height, scroll: "none"|"loop_v"|"loop_h"|"loop_both", music, bgs, battle_background, disable_dash, parallax, encounters: {steps, groups: [{troop, weight, regions: []}]}, notes, custom, image_map?}`（`image_map` 仅图片地图使用，见下文）
+* `rpg/maps/<id>.events.json`：与规格中的规范示例一致。
+* `rpg/common_events.json`：`{schema_version, common_events: [{id, name, trigger: "none"|"autorun"|"parallel", switch, commands}]}`
+* `rpg/database/<type>.json`：`{schema_version, records: [ {id, name, notes, custom: {}, ...} ]}`
+  类型：actors、classes、skills、items、weapons、armors、enemies、troops、states、animations、tilesets、types、terms。
+  `rpg/database/system.json`：`{schema_version, system: {...}}`。
+* 图块集记录：`{id, name, profile: "rm2k", sheet: "res://assets/<pack>/ChipSet/<file>.png"}`；
+  用户覆盖项在 `rpg/tileset_overrides/<tileset_id>.json`：`{schema_version, tiles: {"<tile_key>": {passage, flags, terrain}}}`。
 
-Conditions: `{kind: "switch", id, value?: true}`, `{kind: "variable", id, op, value}` (value may be
-`{"variable": id}`), `{kind: "self_switch", id: "A".."D", value?: true}`, `{kind: "item", id, count?: 1}`,
-`{kind: "actor", id}`, `{kind: "gold", op, value}`. Ops: `==` (also `=`), `!=`, `<`, `<=`, `>`, `>=`.
+条件：`{kind: "switch", id, value?: true}`、`{kind: "variable", id, op, value}`（value 可以是
+`{"variable": id}`）、`{kind: "self_switch", id: "A".."D", value?: true}`、`{kind: "item", id, count?: 1}`、
+`{kind: "actor", id}`、`{kind: "gold", op, value}`。运算符：`==`（也接受 `=`）、`!=`、`<`、`<=`、`>`、`>=`。
 
-Commands: `{type, ...fields}`; an optional `"skip": true` switches a line off (Toggle skip).
-Branches nest lists: `if.then/else`, `loop.commands`, `show_choices.choices[].then`, `show_choices.cancel`.
+指令：`{type, ...fields}`；可选的 `"skip": true` 会关闭某一行（切换跳过）。
+分支以嵌套列表表示：`if.then/else`、`loop.commands`、`show_choices.choices[].then`、`show_choices.cancel`。
 
-## TileSet contract (generated by import/, read by runtime and editor)
+## TileSet 契约（由 import/ 生成，运行时与编辑器读取）
 
-A map scene (`rpg/maps/<id>.tscn`) has a root `Node2D` with script `res://addons/rpg/runtime/rpg_map.gd`
-and `@export var map_id: String`. Its tile children are `TileMapLayer` nodes named
-`Layer1`, `Layer2`, `Layer3`, `Layer4` (the 2000/2003 profile uses Layer1 = lower, Layer2 = upper),
-plus `Regions` and `Shadows`. A map may also have `Layer1Base`, drawn just below `Layer1`: it holds
-the hidden base of VX/MV overlay autotiles (the sea under deep sea, the ground under a bush), is
-written by `RPGAutotile` painting on `Layer1`, and is not one of `RPGMap.tile_layers` (passability
-reads the visible layers). 2000/2003 TileSets have a source 4 with the deep/shallow water blend
-pieces; painting switches water cells to it (TileSet meta `rpg_autotile_blend`). Generated
-TileSets carry these **custom data layers**:
+地图场景（`rpg/maps/<id>.tscn`）的根是一个 `Node2D`，脚本为 `res://addons/rpg/runtime/rpg_map.gd`，
+并带 `@export var map_id: String`。它的图块子节点是名为
+`Layer1`、`Layer2`、`Layer3`、`Layer4` 的 `TileMapLayer`（2000/2003 配置使用 Layer1 = 下层、Layer2 = 上层），
+外加 `Regions` 与 `Shadows`。地图还可以有 `Layer1Base`，绘制在 `Layer1` 之下：它承载 VX/MV 叠加型自动图块的隐藏底层（深海下面的海、灌木下面的地面），由 `RPGAutotile` 在 `Layer1` 上绘制时写入，且不属于 `RPGMap.tile_layers`（通行性读取的是可见图层）。2000/2003 的 TileSet 有一个 source 4，存放深浅水的混合块；绘制时会把水格切换到它（TileSet 元数据 `rpg_autotile_blend`）。生成的 TileSet 带有以下**自定义数据层**：
 
-| name        | type | meaning |
-|-------------|------|---------|
-| `passage`   | int  | bitmask of directions that may be crossed: 1 down, 2 left, 4 right, 8 up (15 = open, 0 = wall) |
-| `flags`     | int  | 1 bush, 2 counter, 4 ladder, 8 damage floor, 16 star (drawn above characters, ignored for passage), 32 wall (casts auto shadow) |
-| `terrain`   | int  | terrain tag |
-| `autotile`  | int  | autotile group index, or -1 for plain tiles |
-| `tile_key`  | String | stable key used by overrides, e.g. `water_a`, `terrain_3`, `lower_17`, `upper_5`, `anim_1` |
+| 名称 | 类型 | 含义 |
+| --- | --- | --- |
+| `passage` | int | 可通行方向的位掩码：1 下、2 左、4 右、8 上（15 = 全通，0 = 墙） |
+| `flags` | int | 1 灌木、2 柜台、4 梯子、8 伤害地面、16 星标（绘制在角色之上，但不参与通行）、32 墙（自动投射阴影） |
+| `terrain` | int | 地形标签 |
+| `autotile` | int | 自动图块组索引，普通图块为 -1 |
+| `tile_key` | String | 供覆盖项使用的稳定键，例如 `water_a`、`terrain_3`、`lower_17`、`upper_5`、`anim_1` |
 
-Passability rule (runtime `RPGMovement`): walk the tile layers from top to bottom, skip empty
-cells and cells whose `flags` has *star*; the first remaining cell's `passage` decides; if every
-layer is empty, the cell is blocked.
+通行判定（运行时 `RPGMovement`）：自上而下遍历图块图层，跳过空格子以及 `flags` 含*星标*的格子；
+第一个剩下的格子由它的 `passage` 决定；若所有图层都为空，则该格阻挡。
 
-Region layer: a generated TileSet (`RPGTilesetBuilder.region_tileset()`), atlas coords `(n % 16, n / 16)`
-is region `n` (1..255). Shadow layer: a 16-tile TileSet, atlas x = quarter mask
-(1 TL, 2 TR, 4 BL, 8 BR).
+区域图层：生成的 TileSet（`RPGTilesetBuilder.region_tileset()`），图集坐标 `(n % 16, n / 16)`
+即区域 `n`（1..255）。阴影图层：一个 16 格的 TileSet，图集 x = 四分之一掩码（1 左上、2 右上、4 左下、8 右下）。
 
-## Image-backed maps (core/rpg_image_map.gd)
+## 图片地图（core/rpg_image_map.gd）
 
-An image-backed map is an ordinary map (same three files and index entry) whose look comes from
-one pixel-aligned picture. Tile maps have none of the data below and behave exactly as before.
+图片地图就是普通地图（同样三个文件、同样一条索引记录），外观来自一张按像素对齐的图片。普通图块地图没有下列任何数据，行为与以前完全一致。
 
-- **Properties**: `<id>.map.json` gains `"image_map": {"version": 1, "base": "res://…png",
-  "foreground": "res://…png" | null, "new_cells": "blocked" | "walkable"}`. Paths are project
-  paths, usually `assets/<pack>/MapImage/` (asset kind `map_image`). `width`/`height` must equal
-  the base image's size divided by the project tile size (`profile.json` `tile_size`).
-- **Navigation**: a `TileMapLayer` named `Navigation` in `<id>.tscn` (saved like `Regions`, TileSet
-  generated on load by `RPGImageMap.navigation_tileset`). A cell's tile is atlas `(bits, 0)` with
-  the passage bits (1 down, 2 left, 4 right, 8 up; 15 walkable, 0 blocked); an empty cell is
-  blocked. Hidden in the game; the editor draws it as an overlay (shape plus colour).
-- **Passability** (`RPGMovement.passage`): when the map has a Navigation layer, the cell's bits AND
-  the passage of the top visible non-star tile (15 when there is none). Flags, terrain, events,
-  vehicles and reservations work as on tile maps.
-- **Drawing** (`RPGMap.setup_images`, called from `assign_tilesets`, so editor and game share it):
-  `ImageBase` Sprite2D at (0, 0), z -1, under every tile layer; `ImageForeground` at z 5, above
-  star tiles (z 3), characters (z 2) and "above" events (z 4), and before `Events` in the tree so a
-  flying airship (z 5) stays on top. Nearest filter, no repeat, not saved (no owner). Scale is
-  `map tile size / project tile size` (1 unless a 16 px tileset is used in a 48 px project; the
-  camera zoom brings it back to 1:1).
-- **Checks** (`RPGImageMap.check_images`, `RPGValidator.image_map_problems`): readable, not empty,
-  both sides a multiple of the tile size, no side over `max_size` (default 8192, warning above
-  4096; `project.json` `"image_maps": {"max_size", "warn_size"}`, never above Godot's 16384),
-  foreground the same size, map size equal to the image's cells. Errors block playtest and export.
-- **Editor**: New map > *Image-backed map* (`RPGMapFiles.create_image_map`), Navigation mode
-  (Shift+F7, palette tab N), *Overlays > Navigation*, *Foreground: show / dim / hide* (editor
-  only). A base image of another size goes through `RPGMainScreen.review_image_resize`, which lists
-  what a smaller map would lose (`RPGMapFiles.outside_after_resize`); confirming resizes like Map
-  properties does (not undoable), moves starting positions inside, and gives new cells the map's
-  `new_cells` navigation. Image files are watched by content hash; a same-size outside edit
-  reloads on focus. Shift contents is refused on image-backed maps.
+- **属性**：`<id>.map.json` 增加 `"image_map": {"version": 1, "base": "res://…png",
+  "foreground": "res://…png" | null, "new_cells": "blocked" | "walkable"}`。路径是项目路径，
+  通常是 `assets/<pack>/MapImage/`（素材类型 `map_image`）。`width`/`height` 必须等于底图尺寸
+  除以项目图块尺寸（`profile.json` 的 `tile_size`）。
+- **导航**：`<id>.tscn` 中一个名为 `Navigation` 的 `TileMapLayer`（像 `Regions` 一样保存，TileSet
+  在载入时由 `RPGImageMap.navigation_tileset` 生成）。格子的图块是图集 `(bits, 0)`，其中 bits 是
+  通行位（1 下、2 左、4 右、8 上；15 可通行，0 阻挡）；空格即阻挡。游戏里隐藏；编辑器以叠加层
+  （形状加颜色）绘制它。
+- **通行性**（`RPGMovement.passage`）：地图存在 Navigation 层时，取该格的 bits 与最上层可见非星标
+  图块的 passage 按位与（没有图块时为 15）。标记、地形、事件、载具与预留的表现与图块地图相同。
+- **绘制**（`RPGMap.setup_images`，在 `assign_tilesets` 中调用，因此编辑器与游戏共用）：
+  `ImageBase` Sprite2D 位于 (0, 0)、z 为 -1，在所有图块图层之下；`ImageForeground` 位于 z 5，
+  在星标图块（z 3）、角色（z 2）和“上方”事件（z 4）之上，并在树中位于 `Events` 之前，好让
+  飞行中的飞艇（z 5）保持在最上层。最近邻过滤、不重复、不保存（无 owner）。缩放为
+  `地图图块尺寸 / 项目图块尺寸`（除非在 48 px 项目里使用 16 px 图块集，否则为 1；相机缩放会把它
+  恢复到 1:1）。
+- **检查**（`RPGImageMap.check_images`、`RPGValidator.image_map_problems`）：可读、非空、两边都是
+  图块尺寸的整数倍、没有一边超过 `max_size`（默认 8192，超过 4096 给出警告；`project.json` 的
+  `"image_maps": {"max_size", "warn_size"}`，但绝不超过 Godot 的 16384）、前景图尺寸一致、地图尺寸
+  等于图片的格数。错误会阻塞试玩与导出。
+- **编辑器**：新建地图 > *图片地图*（`RPGMapFiles.create_image_map`）、导航模式
+  （Shift+F7，调色板 N 页）、*叠加显示 > 导航*、*前景：显示 / 变暗 / 隐藏*（仅编辑器）。
+  换成另一尺寸的底图会走 `RPGMainScreen.review_image_resize`，它列出更小的地图会丢什么
+  （`RPGMapFiles.outside_after_resize`）；确认后按地图属性的方式调整尺寸（不可撤销）、把起始位置
+  移进地图内，并让新格子使用地图的 `new_cells` 导航。图片文件按内容哈希监听；同尺寸的外部修改
+  在获得焦点时重新载入。图片地图上拒绝“整体平移”。
 
-## Asset profiles and decoders
+## 素材配置与解码器
 
-| Profile | Tile | Decoder | Tileset record | Tile keys |
+| 配置 | 图块 | 解码器 | 图块集记录 | 图块键 |
 | --- | --- | --- | --- | --- |
-| `rm2k` (2000/2003) | 16 | `import/rpg_chipset_2k.gd` | `{sheet}` (ChipSet 480×256) | `water_a..c`, `terrain_0..11`, `anim_0..2`, `lower_i`, `upper_i` |
-| `xp` | 32 | `import/rpg_tilesheet_xp.gd` | `{sheet, autotiles: [7 paths]}` | `autotile_0..6`, `tile_i` |
-| `vx` (VX/Ace), `mv` (MV/MZ) | 32 / 48 | `import/rpg_tilesheet_vx.gd` | `{sheets: {a1..a5, b..e}}` | per-sheet keys, see the decoder header |
+| `rm2k`（2000/2003） | 16 | `import/rpg_chipset_2k.gd` | `{sheet}`（ChipSet 480×256） | `water_a..c`、`terrain_0..11`、`anim_0..2`、`lower_i`、`upper_i` |
+| `xp` | 32 | `import/rpg_tilesheet_xp.gd` | `{sheet, autotiles: [7 paths]}` | `autotile_0..6`、`tile_i` |
+| `vx`（VX/Ace）、`mv`（MV/MZ） | 32 / 48 | `import/rpg_tilesheet_vx.gd` | `{sheets: {a1..a5, b..e}}` | 每张图各自的键，见解码器文件头 |
 
-- All decoders feed one generic layout (`RPGTilesetBuilder.new_layout`). The builder then makes the
-  TileSet with the same custom data layers as above, so the runtime and editor never branch on the
-  profile.
-- `import/rpg_autotile_layout.gd` holds the quarter-tile tables:
-  - the 2000/2003 47-variant table
-  - the XP 3×4 table
-  - the VX/MV floor (2×3), wall (2×2) and waterfall tables
-- For non-rm2k TileSets, `RPGTilesetBuilder.atlas_for_key(key, tile_set)` must be given the TileSet;
-  the generated sources are listed in its metadata. Tile size comes from the TileSet everywhere:
-  map view, palette, runtime map, characters and message faces.
-- Each decoder file's header documents its sheet layout and the cases it does not decode.
-- The tests in `tests/suites/test_profiles.gd` build synthetic sheets with one colour per quarter
-  tile and check every variant against hand-written expected tables.
+- 所有解码器都输出到同一套通用布局（`RPGTilesetBuilder.new_layout`）。随后由构建器用与上面相同的
+  自定义数据层生成 TileSet，因此运行时和编辑器从不需要按配置分支。
+- `import/rpg_autotile_layout.gd` 存放四分之一图块表：
+  - 2000/2003 的 47 变体表
+  - XP 的 3×4 表
+  - VX/MV 的地面（2×3）、墙（2×2）与瀑布表
+- 对非 rm2k 的 TileSet，`RPGTilesetBuilder.atlas_for_key(key, tile_set)` 必须传入 TileSet；
+  生成的 source 列在它的元数据里。图块尺寸在各处都取自 TileSet：地图视图、调色板、运行时地图、
+  角色以及消息头像。
+- 每个解码器文件的文件头都说明其图集布局与未解码的情况。
+- `tests/suites/test_profiles.gd` 里的测试会生成每四分之一格一种颜色的合成图集，并对照手写的
+  期望表检查每一个变体。
 
-## Tile settings (passability overrides)
+## 图块设置（通行性覆盖）
 
-`rpg/tileset_overrides/<tileset_id>.json` = `{"schema_version": 1, "tiles": {"<tile_key>": {"passage", "flags", "terrain"}}}`.
-`RPGTileSettings` (editor/tileset) reads and writes it, and the builder applies it after
-defaults and `pack.json` metadata. A value equal to the default is dropped, except for tiles
-whose default was guessed: an explicit value there records that someone reviewed it. Unknown keys
-are kept.
+`rpg/tileset_overrides/<tileset_id>.json` = `{"schema_version": 1, "tiles": {"<tile_key>": {"passage", "flags", "terrain"}}}`。
+`RPGTileSettings`（editor/tileset）负责读写，构建器在应用默认值与 `pack.json` 元数据之后应用它。
+等于默认值的条目会被丢弃，但默认值原本是推测出来的图块除外：那里的显式值表示有人审核过。
+未知键会被保留。
 
-## Editor safety nets
+## 编辑器的安全网
 
-- **Atomic writes.** `RPGJson.write_atomic` writes `X.tmp`, then renames `X` to `X.bak`, `X.tmp`
-  to `X`, and deletes `X.bak`. `RPGJson.recover_interrupted` resolves any leftovers. The plugin
-  offers recovery on startup.
-- **Outside edits.** `RPGMainScreen.remember_disk` / `check_disk_changes` compare file modification
-  times when Godot regains focus or rescans the filesystem.
-- **Capabilities.** `RPGExportCheck.capability_problems` compares battle scene `CAPABILITIES` and
-  extension `requires_capabilities` with the rule system's `capabilities`. It runs before
-  playtest and export.
-- **Rule switching.** `RPGRuleMigration.preview` / `apply` write a backup to `rpg/.backup/` first.
+- **原子写入。**`RPGJson.write_atomic` 先写 `X.tmp`，然后把 `X` 改名为 `X.bak`、把 `X.tmp`
+  改名为 `X`，再删除 `X.bak`。`RPGJson.recover_interrupted` 处理任何残留。插件在启动时提供恢复选项。
+- **外部修改。**`RPGMainScreen.remember_disk` / `check_disk_changes` 在 Godot 重新获得焦点或
+  重新扫描文件系统时比较文件的修改时间。
+- **能力声明。**`RPGExportCheck.capability_problems` 把战斗场景的 `CAPABILITIES` 与扩展的
+  `requires_capabilities` 同规则系统的 `capabilities` 比对。它在试玩和导出之前运行。
+- **规则切换。**`RPGRuleMigration.preview` / `apply` 会先写一份备份到 `rpg/.backup/`。
 
-## Runtime command contract
+## 运行时指令契约
 
 ```gdscript
 @tool
 extends RPGCommand
 static func descriptor() -> Dictionary   # {type, schema_version, category, label, fields: [...]}
 func summary(args: Dictionary) -> String
-func run(ctx: RPGContext, args: Dictionary) -> RPGResult   # may await
+func run(ctx: RPGContext, args: Dictionary) -> RPGResult   # 可以 await
 ```
 
-Field kinds: `int`, `float`, `bool`, `text`, `multiline`, `choice` (`options`), `ref` (`ref`: switch,
-variable, item, weapon, armor, actor, skill, state, enemy, troop, map, event, common_event, class),
-`resource` (`res`: charset, faceset, picture, music, sound, scene, battleback, tile), `location`,
-`facing`, `sound`, `condition`, `operand` (number or `{variable: id}`), `list` (`item_fields`),
-`object` (`fields`), `commands` (nested command list), `route` (move route). Any field may carry
-`show_if: {key, equals}`, `default`, `min`, `max`, `required`, `label`, `help`.
+字段类型：`int`、`float`、`bool`、`text`、`multiline`、`choice`（`options`）、`ref`（`ref`：开关、
+变量、物品、武器、防具、角色、技能、状态、敌人、敌群、地图、事件、common_event、职业）、
+`resource`（`res`：charset、faceset、picture、music、sound、scene、battleback、tile）、`location`、
+`facing`、`sound`、`condition`、`operand`（数字或 `{variable: id}`）、`list`（`item_fields`）、
+`object`（`fields`）、`commands`（嵌套指令列表）、`route`（移动路线）。任何字段都可以带
+`show_if: {key, equals}`、`default`、`min`、`max`、`required`、`label`、`help`。
 
-## Extension hooks
+## 扩展钩子
 
-An extension is `extensions/<id>/manifest.json` (or a kit plugin in `addons/rpg/extensions/<id>/`,
-used when the project has no folder of that name). Only IDs listed in `project.json`
-`"extensions"` (and not in `"disabled_extensions"`) load. `RPGCommandRegistry` reads the
-manifests (editor and game); `RPGExtensionHost` (child of the `RPG` service, `RPG.extensions`)
-runs them in a game. `RPG.reload_extensions(settings := {})` reloads both after
-`data.project` changes (tests, `tools/plugin_shots.gd`). Manifest keys:
+扩展是 `extensions/<id>/manifest.json`（或 `addons/rpg/extensions/<id>/` 中的自带插件，当项目里没有
+同名文件夹时使用）。只有列在 `project.json` 的 `"extensions"` 中（且不在 `"disabled_extensions"` 中）
+的 ID 才会加载。`RPGCommandRegistry` 读取这些清单（编辑器和游戏都用）；`RPGExtensionHost`
+（`RPG` 服务的子节点，`RPG.extensions`）在游戏中运行它们。`RPG.reload_extensions(settings := {})`
+会在 `data.project` 变化后重新加载两者（测试、`tools/plugin_shots.gd`）。清单键：
 
-| Key | Shape | Wired to |
+| 键 | 形状 | 接到哪里 |
 | --- | --- | --- |
-| `commands` | script paths | command picker and interpreter (unchanged) |
-| `entry_scripts` | script paths | one instance each at boot; Node scripts become children of the host |
-| `settings_schema` | `[field]` or `{fields: [field]}` (form-builder kinds) | Tools > Extensions form, `rpg/extensions.json`, `RPG.extension_setting(id, key)` |
-| `save_sections` | `[{namespace, version}]` or `["ns"]` | `RPGSaveService.extension_hooks` |
-| `menu_entries` | `[{id, label, icon?, after?, before?, show_*, enable_*, common_event / scene / method, needs_actor?, args?}]` | default main menu |
-| `options` | `[{key, kind: bool/choice/slider, label, default, options?, option_labels?, min?, max?, step?, help?, show_method?}]` | default options screen, `RPG.option(id, key)` |
-| `conditions` | `[{kind, label, fields, method, battle?, branch_only?}]` | condition editor, validator, `RPGGameState.check_condition` |
-| `custom_fields` | `{record_type: [field]}`; also `maps` and `event_pages` | Database forms (merged after the project's `custom_fields`), `RPG.extensions.custom_field(type, id, key)`; Map properties and event pages ("Plugin fields", stored in their `custom`) |
-| `database_types` | `[{type, label, ref?, fields}]` | a Database tab per type (`rpg/database/<type>.json`), `RPG.data` records, `ref` fields of kind `ref`, reference checks and renames |
+| `commands` | 脚本路径 | 指令选择器与解释器（不变） |
+| `entry_scripts` | 脚本路径 | 启动时各创建一个实例；Node 脚本成为宿主的子节点 |
+| `settings_schema` | `[field]` 或 `{fields: [field]}`（表单构建器类型） | 工具 > 扩展 中的表单、`rpg/extensions.json`、`RPG.extension_setting(id, key)` |
+| `save_sections` | `[{namespace, version}]` 或 `["ns"]` | `RPGSaveService.extension_hooks` |
+| `menu_entries` | `[{id, label, icon?, after?, before?, show_*, enable_*, common_event / scene / method, needs_actor?, args?}]` | 默认主菜单 |
+| `options` | `[{key, kind: bool/choice/slider, label, default, options?, option_labels?, min?, max?, step?, help?, show_method?}]` | 默认设置画面、`RPG.option(id, key)` |
+| `conditions` | `[{kind, label, fields, method, battle?, branch_only?}]` | 条件编辑器、校验器、`RPGGameState.check_condition` |
+| `custom_fields` | `{record_type: [field]}`；也可以是 `maps` 与 `event_pages` | 数据库表单（在项目的 `custom_fields` 之后合并）、`RPG.extensions.custom_field(type, id, key)`；地图属性与事件页（“插件字段”，存在它们的 `custom` 里） |
+| `database_types` | `[{type, label, ref?, fields}]` | 每种类型一个数据库标签页（`rpg/database/<type>.json`）、`RPG.data` 记录、`ref` 类型的 `ref` 字段、引用检查与改名 |
 
-**Entry scripts** (`RPGExtension`, optional base): the host sets `rpg`, `extension_id` and
-`manifest` when the script declares them, calls `_extension_ready()` once every entry script
-exists, then relays the lifecycle signals of the `RPG` service as method calls when the script
-defines them:
+**入口脚本**（`RPGExtension`，可选基类）：脚本声明了相应成员时，宿主会设置 `rpg`、`extension_id` 和
+`manifest`；所有入口脚本就位后调用一次 `_extension_ready()`；之后只要脚本定义了相应方法，就把
+`RPG` 服务的生命周期信号作为方法调用转发过去：
 
-| `RPG` signal | Entry-script method | Emitted by |
+| `RPG` 信号 | 入口脚本方法 | 发出者 |
 | --- | --- | --- |
 | `title_shown()` | `on_title_shown()` | `RPGGame.show_title` |
-| `new_game_started()` | `on_new_game()` (after save sections are emptied) | `RPGGame.new_game`, playtest start, battle test |
-| `game_loaded()` | `on_game_loaded()` | `RPGSaveService.load_data`, after the map is up |
-| `map_left(map_id)` / `map_entered(map_id)` | `on_map_left` / `on_map_entered` | `RPGGame.transfer` (left only once the new map is certain; entered at the end). `RPGGame.is_first_map()` is true during the first `map_entered` after a new game or a load |
+| `new_game_started()` | `on_new_game()`（在存档区块清空之后） | `RPGGame.new_game`、试玩启动、战斗测试 |
+| `game_loaded()` | `on_game_loaded()` | `RPGSaveService.load_data`，在地图就绪之后 |
+| `map_left(map_id)` / `map_entered(map_id)` | `on_map_left` / `on_map_entered` | `RPGGame.transfer`（只有确认已切换到新地图后才发 left；entered 在末尾发）。新游戏或读档后的第一次 `map_entered` 期间，`RPGGame.is_first_map()` 为真 |
 | `player_stepped(cell, region, terrain)` | `on_player_stepped` | `RPGPlayer._on_step_finished` |
 | `menu_opened(menu)` / `menu_closed()` | `on_menu_opened` / `on_menu_closed` | `RPGGame.open_menu` |
-| `battle_started(args)` / `battle_ended(outcome, result)` | `on_battle_started` / `on_battle_ended` | the Battle Processing command (`runtime/commands/battle.gd`), around the battle scene; outcome `""` when cancelled |
-| `actor_levelled(id, old, new)` | `on_actor_levelled` | `RPG.check_levels()`: on `actor_changed`, `party_changed` and after each battle |
+| `battle_started(args)` / `battle_ended(outcome, result)` | `on_battle_started` / `on_battle_ended` | 战斗处理指令（`runtime/commands/battle.gd`），围绕战斗场景发出；取消时 outcome 为 `""` |
+| `actor_levelled(id, old, new)` | `on_actor_levelled` | `RPG.check_levels()`：在 `actor_changed`、`party_changed` 时以及每场战斗之后 |
 | `quitting()` | `on_quitting` | `RPGGame.quit_game` |
-| `option_changed(key, value)` | `on_option_changed(key, value)` (own rows; key without the prefix) | options screen |
-| `message_opened(params)` / `message_char(char, index, instant)` / `message_closed()` | `on_message_*` | `RPGMessageBox` (`params.flags` holds the text-code flags) |
+| `option_changed(key, value)` | `on_option_changed(key, value)`（自己的行；key 不带前缀） | 设置画面 |
+| `message_opened(params)` / `message_char(char, index, instant)` / `message_closed()` | `on_message_*` | `RPGMessageBox`（`params.flags` 存放文本代码的标志） |
 | `autosaved(slot, ok, reason)` | `on_autosaved` | `RPGSaveService.autosave` |
 
-`RPG.extension(id)` returns an extension's first entry script (null when off), so battle code
-and other extensions can call it.
+`RPG.extension(id)` 返回某个扩展的第一个入口脚本（关闭时为 null），便于战斗代码和其他扩展调用它。
 
-**Settings.** `rpg/extensions.json` = `{"schema_version": 1, "settings": {id: {key: value}}}`,
-written by Tools > Extensions (`RPGExtensionHost.save_settings`). Missing keys use the field's
-`default`.
+**设置。**`rpg/extensions.json` = `{"schema_version": 1, "settings": {id: {key: value}}}`，
+由“工具 > 扩展”写入（`RPGExtensionHost.save_settings`）。缺失的键使用字段的 `default`。
 
-**Save sections.** Each namespace is registered in `RPGSaveService.extension_hooks` with the
-manifest version. Saving calls the entry script's `save_section(ns)`, or the host saves its own
-Dictionary (`RPGExtension.section(ns)`). Loading calls `load_section(ns, data)` or replaces the
-host's Dictionary; a section missing from the save gets `{}` (a save made before the extension
-was on). Older versions go through `migrate_section(ns, data, from_version)`. A new game empties
-every section first.
+**存档区块。**每个命名空间连同清单里的版本注册到 `RPGSaveService.extension_hooks`。保存时调用入口脚本的
+`save_section(ns)`，或由宿主保存它自己的 Dictionary（`RPGExtension.section(ns)`）。读取时调用
+`load_section(ns, data)` 或替换宿主的 Dictionary；存档中缺失的区块会得到 `{}`（扩展开启之前做的存档）。
+旧版本会走 `migrate_section(ns, data, from_version)`。新游戏会先清空每个区块。
 
-**Main menu.** `RPGExtensionHost.menu_layout(builtins, labels)` builds
-`[{id, label, enabled, builtin, icon, entry, ext}]`:
+**主菜单。**`RPGExtensionHost.menu_layout(builtins, labels)` 构建
+`[{id, label, enabled, builtin, icon, entry, ext}]`：
 
-1. The built-ins.
-2. Manifest `menu_entries`, placed by `after` / `before`, else before `options`.
-3. The `project.json` `"menu"` block: `entries`, then `order` (listed IDs first), then `hidden`.
-4. Each entry script's `adjust_menu(layout, config)`.
-5. Visibility and enabling: `show_switch` / `enable_switch` (switch IDs), `show_if` / `enable_if` (a condition, `{switch}` or a switch ID), `show_method` / `enable_method` (an entry-script method returning bool).
+1. 内置项。
+2. 清单的 `menu_entries`，按 `after` / `before` 定位，否则放在 `options` 之前。
+3. `project.json` 的 `"menu"` 块：先是 `entries`，然后是 `order`（列出的 ID 提前），最后是 `hidden`。
+4. 每个入口脚本的 `adjust_menu(layout, config)`。
+5. 可见与启用：`show_switch` / `enable_switch`（开关 ID）、`show_if` / `enable_if`（一个条件，
+   `{switch}` 或开关 ID）、`show_method` / `enable_method`（返回 bool 的入口脚本方法）。
 
-`menu_config()` merges `skip_single_actor` from the block and entry scripts' `menu_config()`.
-The default menu (`ui/main_menu.gd`, `menu_items`, `command_ids()`) runs non-built-in entries
-with `RPGExtensionHost.run_menu_entry`. Those entries can call a `method(menu)` (or
-`method(menu, actor)` with `needs_actor`), open a scene over the menu until it emits `closed`,
-`finished` or `cancelled`, or reserve a common event and close the menu. A method returning
-`"close"` closes the menu.
+`menu_config()` 会合并该块与各入口脚本 `menu_config()` 里的 `skip_single_actor`。
+默认菜单（`ui/main_menu.gd`、`menu_items`、`command_ids()`）通过 `RPGExtensionHost.run_menu_entry`
+运行非内置项。这些项可以调用 `method(menu)`（或带 `needs_actor` 的 `method(menu, actor)`）、
+在菜单之上打开一个场景直到它发出 `closed`、`finished` 或 `cancelled`，或者预留一个公共事件并关闭菜单。
+返回 `"close"` 的方法会关闭菜单。
 
-**Options.** `option_rows()` = manifest `options` + entry scripts' `option_entries()`, each with
-`id = "<ext>.<key>"`. The default options screen puts them between the built-in rows and *Done*
-(scrolling past 10 rows) and keeps their values in `user://rpg_options.json` under the same id
-(`load_options()` keeps every dotted key). `RPG.option(ext, key)` returns the player's value or
-the row default; `RPG.extensions.set_option(id, value)` sets it from code.
+**设置项。**`option_rows()` = 清单 `options` + 入口脚本的 `option_entries()`，每项
+`id = "<ext>.<key>"`。默认设置画面把它们放在内置行与 *完成* 之间（超过 10 行可滚动），并把值按同样的 id
+保存在 `user://rpg_options.json` 中（`load_options()` 保留所有带点的键）。`RPG.option(ext, key)` 返回
+玩家的值或该行的默认值；`RPG.extensions.set_option(id, value)` 从代码设置。
 
-**Message text.** `RPGText.expand(text, rpg, info)`:
+**消息文本。**`RPGText.expand(text, rpg, info)`：
 
-1. Runs `RPG.text_preprocessors` (at every nesting depth; inserted text is read again up to `MAX_DEPTH`).
-2. At a backslash, tries the longest registered `RPG.text_codes` name (case-insensitive). The built-in one-character codes `V S N P G C I \ . | ! > < $ ^` cannot be replaced.
-3. At `<`, tries `RPG.text_tags` (`<name>`, `<name:arg>`, `</name>` registered as `"/name"`).
+1. 运行 `RPG.text_preprocessors`（每一层嵌套都运行；插入的文本会在 `MAX_DEPTH` 之内再次解析）。
+2. 遇到反斜杠时，尝试最长的已注册 `RPG.text_codes` 名称（不区分大小写）。内置的单字符代码
+   `V S N P G C I \ . | ! > < $ ^` 不可被替换。
+3. 遇到 `<` 时，尝试 `RPG.text_tags`（`<name>`、`<name:arg>`，`</name>` 注册为 `"/name"`）。
 
-A handler `(arg, info)` returns:
+处理函数 `(arg, info)` 返回：
 
-- a String, inserted and read for codes;
-- or a Dictionary `{text, codes?, bbcode, bbcode_after, width, action: Callable, wait: seconds, flags}`;
-- or null.
+- 一个 String，插入并继续解析其中的代码；
+- 或一个 Dictionary `{text, codes?, bbcode, bbcode_after, width, action: Callable, wait: seconds, flags}`；
+- 或 null。
 
-`info = {rpg, flags, depth, params?}`; `flags` is shared by the whole message and returned as
-`expand(...).flags`. `actions` come back as `[{at, call}]`. The default message box calls each
-one when the typewriter reaches `at` (`_reveal_to`), also when the page is skipped.
-`expand_plain` (choice labels) expands extension codes and drops all formatting.
+`info = {rpg, flags, depth, params?}`；`flags` 由整条消息共享，并以 `expand(...).flags` 返回。
+`actions` 以 `[{at, call}]` 返回。默认对话框在打字机到达 `at` 时调用每一个（`_reveal_to`），
+跳过整页时也会调用。`expand_plain`（选项标签）会展开扩展代码并丢弃所有格式。
 
-**Conditions and fields.** Manifest `conditions` reach the editor through
-`RPGCommandRegistry.condition_kinds()` (the condition editor adds them to its kind list with their
-`fields`). They reach the validator through the static
-`RPGCommandRegistry.declared_condition_kinds`, refreshed by every `load_all`: the kind is
-accepted and its `ref` fields are reference-checked. The host binds `method` on an entry script
-with `RPG.register_condition_kind(kind, Callable(cond, where) -> bool)`, where
-`where = {map_id, event_id, ctx, state}`. Troop (battle) page conditions of kinds the battle
-core does not know go to `RPGBattleCore.condition_reader`; the default battle scene passes them
-to `rpg.state.check_condition`, but an extension kind only when its manifest entry says
-`"battle": true` (otherwise a warning, and the page does not run). `RPGCommandRegistry.merged_custom_fields`
-feeds the Database screen. Two more `custom_fields` targets: `maps` adds "Plugin fields" to
-Map properties (`RPGMapPropertiesDialog.custom_fields`, saved as the map's `custom`, read with
-`RPG.data.map_props(id).custom`), and `event_pages` adds them to every event page
-(`RPGEventEditor.page_fields`, saved as the page's `custom`, read at run time from
-`RPGEvent.page.custom`, so a page change switches them). The validator walks extension custom
-fields of records, so their `ref` fields are checked and follow renames.
+**条件与字段。**清单的 `conditions` 通过 `RPGCommandRegistry.condition_kinds()` 到达编辑器
+（条件编辑器会把它们连同其 `fields` 加进类型列表）。它们通过静态的
+`RPGCommandRegistry.declared_condition_kinds` 到达校验器，每次 `load_all` 都会刷新它：该类型会被接受，
+其 `ref` 字段会做引用检查。宿主用 `RPG.register_condition_kind(kind, Callable(cond, where) -> bool)`
+在某个入口脚本上绑定 `method`，其中 `where = {map_id, event_id, ctx, state}`。战斗核心不认识的
+敌群（战斗）页面条件会交给 `RPGBattleCore.condition_reader`；默认战斗场景把它们传给
+`rpg.state.check_condition`，但扩展类型只有在清单条目写了 `"battle": true` 时才会
+（否则给出警告，该页面不运行）。`RPGCommandRegistry.merged_custom_fields` 供给数据库界面。
+`custom_fields` 还有两个目标：`maps` 会在地图属性中加上“插件字段”
+（`RPGMapPropertiesDialog.custom_fields`，存为地图的 `custom`，用 `RPG.data.map_props(id).custom` 读取），
+`event_pages` 会把它们加到每个事件页（`RPGEventEditor.page_fields`，存为页面的 `custom`，运行时从
+`RPGEvent.page.custom` 读取，因此换页就会切换）。校验器会遍历记录的扩展自定义字段，所以它们的
+`ref` 字段也会被检查并跟随改名。
 
-**Record types** (`database_types`). `RPGCommandRegistry.database_types()` lists them
-(`[{type, label, ref, fields, extension}]`; `ref` defaults to the type without its last "s");
-a type must be a new valid ID, not a built-in one. Every `load_all` refreshes the static
-`RPGCommandRegistry.declared_database_types` (ref -> declaration) for the validator and the ref
-picker. `RPGProjectData.add_db_types(types)` loads `database/<type>.json` (empty when missing)
-into `db` like the built-in types and keeps them across `reload()`; the extension host calls it
-at start, the Database screen after loading its registry (its tab goes before Common events,
-with the declared fields, notes and custom fields; New, Delete, Rename ID and the problem list
-work as for built-in tabs). `RPGValidator.db_kinds()` = `DB_KIND` plus the declared kinds:
-references of kind `ref` (e.g. `{"kind": "ref", "ref": "quest"}`) are checked once the type's
-records are loaded, and `rename_id(data, registry, "quest", old, new)` renames the record and
-every reference, as for items.
+**记录类型**（`database_types`）。`RPGCommandRegistry.database_types()` 列出它们
+（`[{type, label, ref, fields, extension}]`；`ref` 默认为去掉末尾 "s" 的类型名）；类型必须是新的合法 ID，
+不能是内置类型。每次 `load_all` 都会刷新静态的
+`RPGCommandRegistry.declared_database_types`（ref -> 声明）供校验器和 ref 选择器使用。
+`RPGProjectData.add_db_types(types)` 会把 `database/<type>.json`（缺失时为空）像内置类型一样载入 `db`，
+并在 `reload()` 之后保留；扩展宿主在启动时调用它，数据库界面在载入注册表之后调用（它的标签页排在
+公共事件之前，带声明的字段、备注与自定义字段；新建、删除、重命名 ID 与问题列表都像内置标签页那样工作）。
+`RPGValidator.db_kinds()` = `DB_KIND` 加上已声明的类型：`ref` 类型的引用
+（例如 `{"kind": "ref", "ref": "quest"}`）在该类型的记录载入后检查，而
+`rename_id(data, registry, "quest", old, new)` 会像处理物品那样重命名记录与所有引用。
 
-**Layers and attachments** (made by `RPGGame`, not by the map):
+**图层与挂载**（由 `RPGGame` 创建，不由地图创建）：
 
-| Space | Node | Notes |
+| 空间 | 节点 | 说明 |
 | --- | --- | --- |
-| `map` | `Node2D` "MapOverlay" in `RPGGame.world` | map coordinates, `z_index` 100, above characters, moves with the camera |
-| `screen` | `CanvasLayer` "ScreenOverlay", layer 10 | screen space, under the UI (layer 20) |
-| `hud` | `Control` "Root" (320×240) in `CanvasLayer` "HudOverlay", layer 21 | above menus, messages and battle scenes; copies the UI's scale-to-fit transform each frame |
+| `map` | `RPGGame.world` 中的 `Node2D` "MapOverlay" | 地图坐标，`z_index` 100，在角色之上，随相机移动 |
+| `screen` | `CanvasLayer` "ScreenOverlay"，layer 10 | 屏幕空间，位于 UI（layer 20）之下 |
+| `hud` | `CanvasLayer` "HudOverlay" 中的 `Control` "Root"（320×240），layer 21 | 在菜单、消息和战斗场景之上；每帧复制 UI 的等比缩放变换 |
 
-Layers are made on first use and kept across transfers. `attach_to_character(id, node)` reparents
-`node` under the player, `follower:N` or a map event; attachments to events go away with their
-map.
+图层在首次使用时创建，并在传送之间保留。`attach_to_character(id, node)` 把 `node` 重新挂到玩家、
+`follower:N` 或某个地图事件之下；挂到事件上的节点会随该地图一起消失。
 
-**Autosave.** `RPGGame.request_autosave(reason)` marks one for the next safe point;
-`RPGSaveService.autosave(reason)` writes `autosave_slot()` (= `slot_count()`, `max_slots`,
-default 16). `autosave_allowed` (a Callable) can veto it, `header_providers` add fields to the
-save's `"header"` (shown by `describe()`), and `autosave_labelled` names the slot "Auto" without
-System Auto-save.
+**自动存档。**`RPGGame.request_autosave(reason)` 会把它标记到下一个安全点；
+`RPGSaveService.autosave(reason)` 写入 `autosave_slot()`（= `slot_count()`，`max_slots`，默认 16）。
+`autosave_allowed`（一个 Callable）可以否决它，`header_providers` 会为存档的 `"header"` 添加字段
+（由 `describe()` 展示），而 `autosave_labelled` 会在没有系统自动存档时把该存档位命名为 "Auto"。
 
-**Show Choices** (core): a choice may carry `show_switch` / `enable_switch` (form fields) or
-`show_if` / `enable_if` (conditions, JSON). Hidden choices are left out. Disabled ones are drawn
-grey and buzz (`open_choices(labels, {disabled: [...]})`). The branch taken is still the
-choice's own index.
+**显示选项**（核心）：选项可以带 `show_switch` / `enable_switch`（表单字段）或
+`show_if` / `enable_if`（JSON 条件）。隐藏的选项会被略过。禁用的选项画成灰色并发出提示音
+（`open_choices(labels, {disabled: [...]})`）。走的分支仍然是该选项自身的序号。
 
-**Battle API.** While a battle runs, `RPG.battle` is an `RPGBattleFacade`
-(`runtime/battle/rpg_battle_facade.gd`); it is null before and after. The built-in battle
-commands (Enemy Appear, Transform Enemy, Force Action, End Battle, the enemy targets of
-Change HP/SP / Change State / Recover All, Change Party Member during a fight) go through it,
-and so can extensions and custom commands — no reaching into `scene.core` or
-`scene.enemy_nodes`. Documented methods:
-`scene()`, `core()`, `party()`, `enemies()`, `reveal(b)`, `add_enemy(id, position)`,
-`transform(member_index, enemy_id, hp_policy := "keep", clear_states := false)` (await),
-`perform(b, action)` (await), `queue(b, action)`,
-`set_gauge(b, value)`, `refresh()`, `message(text, seconds)` (await), `flash(b, color)`,
-`node_of(b)`, `end(result, award := true)`, `refresh_party(temporary := [])`, `valid()`.
-They follow semantic versioning; anything prefixed `_` may change. For example, a custom
-command that summons a reinforcement:
+**战斗 API。**战斗进行期间，`RPG.battle` 是一个 `RPGBattleFacade`
+（`runtime/battle/rpg_battle_facade.gd`）；战斗前后为 null。内置战斗指令（敌人出现、敌人变身、
+强制行动、强制结束战斗、增减 HP/SP / 状态操作 / 完全恢复的敌人目标、战斗中的队伍成员操作）都经过它，
+扩展和自定义指令也可以——不必去碰 `scene.core` 或 `scene.enemy_nodes`。已文档化的方法：
+`scene()`、`core()`、`party()`、`enemies()`、`reveal(b)`、`add_enemy(id, position)`、
+`transform(member_index, enemy_id, hp_policy := "keep", clear_states := false)`（await）、
+`perform(b, action)`（await）、`queue(b, action)`、
+`set_gauge(b, value)`、`refresh()`、`message(text, seconds)`（await）、`flash(b, color)`、
+`node_of(b)`、`end(result, award := true)`、`refresh_party(temporary := [])`、`valid()`。
+它们遵循语义化版本；带 `_` 前缀的任何内容都可能变化。例如，一条召唤增援的自定义指令：
 
 ```gdscript
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
@@ -392,55 +368,50 @@ func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	return RPGResult.ok()
 ```
 
-**Battle hooks.** `RPG.battle_hook(hook, args, mode) -> {args, cancel}` calls each entry
-script's `on_<hook>(...args)` in load order (`RPGExtensionHost.run_hook`), then emits the `RPG`
-signal `hook` with the final arguments. `mode` `""` only notifies; `"value"`: a non-null return
-replaces the last argument for the next script; `"action"`: a return `{action?, targets?,
-cancel?}` replaces the action and targets, and `cancel: true` stops there. Signal listeners see
-the final values (and may still change Dictionaries in place).
+**战斗钩子。**`RPG.battle_hook(hook, args, mode) -> {args, cancel}` 按加载顺序调用每个入口脚本的
+`on_<hook>(...args)`（`RPGExtensionHost.run_hook`），然后用最终参数发出 `RPG` 信号 `hook`。
+`mode` 为 `""` 时只是通知；`"value"`：非 null 的返回值会替换最后一个参数供下一个脚本使用；
+`"action"`：返回 `{action?, targets?, cancel?}` 会替换行动与目标，`cancel: true` 则就此停止。
+信号监听者看到的是最终值（并且仍可原地修改 Dictionary）。
 
-| Hook (signal / `on_` method) | Mode | Called by |
+| 钩子（信号 / `on_` 方法） | 模式 | 调用者 |
 | --- | --- | --- |
-| `battle_scene_ready(scene)` | | `battle_scene.gd` `start()`, once the stage is built |
-| `turn_started(battler)` | | `RPGBattleCore`, when a battler's action comes up (each extra action too; a battler that cannot act is skipped as before) |
-| `action_chosen(user, action, targets)` | action | `RPGBattleCore._execute*`: after the targets are resolved, before the cost is paid. Guard, escape and wait get `[user]` / `[]`. A cancelled action does nothing and shows nothing (`result.cancelled`); a consumed item is given back (`core.item_refund`). A new action is checked and paid like the old one; without new targets they are resolved for it |
-| `damage_calculated(user, target, action, value)` | value | the rule system's `damage()` through `RPGRuleSystem.damage_filter`, which the core sets only while it applies an action: every damage roll (not recovery), after variance, critical and guard. The new value is applied, logged and popped up |
-| `state_changed(battler, state_id, added)` | | `RPGBattleCore.report_changes()`: after each action, state tick and battle-event page (diffs of every battler's states, so Change State in a troop page counts) |
-| `battler_defeated(battler)` | | the same, when a battler becomes dead (after its death-state `state_changed`); again after a revival |
-| `victory(rewards)` | value | `battle_scene.gd` `_victory()`, before EXP, gold and items are given; `RPGBattleCore.award_exp(amount)` takes the changed EXP |
+| `battle_scene_ready(scene)` | | `battle_scene.gd` 的 `start()`，舞台构建完成后 |
+| `turn_started(battler)` | | `RPGBattleCore`，轮到某战斗者行动时（额外行动也会触发；无法行动的战斗者仍像以前一样跳过） |
+| `action_chosen(user, action, targets)` | action | `RPGBattleCore._execute*`：目标确定之后、支付消耗之前。防御、逃跑与等待得到 `[user]` / `[]`。被取消的行动什么都不做、也不显示（`result.cancelled`）；已消耗的物品会被退还（`core.item_refund`）。新行动会像旧行动一样被检查和计费；若没给新目标，则为它解析目标 |
+| `damage_calculated(user, target, action, value)` | value | 规则系统的 `damage()`，经由 `RPGRuleSystem.damage_filter`，核心只在应用行动期间设置它：每一次伤害掷骰（不含恢复），在分散度、会心与防御之后。新值会被应用、记入日志并弹出 |
+| `state_changed(battler, state_id, added)` | | `RPGBattleCore.report_changes()`：每次行动、状态结算和战斗事件页之后（对比每个战斗者的状态差异，因此敌群页面里的状态操作也会算） |
+| `battler_defeated(battler)` | | 同上，当某战斗者变为死亡时（在其死亡状态的 `state_changed` 之后）；复活之后再次触发 |
+| `victory(rewards)` | value | `battle_scene.gd` 的 `_victory()`，在给予经验、金钱和物品之前；`RPGBattleCore.award_exp(amount)` 采用改动后的经验值 |
 
-Entry-script queries of the default battle scene (not signals; `run_hook(method, args, "value")`
-or the first non-null answer):
+默认战斗场景对入口脚本的查询（不是信号；用 `run_hook(method, args, "value")` 或取第一个非 null 的答案）：
 
-- `battle_members(members: Array) -> Array`: who fights, from the party's battlers (filters chain; an empty answer is ignored; at most 4 are used).
-- `victory_scene(info) -> Node`: the first node returned replaces the reward messages. `info` = the rewards `{exp, gold, items}` plus `actors: [{actor, id, name, old_level, new_level, old_exp, new_exp, level_ups, old_stats, new_stats, gains, learned}]` (living battle members; the stats only when some script offers `victory_scene`, as a stat formula may draw from the RNG), `battle` and `auto`. A node without a parent is added over the battle; the battle waits for its `finished`, `closed` or `cancelled` signal, then frees it (or closes it, when it was opened with `rpg.ui.open_scene`).
-- `battle_popup(battler, text, style, node) -> Control`: replaces a damage popup; `style` is `damage`, `critical`, `miss`, `heal`, `resource_up`, `resource_down` or `slip`, `node` what an earlier script returned. The scene sets the node's position to the battler's popup point before adding it to `scene.popups`; the node animates and frees itself.
+- `battle_members(members: Array) -> Array`：谁上场，从队伍的各个战斗者中挑选（过滤器可链式叠加；空答案被忽略；最多使用 4 个）。
+- `victory_scene(info) -> Node`：返回的第一个节点会取代奖励消息。`info` = 奖励 `{exp, gold, items}` 加上 `actors: [{actor, id, name, old_level, new_level, old_exp, new_exp, level_ups, old_stats, new_stats, gains, learned}]`（存活的出战成员；只有当某个脚本提供 `victory_scene` 时才包含数值，因为数值公式可能抽取 RNG）、`battle` 和 `auto`。没有父节点的节点会被加到战斗之上；战斗会等它的 `finished`、`closed` 或 `cancelled` 信号，然后释放它（或用 `rpg.ui.open_scene` 打开时关闭它）。
+- `battle_popup(battler, text, style, node) -> Control`：替换伤害弹出；`style` 是 `damage`、`critical`、`miss`、`heal`、`resource_up`、`resource_down` 或 `slip`，`node` 是先前脚本返回的内容。场景会先把节点位置设为该战斗者的弹出处，再加入 `scene.popups`；节点自行播放动画并释放自己。
 
-`scene.battler_node(battler) -> Node2D` makes (once) a node that follows the battler every frame
-in both views: its origin is the bottom centre of `scene.battler_rect(battler)`, which is an
-enemy's image, a side-view actor's figure (stepping included) or a front-view actor's status row.
-It is hidden with the battler (not yet appeared, collapsed, escaped) and, for front-view actors,
-fades with the status window. The nodes live in `scene.battler_layer`, above the windows and under
-the target arrow, the popups and the message box. Battle Processing still calls
-`RPG.check_levels()` after the battle.
+`scene.battler_node(battler) -> Node2D` 会（只创建一次）生成一个每帧跟随该战斗者的节点，两种视角都适用：
+其原点位于 `scene.battler_rect(battler)` 的底部中心，也就是敌人的图像、侧视角色的人物（含踏步）
+或正视角色的状态行。它会随战斗者一起隐藏（尚未出现、已崩溃、已逃跑），对正视角色还会随状态窗口淡出。
+这些节点位于 `scene.battler_layer`，在窗口之上、目标箭头、弹出与对话框之下。战斗处理在战斗之后仍会调用
+`RPG.check_levels()`。
 
-None of the hooks draws from the RNG, so a seeded battle plays exactly as before when no
-extension is on, or when handlers return what they got (`tests/suites/test_plugins_battle.gd`).
+所有钩子都不抽取 RNG，因此在没有开启任何扩展、或处理函数原样返回所收到的内容时，带种子的战斗表现与以前
+完全一致（`tests/suites/test_plugins_battle.gd`）。
 
-**Shared enemy records.** `enemy_gauges` and `bestiary` both declare the save section
-`enemy_records` = `{seen: {enemy_id: battles}, defeated: {enemy_id: count}}`, so the host keeps
-one Dictionary that both read (`RPG.extensions.section("enemy_records")`). Only one writes: the
-bestiary when it is on, else the gauges plugin. Either plugin works alone, and a game saved with
-one keeps its records when the other is turned on.
+**共享的敌人记录。**`enemy_gauges` 与 `bestiary` 都声明存档区块
+`enemy_records` = `{seen: {enemy_id: battles}, defeated: {enemy_id: count}}`，因此宿主只保留一份
+Dictionary 供两者读取（`RPG.extensions.section("enemy_records")`）。只有一个负责写入：bestiary 开启时是它，
+否则是 gauges 插件。任一插件都能单独工作，而且用其中一个保存的游戏在开启另一个时也会保留记录。
 
-## Rule system contract (runtime/rules)
+## 规则系统契约（runtime/rules）
 
-`RPGRuleSystem` (RefCounted) is loaded from `rpg/rules/<name>/rules.json` (+ optional `rules.gd`).
-Methods: `setup(definition, db)`, `stats()`, `resources()`, `capabilities()`,
-`new_actor_battler(actor_id, level)`, `new_enemy_battler(enemy_id)`, `effective_stat(b, stat)`,
-`max_resource(b, res)`, `hit_check(user, target, action)`, `damage(user, target, action)`,
-`apply_action(user, target, action) -> Dictionary`, `exp_for_level(class_id, level)`,
-`gain_exp(b, amount) -> Array (level ups)`, `escape_chance(party, enemies)`,
-`roll_check(b, check) -> {success, roll, target}`, `evaluate_formula(text, user, target)`,
-`battle_commands(b) -> Array` (the actor's or class's battle menu; classic four by default),
-`row_rate(b, what) -> float` (2003 rows: physical damage scale from the `rows` block).
+`RPGRuleSystem`（RefCounted）从 `rpg/rules/<name>/rules.json`（外加可选的 `rules.gd`）加载。
+方法：`setup(definition, db)`、`stats()`、`resources()`、`capabilities()`、
+`new_actor_battler(actor_id, level)`、`new_enemy_battler(enemy_id)`、`effective_stat(b, stat)`、
+`max_resource(b, res)`、`hit_check(user, target, action)`、`damage(user, target, action)`、
+`apply_action(user, target, action) -> Dictionary`、`exp_for_level(class_id, level)`、
+`gain_exp(b, amount) -> Array (level ups)`、`escape_chance(party, enemies)`、
+`roll_check(b, check) -> {success, roll, target}`、`evaluate_formula(text, user, target)`、
+`battle_commands(b) -> Array`（角色或职业的战斗菜单；默认是经典四项）、
+`row_rate(b, what) -> float`（2003 的队列：来自 `rows` 块的物理伤害倍率）。

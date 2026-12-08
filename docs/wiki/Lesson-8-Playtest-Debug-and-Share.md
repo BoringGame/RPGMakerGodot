@@ -1,112 +1,112 @@
-# Lesson 8: Playtest, debug and share
+# 第 8 课：试玩、调试与分享
 
-Your game is playable. In this last lesson you learn the playtest tools that find problems quickly, the checks the kit runs for you, and how to build a game that players can download.
+你的游戏已经能玩了。这最后一课讲三件事：能快速定位问题的试玩工具、工具包替你做的检查，以及如何打包一个玩家能下载的游戏。
 
-## 1. Ways to playtest
+## 1. 试玩的方式
 
-| How | Starts |
+| 方式 | 从哪里开始 |
 | --- | --- |
-| **▶ Playtest**, F9 or Ctrl+R | at the title screen |
-| Right-click a tile in Event mode > **▶ Playtest from here** | on that tile, with a new game |
-| **From here** on the toolbar, then click a tile | the same |
-| *Game > Battle test…* or **Battle test** on the Enemy groups tab | straight into a battle |
-| **Test** in an event's command list (right-click) | runs just the selected commands |
+| **▶ 试玩**、F9 或 Ctrl+R | 从标题画面 |
+| 事件模式下右键格子 > **▶ 从这里试玩** | 从该格开始，并开新游戏 |
+| 工具栏的 **从这儿开始**，然后点某一格 | 同上 |
+| *游戏 > 战斗测试…* 或敌群页的 **战斗测试** | 直接进入一场战斗 |
+| 事件指令列表里的 **测试**（右键） | 只运行选中的指令 |
 
-Before a playtest the whole project is checked, including whether the battle scene and the enabled extensions get what they need from the rule system. If something is wrong you get a list, with **Play anyway**, **Cancel** and **Show problems** (which opens the list on *Tools > Deploy*, where you can double-click each problem to jump to it).
+试玩之前会检查整个项目，包括战斗场景和已启用的扩展能否从规则系统拿到它们需要的东西。若有问题会给你一个列表，带 **仍然试玩**、**取消** 和 **显示问题**（会在 *工具 > 导出部署* 中打开这个列表，双击每条问题即可跳过去）。
 
-## 2. Keys in the game
+## 2. 游戏中的按键
 
-| Key | What it does |
+| 按键 | 作用 |
 | --- | --- |
-| Arrow keys or WASD | Walk, move the cursor |
-| Shift | Run (hold) |
-| Z, Enter or Space | Talk, open, choose (OK) |
-| X or Esc | Back; open the menu |
-| Alt+Enter or F4 | Full screen |
-| Mouse | Hover moves the cursor, click is OK, right click is Cancel, the wheel scrolls; click the map to walk there |
-| Gamepad | D-pad or left stick moves; A is OK; B and Back cancel; X runs; Start and Y open the menu |
+| 方向键或 WASD | 行走、移动光标 |
+| Shift | 奔跑（按住） |
+| Z、Enter 或空格 | 对话、打开、选择（确定） |
+| X 或 Esc | 返回；打开菜单 |
+| Alt+Enter 或 F4 | 全屏 |
+| 鼠标 | 悬停移动光标，左键为确定，右键为取消，滚轮滚动；点地图可以走过去 |
+| 手柄 | 十字键或左摇杆移动；A 确定；B 和 Back 取消；X 奔跑；Start 和 Y 打开菜单 |
 
-**Playtest only:**
+**仅限试玩：**
 
-| Key | What it does |
+| 按键 | 作用 |
 | --- | --- |
-| F9 | The debug screen |
-| Hold Ctrl | Walk through walls |
-| F7 | Show the event overlay |
+| F9 | 调试画面 |
+| 按住 Ctrl | 穿墙行走 |
+| F7 | 显示事件叠加层 |
 
-## 3. The debug screen
+## 3. 调试画面
 
-![The debug screen's Events page](images/debug_events.png)
+![调试画面的事件页](images/debug_events.png)
 
-**F9** in a playtest opens it:
+试玩中按 **F9** 打开：
 
-- **Switches** and **Variables**: see and change every value.
-- **Events**: the event you are facing, all its pages, and for each page *which condition keeps it off*. When an event "does nothing", look here first.
+- **开关** 与 **变量**：查看并修改每一个值。
+- **事件**：你正面对的事件、它的所有事件页，以及每一页*是被哪个条件卡住的*。当某个事件“什么都不做”时，先来这里看。
 
-When an event command fails in a playtest (a missing map, a bad reference), the game shows the error and where it happened (the map, the event and the page). Only that event stops; the game goes on.
+试玩中某条事件指令失败时（地图不存在、引用错误），游戏会显示错误以及发生的位置（地图、事件和事件页）。只有那个事件会停，游戏继续。
 
-## 4. The export checks
+## 4. 导出检查
 
-Open **Tools > Deploy** and press **Run export checks**:
+打开 **工具 > 导出部署**，点 **运行导出检查**：
 
-![Tools > Deploy](images/editor_tools_deploy.png)
+![工具 > 导出部署](images/editor_tools_deploy.png)
 
-They look for:
+它们会查找：
 
-- references to maps, events, records, switches or files that don't exist;
-- commands that are unknown or belong to an extension that is off (they are kept in the data, never deleted, but they block export);
-- a battle scene or extension that needs something the rule system doesn't have;
-- and other mistakes.
+- 对不存在的地图、事件、记录、开关或文件的引用；
+- 未知指令，或属于已关闭扩展的指令（它们会保留在数据里、永不删除，但会阻塞导出）；
+- 战斗场景或扩展需要规则系统没有提供的东西；
+- 以及其他错误。
 
-Each problem shows its **severity**, **where** it is, and what's wrong. **Double-click** a problem to jump to it. Errors block the build; warnings don't.
+每条问题都会显示 **严重程度**、**位置** 和原因。**双击** 问题即可跳过去。错误会阻塞构建，警告不会。
 
-## 5. Build the game
+## 5. 构建游戏
 
-The first time, Godot needs an **export preset** and **export templates**:
+第一次构建时，Godot 需要**导出预设**和**导出模板**：
 
-1. In Godot, open *Project > Export…*, press **Add…** and choose a platform (for example *Windows Desktop*, *Linux* or *macOS*).
-2. If Godot says the export templates are missing, press **Manage Export Templates** and download them (once per Godot version).
-3. Close the Export window. (The sample project already has a *Windows Desktop* preset.)
+1. 在 Godot 中打开 *项目 > 导出…*，点 **添加…**，选择平台（例如 *Windows Desktop*、*Linux* 或 *macOS*）。
+2. 如果 Godot 提示缺少导出模板，点 **管理导出模板** 下载它们（每个 Godot 版本一次）。
+3. 关闭导出窗口。（示例项目已经有一个 *Windows Desktop* 预设。）
 
-Then, on **Tools > Deploy**:
+然后在 **工具 > 导出部署** 中：
 
-1. Pick the **Platform** and the **Output** file (for example `build/windows/MyGame.exe`).
-2. Leave **Leave out unused assets** ticked: files your game never uses, and kit plugins it doesn't enable, are left out of the build.
-3. Press **Build**. The checks run first; if there are no errors, the game is exported in the background while you keep working. **Open folder** shows the result.
+1. 选择 **平台** 和 **输出** 文件（例如 `build/windows/MyGame.exe`）。
+2. 保持 **排除未使用的素材** 勾选：游戏从不使用的文件、未启用的工具包插件都不会进入构建。
+3. 点 **构建**。检查会先运行；如果没有错误，游戏会在后台导出，你可以继续干活。**打开文件夹** 可查看结果。
 
-You can also use Godot's own *Project > Export…* dialog, or the command line:
+你也可以用 Godot 自己的 *项目 > 导出…* 对话框，或命令行：
 
 ```bash
 godot --headless --path . --export-release "Windows Desktop" build/windows/MyGame.exe
 ```
 
-The included export preset leaves out the editor parts of the kit (`addons/rpg/editor/`, `addons/rpg_database/`), the tests, tools and docs. The exported game contains only the runtime and your game.
+自带的导出预设会排除工具包的编辑器部分（`addons/rpg/editor/`、`addons/rpg_database/`）、测试、工具和文档。导出的游戏只包含运行时和你的游戏。
 
-## 6. What players get
+## 6. 玩家会得到什么
 
-![The title screen](images/title.png)
+![标题画面](images/title.png)
 
-- A game that starts at your title screen, with **New Game**, **Continue**, **Options** and **Quit**.
-- Saves in the player's user folder, with the play time and the map's name (or your own description with the *Save & autosave plus* plugin).
-- MIDI music already rendered to audio: players need no synthesizer or sound bank.
-- Window scaling that keeps the game's shape; *Options > Scaling: Pixel* keeps whole multiples for crisp pixels.
+- 一个从你的标题画面开始的游戏，带 **新游戏**、**继续**、**设置** 和 **退出**。
+- 存档保存在玩家的用户目录下，并记录游戏时长和地图名称（或用 *保存与自动存档增强* 插件显示你自己的描述）。
+- MIDI 音乐已渲染为音频：玩家不需要任何合成器或音源库。
+- 窗口缩放会保持游戏画面比例；*设置 > 缩放：像素* 会使用整数倍以保持像素锐利。
 
-Playtest-only features (F9, Ctrl walk-through, starting from a tile, battle tests) do nothing in a release build.
+仅试玩的功能（F9、Ctrl 穿墙、从某格开始、战斗测试）在发布版本中不起作用。
 
-## 7. Check a build from the command line
+## 7. 用命令行检查构建
 
-Every build understands `--rpg-smoke`: it starts a new game, runs the start map's events, prints `RPG_SMOKE OK ...` and quits with 0 (or 1 on failure). It's handy in a build script:
+每个构建都支持 `--rpg-smoke`：它启动新游戏、运行起始地图的事件、打印 `RPG_SMOKE OK ...`，然后以 0 退出（失败时为 1）。在构建脚本里很好用：
 
 ```bash
 build/windows/MyGame.console.exe --headless -- --rpg-smoke
 ```
 
-(The `.console.exe` exists for debug builds on Windows.)
+（`.console.exe` 只在 Windows 的调试构建中存在。）
 
-## You're done!
+## 完成！
 
-You have made maps, events, a quest, a cutscene, heroes, items, monsters and battles, and built the game. Where next?
+你已经做出了地图、事件、任务、过场动画、主角、物品、怪物和战斗，并把游戏打包好了。接下来去哪？
 
-- [Plugins](Plugins.md): quests, lighting and a day/night clock, crafting, a bestiary, better messages and more, all one tick away.
-- [Importing RPG Maker resources](Importing-RPG-Maker-Resources.md): use art and music from RPG Maker you own.
-- [For programmers](For-Programmers.md): your own commands, screens and battle systems in GDScript.
+- [插件](Plugins.md)：任务、光照与昼夜时钟、合成、图鉴、更好的消息等等，勾选一下就能用。
+- [导入 RPG Maker 素材](Importing-RPG-Maker-Resources.md)：使用你自有的 RPG Maker 美术与音乐。
+- [面向程序员](For-Programmers.md)：用 GDScript 写你自己的指令、界面和战斗系统。

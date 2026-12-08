@@ -13,7 +13,7 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	var bg := str(args.get("background", "")) if args.get("background") != null else ""
-	return "Change Battle Background: %s" % (bg if bg != "" else "(map default)")
+	return "Change Battle Background: %s" % (bg if bg != "" else RPGI18n.T("(map default)"))
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

@@ -18,7 +18,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Change Level: %s %s %s" % [args.target, args.operation, RPGCommand.describe_operand(args.amount)]
+	return "Change Level: %s %s %s" % [RPGI18n.T(str(args.target)), RPGI18n.T(str(args.operation)), RPGCommand.describe_operand(args.amount)]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

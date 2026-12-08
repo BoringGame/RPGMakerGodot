@@ -1,8 +1,8 @@
 {
 	"schema_version": 1,
 	"id": "garden",
-	"display_name": "The Garden",
-	"notes": "Sample image-backed map: the picture is assets/starter/MapImage/garden.png, the arch beam and tree crown are garden_fg.png.",
+	"display_name": "花园",
+	"notes": "示例图片地图：底图为 assets/starter/MapImage/garden.png，拱门横梁和树冠在 garden_fg.png 前景图中。",
 	"battle_background": "auto",
 	"bgs": null,
 	"custom": {},

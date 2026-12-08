@@ -19,7 +19,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Change %s: %s %s %s" % [str(args.resource).to_upper(), args.target, args.operation, RPGCommand.describe_operand(args.amount)]
+	return "Change %s: %s %s %s" % [str(args.resource).to_upper(), RPGI18n.T(str(args.target)), RPGI18n.T(str(args.operation)), RPGCommand.describe_operand(args.amount)]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

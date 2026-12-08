@@ -104,13 +104,13 @@ func _ready() -> void:
 	panel.add_child(face_rect)
 	name_label = Label.new()
 	name_label.position = Vector2(8, -14)
-	name_label.add_theme_font_size_override("font_size", 10)
+	name_label.add_theme_font_size_override("font_size", 9)
 	panel.add_child(name_label)
 	text_label = RichTextLabel.new()
 	text_label.bbcode_enabled = true
 	text_label.scroll_active = false
 	text_label.fit_content = false
-	text_label.add_theme_font_size_override("normal_font_size", 11)
+	text_label.add_theme_font_size_override("normal_font_size", 9)
 	text_label.add_theme_constant_override("line_separation", 1)
 	text_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(text_label)
@@ -146,7 +146,7 @@ func _ready() -> void:
 	gold_label.position = Vector2(6, 3)
 	gold_label.size = Vector2(80, 18)
 	gold_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	gold_label.add_theme_font_size_override("font_size", 11)
+	gold_label.add_theme_font_size_override("font_size", 9)
 	gold_panel.add_child(gold_label)
 	visible = false
 
@@ -322,7 +322,7 @@ func open_choices(labels: Array, params: Dictionary = {}) -> void:
 	for l in labels:
 		var lab := Label.new()
 		lab.text = "  " + RPGText.expand_plain(str(l), rpg, _choice_info)
-		lab.add_theme_font_size_override("font_size", 11)
+		lab.add_theme_font_size_override("font_size", 9)
 		choice_box.add_child(lab)
 		w = maxf(w, 12 + lab.text.length() * 6.5)
 	var h := 12 + labels.size() * 15
@@ -609,7 +609,7 @@ func _refresh_items() -> void:
 		row.add_theme_constant_override("separation", 8)
 		var name := Label.new()
 		name.text = ("▶ " if i == _item_index else "  ") + str(it.get("name", it.get("id", "")))
-		name.add_theme_font_size_override("font_size", 11)
+		name.add_theme_font_size_override("font_size", 9)
 		row.add_child(name)
 		if int(it.get("count", 1)) > 1:
 			var spacer := Control.new()
@@ -617,7 +617,7 @@ func _refresh_items() -> void:
 			row.add_child(spacer)
 			var n := Label.new()
 			n.text = "×%d" % int(it.count)
-			n.add_theme_font_size_override("font_size", 11)
+			n.add_theme_font_size_override("font_size", 9)
 			row.add_child(n)
 		row.modulate = Color(1, 1, 0.6) if i == _item_index else Color.WHITE
 		item_box.add_child(row)

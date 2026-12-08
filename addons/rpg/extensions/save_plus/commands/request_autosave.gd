@@ -9,12 +9,12 @@ static func descriptor() -> Dictionary:
 
 
 func summary(_args: Dictionary) -> String:
-	return "Request autosave"
+	return RPGI18n.T("Request autosave")
 
 
 func run(ctx: RPGContext, _args: Dictionary) -> RPGResult:
 	var sp: Object = ctx.rpg.extension("save_plus")
 	if sp == null:
-		return RPGResult.error("Request autosave: the Save & autosave plus plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Request autosave: the Save & autosave plus plugin is not running."))
 	sp.request("event")
 	return RPGResult.ok()

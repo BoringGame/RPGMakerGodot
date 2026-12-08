@@ -68,31 +68,31 @@ func setup(p_field: Dictionary, p_data: RPGProjectData, p_registry: RPGCommandRe
 		enemy_picker.set_value(str(first[0].get("id", "")))
 	bar.add_child(enemy_picker)
 	var add := Button.new()
-	add.text = "+ Add enemy"
-	add.tooltip_text = "Add the chosen enemy to the group"
+	add.text = RPGI18n.T("+ Add enemy")
+	add.tooltip_text = RPGI18n.T("Add the chosen enemy to the group")
 	add.pressed.connect(func(): add_enemy(str(enemy_picker.get_value())))
 	bar.add_child(add)
 	_remove_button = Button.new()
-	_remove_button.text = "Remove"
-	_remove_button.tooltip_text = "Remove the selected enemy (Delete)"
+	_remove_button.text = RPGI18n.T("Remove")
+	_remove_button.tooltip_text = RPGI18n.T("Remove the selected enemy (Delete)")
 	_remove_button.pressed.connect(remove_selected)
 	bar.add_child(_remove_button)
 	var arrange := Button.new()
-	arrange.text = "Auto-arrange"
-	arrange.tooltip_text = "Spread the enemies evenly across the battle field"
+	arrange.text = RPGI18n.T("Auto-arrange")
+	arrange.tooltip_text = RPGI18n.T("Spread the enemies evenly across the battle field")
 	arrange.pressed.connect(auto_arrange)
 	bar.add_child(arrange)
 	var auto := Button.new()
-	auto.text = "Autoname"
-	auto.tooltip_text = "Name the group after its enemies, e.g. \"Slime x2, Goblin\""
+	auto.text = RPGI18n.T("Autoname")
+	auto.tooltip_text = RPGI18n.T("Name the group after its enemies, e.g. \"Slime x2, Goblin\"")
 	auto.pressed.connect(func(): autoname_requested.emit(autoname(members, data)))
 	bar.add_child(auto)
 	var bl := Label.new()
-	bl.text = "  Backdrop:"
+	bl.text = RPGI18n.T("  Backdrop:")
 	bar.add_child(bl)
 	_bg_pick = OptionButton.new()
-	_bg_pick.tooltip_text = "Only for this preview. The battle uses the map's battle background."
-	_bg_pick.add_item("(default sky)")
+	_bg_pick.tooltip_text = RPGI18n.T("Only for this preview. The battle uses the map's battle background.")
+	_bg_pick.add_item(RPGI18n.T("(default sky)"))
 	_bg_pick.set_item_metadata(0, "")
 	for n in RPGResourcePicker.list_names("backdrop"):
 		_bg_pick.add_item(str(n))
@@ -346,17 +346,17 @@ func _update_info() -> void:
 	if _remove_button != null:
 		_remove_button.disabled = selected < 0
 	if members.is_empty():
-		_info.text = "No enemies yet: choose one and press + Add enemy."
+		_info.text = RPGI18n.T("No enemies yet: choose one and press + Add enemy.")
 		return
 	if selected >= 0 and selected < members.size():
 		var m: Variant = members[selected]
 		var c := _center(selected)
-		var later := " (appears later)" if m is Dictionary and bool(m.get("hidden", false)) else ""
+		var later := RPGI18n.T(" (appears later)") if m is Dictionary and bool(m.get("hidden", false)) else ""
 		if later == "" and m is Dictionary and float(m.get("appear_chance", 100)) < 100.0:
-			later = " (%d%% chance)" % int(clampf(float(m.appear_chance), 0.0, 100.0))
-		_info.text = "#%d %s at %d, %d%s. Drag to move, arrow keys nudge, Delete removes." % [selected + 1, str(_enemy(selected).get("name", m.get("enemy", "?") if m is Dictionary else "?")), int(c.x), int(c.y), later]
+			later = RPGI18n.TF(" (%d%% chance)", [int(clampf(float(m.appear_chance), 0.0, 100.0))])
+		_info.text = RPGI18n.TF("#%d %s at %d, %d%s. Drag to move, arrow keys nudge, Delete removes.", [selected + 1, str(_enemy(selected).get("name", m.get("enemy", "?") if m is Dictionary else "?")), int(c.x), int(c.y), later])
 	else:
-		_info.text = "Click an enemy to select it, drag to move it. Positions are the enemy's centre on the 320x240 battle screen."
+		_info.text = RPGI18n.T("Click an enemy to select it, drag to move it. Positions are the enemy's centre on the 320x240 battle screen.")
 
 
 func _draw_canvas() -> void:
@@ -406,7 +406,7 @@ func _draw_canvas() -> void:
 		var p := Vector2(r.position.x * SCALE + 2, (r.position.y + r.size.y) * SCALE + 13)
 		canvas.draw_string_outline(font, p, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(0, 0, 0, 0.8))
 		canvas.draw_string(font, p, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.9, 0.2) if i == selected else Color.WHITE)
-	canvas.draw_string(font, Vector2(8, FIELD_H * SCALE + 20), "Party windows", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.4))
+	canvas.draw_string(font, Vector2(8, FIELD_H * SCALE + 20), RPGI18n.T("Party windows"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.4))
 
 
 func _canvas_input(ev: InputEvent) -> void:

@@ -19,9 +19,8 @@ static func descriptor() -> Dictionary:
 func summary(args: Dictionary) -> String:
 	var parts := []
 	for s in args.get("steps", []):
-		for k in s:
-			parts.append("%s %s" % [k, s[k]])
-	return "Move Route: %s: %s" % [args.get("target", "player"), ", ".join(parts).left(70)]
+		parts.append(RPGCommand.describe_route_step(s))
+	return "Move Route: %s: %s" % [RPGI18n.T(str(args.get("target", "player"))), ", ".join(PackedStringArray(parts)).left(70)]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

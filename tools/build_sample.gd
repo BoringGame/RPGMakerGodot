@@ -140,7 +140,7 @@ static func say(text: String, face := -1, speaker := "") -> Dictionary:
 
 
 static func transfer_event(id: String, pos: Vector2i, to_map: String, to: Vector2i, facing: String) -> Dictionary:
-	return ev(id, "Transfer", pos, [page(null, "player_touch", [
+	return ev(id, "传送", pos, [page(null, "player_touch", [
 		{"type": "play_sound", "sound": {"role": "step"}},
 		{"type": "transfer_player", "to": {"map": to_map, "position": [to.x, to.y]}, "facing": facing, "fade": "black"},
 	], {"priority": "below"})])
@@ -160,7 +160,7 @@ static func door_event(id: String, pos: Vector2i, to_map: String, to: Vector2i, 
 	if not locked_pages.is_empty():
 		open_page["conditions"] = [{"kind": "item", "id": "house_key"}]
 	pages.append(open_page)
-	return ev(id, "Door", pos, pages)
+	return ev(id, "门", pos, pages)
 
 
 static func treasure_event(id: String, pos: Vector2i, give: Dictionary, label: String) -> Dictionary:
@@ -175,18 +175,18 @@ static func treasure_event(id: String, pos: Vector2i, give: Dictionary, label: S
 		"conditions": [{"kind": "self_switch", "id": "A"}],
 		"options": {"walk_anim": false, "step_anim": false, "direction_fix": true, "through": false},
 	})
-	return ev(id, "Treasure", pos, [closed, opened])
+	return ev(id, "宝箱", pos, [closed, opened])
 
 
 static func sign_event(id: String, pos: Vector2i, text: String) -> Dictionary:
-	return ev(id, "Sign", pos, [page({"sheet": "objects", "index": 2, "facing": "down"}, "action_button", [{"type": "show_text", "text": text}], {"options": {"walk_anim": false, "step_anim": false, "direction_fix": true, "through": false}})])
+	return ev(id, "告示牌", pos, [page({"sheet": "objects", "index": 2, "facing": "down"}, "action_button", [{"type": "show_text", "text": text}], {"options": {"walk_anim": false, "step_anim": false, "direction_fix": true, "through": false}})])
 
 
 static func inn_event(id: String, pos: Vector2i, price: int) -> Dictionary:
-	return ev(id, "Inn", pos, [page(npc(4), "action_button", [
-		{"type": "show_text", "gold_window": true, "name": "Innkeeper", "face": {"sheet": "hero_face", "index": 4}, "text": "Welcome! A night's stay is %d gold. Would you like to rest?" % price},
+	return ev(id, "旅店", pos, [page(npc(4), "action_button", [
+		{"type": "show_text", "gold_window": true, "name": "旅店老板", "face": {"sheet": "hero_face", "index": 4}, "text": "欢迎光临！住一晚需要 %d 金币。要休息吗？" % price},
 		{"type": "show_choices", "choices": [
-			{"label": "Yes", "then": [
+			{"label": "是", "then": [
 				{"type": "if", "condition": {"kind": "gold", "op": ">=", "value": price}, "then": [
 					{"type": "change_gold", "operation": "decrease", "amount": price},
 					{"type": "fade_out"},
@@ -194,17 +194,17 @@ static func inn_event(id: String, pos: Vector2i, price: int) -> Dictionary:
 					{"type": "wait", "seconds": 3},
 					{"type": "recover_all", "target": "party"},
 					{"type": "fade_in"},
-					{"type": "show_text", "text": "Good morning! Safe travels."},
-				], "else": [{"type": "show_text", "text": "Sorry, you don't have enough gold."}]},
+					{"type": "show_text", "text": "早上好！一路平安。"},
+				], "else": [{"type": "show_text", "text": "抱歉，你的金币不够。"}]},
 			]},
-			{"label": "No", "then": [{"type": "show_text", "text": "Please come again."}]},
+			{"label": "否", "then": [{"type": "show_text", "text": "欢迎下次再来。"}]},
 		]},
 	])])
 
 
 static func shop_event(id: String, pos: Vector2i, goods: Array) -> Dictionary:
-	return ev(id, "Shop", pos, [page(npc(3), "action_button", [
-		{"type": "show_text", "name": "Shopkeeper", "face": {"sheet": "hero_face", "index": 3}, "text": "Welcome! Take a look."},
+	return ev(id, "商店", pos, [page(npc(3), "action_button", [
+		{"type": "show_text", "name": "店主", "face": {"sheet": "hero_face", "index": 3}, "text": "欢迎光临！随便看看。"},
 		{"type": "shop", "goods": goods, "buy_only": false},
 	])])
 
@@ -212,7 +212,7 @@ static func shop_event(id: String, pos: Vector2i, goods: Array) -> Dictionary:
 # --- maps -----------------------------------------------------------------------------------------------------
 
 func _town() -> void:
-	var m := _new_map("town", "Town", "Riverside Village", 30, 22)
+	var m := _new_map("town", "城镇", "河岸镇", 30, 22)
 	rect(m, Rect2i(0, 0, 30, 22), "terrain_0")
 	rect(m, Rect2i(2, 10, 28, 2), "terrain_1")
 	rect(m, Rect2i(14, 3, 2, 17), "terrain_1")
@@ -249,29 +249,29 @@ func _town() -> void:
 	put(m, Vector2i(27, 15), "upper_36")
 	put(m, Vector2i(20, 16), "upper_37")
 	var events := [
-		ev("elder", "Elder", Vector2i(7, 9), [
+		ev("elder", "长者", Vector2i(7, 9), [
 			page(npc(6), "autorun", [
-				say("Ah, you're finally awake! Welcome to Riverside, \\N[hero].", 6, "Elder"),
-				say("A goblin has been seen on the road east of the village.\\.\\. Would you look into it?", 6, "Elder"),
-				say("Here, take the key to my house. Rest there whenever you need.", 6, "Elder"),
+				say("啊，你终于醒了！欢迎来到河岸镇，\\N[hero]。", 6, "长者"),
+				say("村子东边的路上出现了哥布林……你能去查查吗？", 6, "长者"),
+				say("给，拿着我家的钥匙。需要时随时去休息。", 6, "长者"),
 				{"type": "play_sound", "sound": {"role": "decision"}},
 				{"type": "change_items", "item_kind": "items", "item": "house_key", "operation": "increase", "amount": 1},
-				say("\\C[4]Received the House Key!\\C[0]"),
+				say("\\C[4]获得了房屋钥匙！\\C[0]"),
 				{"type": "set_self_switch", "switch": "A", "value": true},
 			]),
 			page(npc(6), "action_button", [
 				{"type": "if", "condition": {"kind": "switch", "id": "goblin_defeated"}, "then": [
-					say("You drove off the goblin! The whole village thanks you, \\N[hero].", 6, "Elder"),
+					say("你赶走了哥布林！全村都感谢你，\\N[hero]。", 6, "长者"),
 				], "else": [
-					say("The goblin is somewhere on the eastern road. Buy potions at the shop first!", 6, "Elder"),
+					say("哥布林就在东边的路上。先在商店买点药水吧！", 6, "长者"),
 				]},
 			], {"conditions": [{"kind": "self_switch", "id": "A"}]}),
 		]),
 		door_event("elder_door", Vector2i(5, 5), "house_inside", Vector2i(5, 8), [
-			page({"sheet": "objects", "index": 0, "facing": "down"}, "action_button", [say("It's locked.")], {"options": {"walk_anim": false, "step_anim": false, "direction_fix": false, "through": false}}),
+			page({"sheet": "objects", "index": 0, "facing": "down"}, "action_button", [say("门锁着。")], {"options": {"walk_anim": false, "step_anim": false, "direction_fix": false, "through": false}}),
 		]),
-		treasure_event("garden_chest", Vector2i(7, 6), {"type": "change_items", "item_kind": "items", "item": "potion", "operation": "increase", "amount": 1}, "a Potion"),
-		sign_event("village_sign", Vector2i(13, 9), "Riverside Village\nEast: the Green Field road.\nWest: the elder's house."),
+		treasure_event("garden_chest", Vector2i(7, 6), {"type": "change_items", "item_kind": "items", "item": "potion", "operation": "increase", "amount": 1}, "治疗药水"),
+		sign_event("village_sign", Vector2i(13, 9), "河岸镇\n东边：通往绿野的路。\n西边：长者的家。"),
 		shop_event("shopkeeper", Vector2i(20, 6), [
 			{"kind": "items", "id": "potion", "price": null},
 			{"kind": "items", "id": "hi_potion", "price": null},
@@ -280,32 +280,32 @@ func _town() -> void:
 			{"kind": "armors", "id": "wooden_shield", "price": null},
 		]),
 		inn_event("innkeeper", Vector2i(23, 15), 20),
-		ev("villager", "Villager", Vector2i(10, 12), [page(npc(2), "action_button", [
-			say("Lovely weather today, isn't it?", 2, "Villager"),
-			say("They say the old pond is full of fish. Talk to the fisherman!", 2, "Villager"),
+		ev("villager", "村民", Vector2i(10, 12), [page(npc(2), "action_button", [
+			say("今天天气真好，不是吗？", 2, "村民"),
+			say("听说老池塘里全是鱼。去问问渔夫吧！", 2, "村民"),
 		], {"movement": {"type": "random", "speed": 2, "frequency": 2}})]),
-		ev("child", "Child", Vector2i(18, 14), [page(npc(7), "action_button", [
+		ev("child", "小孩", Vector2i(18, 14), [page(npc(7), "action_button", [
 			{"type": "set_variable", "id": "talks", "operation": "add", "value": 1},
 			{"type": "if", "condition": {"kind": "variable", "id": "talks", "op": ">=", "value": 3}, "then": [
-				say("You've talked to me \\V[talks] times! Are you bored?", 7, "Child"),
+				say("你已经和我聊了 \\V[talks] 次！不腻吗？", 7, "小孩"),
 				{"type": "show_balloon", "target": "this", "balloon": "music"},
 			], "else": [
-				say("Hi! I'm practising my sword moves!", 7, "Child"),
+				say("嗨！我在练习剑术！", 7, "小孩"),
 			]},
 		], {"movement": {"type": "random", "speed": 3, "frequency": 3}})]),
-		ev("fisherman", "Fisherman", Vector2i(9, 16), [page(npc(5, "left"), "action_button", [
-			say("Want to try fishing? Press OK when the float is in the green zone.", 5, "Fisherman"),
+		ev("fisherman", "渔夫", Vector2i(9, 16), [page(npc(5, "left"), "action_button", [
+			say("想试试钓鱼吗？浮标进入绿色区域时按确定。", 5, "渔夫"),
 			{"type": "show_choices", "choices": [
-				{"label": "Let's fish!", "then": [
-					{"type": "run_scene", "scene": "res://scenes/fishing/fishing.tscn", "args": {"rounds": 3, "speed": 1.0}, "result": "fish_caught", "on_cancel": [say("Come back any time.", 5, "Fisherman")]},
+				{"label": "来钓鱼！", "then": [
+					{"type": "run_scene", "scene": "res://scenes/fishing/fishing.tscn", "args": {"rounds": 3, "speed": 1.0}, "result": "fish_caught", "on_cancel": [say("随时欢迎再来。", 5, "渔夫")]},
 					{"type": "if", "condition": {"kind": "variable", "id": "fish_caught", "op": ">=", "value": 2}, "then": [
-						say("\\V[fish_caught] fish! Here, take this for your trouble.", 5, "Fisherman"),
+						say("钓到了 \\V[fish_caught] 条鱼！这些送给你，辛苦了。", 5, "渔夫"),
 						{"type": "change_items", "item_kind": "items", "item": "hi_potion", "operation": "increase", "amount": 1},
 					], "else": [
-						say("Only \\V[fish_caught]. Keep practising!", 5, "Fisherman"),
+						say("只钓到 \\V[fish_caught] 条。继续练习吧！", 5, "渔夫"),
 					]},
 				]},
-				{"label": "Not now", "then": []},
+				{"label": "以后再说", "then": []},
 			]},
 		], {"options": {"walk_anim": true, "step_anim": false, "direction_fix": false, "through": false}})]),
 		transfer_event("to_field_a", Vector2i(29, 10), "field", Vector2i(1, 10), "right"),
@@ -315,7 +315,7 @@ func _town() -> void:
 
 
 func _house() -> void:
-	var m := _new_map("house_inside", "Elder's house", "Elder's House", 12, 10, "town")
+	var m := _new_map("house_inside", "长者的家", "长者的家", 12, 10, "town")
 	rect(m, Rect2i(1, 2, 10, 7), "terrain_5")
 	rect(m, Rect2i(0, 0, 12, 1), "lower_12")
 	rect(m, Rect2i(0, 1, 12, 1), "lower_13")
@@ -339,27 +339,27 @@ func _house() -> void:
 	put(m, Vector2i(1, 7), "upper_30")
 	var events := [
 		transfer_event("exit", Vector2i(5, 9), "town", Vector2i(5, 6), "down"),
-		treasure_event("house_chest", Vector2i(2, 7), {"type": "change_gold", "operation": "increase", "amount": 100}, "100 gold"),
-		ev("bed", "Bed", Vector2i(9, 3), [page(null, "action_button", [
-			say("A soft bed. Rest a while?"),
+		treasure_event("house_chest", Vector2i(2, 7), {"type": "change_gold", "operation": "increase", "amount": 100}, "100 金币"),
+		ev("bed", "床", Vector2i(9, 3), [page(null, "action_button", [
+			say("松软的床。要休息一会儿吗？"),
 			{"type": "show_choices", "choices": [
-				{"label": "Sleep", "then": [
+				{"label": "睡觉", "then": [
 					{"type": "fade_out", "seconds": 1.0},
 					{"type": "play_jingle", "sound": {"role": "inn_rest"}, "wait": false},
 					{"type": "wait", "seconds": 1.5},
 					{"type": "recover_all", "target": "party"},
 					{"type": "fade_in", "seconds": 1.0},
-					say("You feel refreshed."),
+					say("你感到神清气爽。"),
 				]},
-				{"label": "Not now", "then": []},
+				{"label": "以后再说", "then": []},
 			]},
 		], {"priority": "below"})]),
-		ev("mira", "Mira", Vector2i(3, 5), [
+		ev("mira", "米拉", Vector2i(3, 5), [
 			page(npc(1), "action_button", [
-				say("I'm Mira, the elder's apprentice. You're going after the goblin? Then I'm coming too!", 1, "Mira"),
+				say("我是米拉，长者的学徒。你要去对付哥布林？那我也去！", 1, "米拉"),
 				{"type": "change_party", "actor": "mira", "operation": "add"},
 				{"type": "play_jingle", "sound": {"role": "level_up"}},
-				say("\\C[3]Mira joined the party!\\C[0]"),
+				say("\\C[3]米拉加入了队伍！\\C[0]"),
 				{"type": "erase_event"},
 			], {"movement": {"type": "random", "speed": 2, "frequency": 2}}),
 			page(null, "action_button", [], {"conditions": [{"kind": "actor", "id": "mira"}], "priority": "below"}),
@@ -369,7 +369,7 @@ func _house() -> void:
 
 
 func _field() -> void:
-	var m := _new_map("field", "Green Field", "Green Field", 32, 20)
+	var m := _new_map("field", "绿野", "绿野", 32, 20)
 	rect(m, Rect2i(0, 0, 32, 20), "terrain_0")
 	rect(m, Rect2i(2, 2, 12, 6), "terrain_6")
 	rect(m, Rect2i(0, 10, 26, 2), "terrain_1")
@@ -391,31 +391,31 @@ func _field() -> void:
 	var events := [
 		transfer_event("to_town_a", Vector2i(0, 10), "town", Vector2i(28, 10), "left"),
 		transfer_event("to_town_b", Vector2i(0, 11), "town", Vector2i(28, 11), "left"),
-		sign_event("field_sign", Vector2i(3, 9), "Green Field\nBats nest in the dark grass to the north."),
-		ev("goblin", "Goblin", Vector2i(26, 10), [
+		sign_event("field_sign", Vector2i(3, 9), "绿野\n北边的深草丛里栖息着蝙蝠。"),
+		ev("goblin", "哥布林", Vector2i(26, 10), [
 			page(npc(5, "left"), "event_touch", [
 				{"type": "shake_camera", "strength": 3.0, "seconds": 0.4, "wait": true},
-				say("Hah! Nobody passes the Goblin of the Green Field!", -1, "Goblin"),
+				say("哈哈！谁也别想通过绿野的哥布林！", -1, "哥布林"),
 				{"type": "battle", "troop": "goblin_boss", "can_escape": false, "can_lose": false, "result": "battle_outcome", "on_win": [
 					{"type": "set_switch", "id": "goblin_defeated", "value": "on"},
-					say("The goblin drops its stolen armour and runs away!"),
+					say("哥布林丢下偷来的盔甲逃走了！"),
 				]},
 			], {"movement": {"type": "approach", "speed": 2, "frequency": 2}}),
 			page(null, "action_button", [], {"conditions": [{"kind": "switch", "id": "goblin_defeated"}], "priority": "below"}),
 		]),
-		ev("boulder", "Heavy pot", Vector2i(14, 11), [
+		ev("boulder", "大陶罐", Vector2i(14, 11), [
 			page({"sheet": "objects", "index": 3, "facing": "down"}, "action_button", [
-				say("A huge pot blocks part of the road. Push it?"),
+				say("一只大陶罐挡住了部分道路。要推开它吗？"),
 				{"type": "roll_check", "actor": "leader", "stat": "str", "dc": 12, "result": "door_check"},
 				{"type": "if", "condition": {"kind": "variable", "id": "door_check", "op": "==", "value": true}, "then": [
 					{"type": "move_route", "target": "this", "wait": true, "skip_if_blocked": true, "steps": [{"step": "up"}]},
-					say("With a mighty shove, the pot slides aside!"),
+					say("用力一推，陶罐滑到了一边！"),
 					{"type": "set_self_switch", "switch": "A", "value": true},
 				], "else": [
-					say("It won't budge. (A strength check: try again!)"),
+					say("它纹丝不动。（力量检定：再试一次！）"),
 				]},
 			], {"options": {"walk_anim": false, "step_anim": false, "direction_fix": true, "through": false}}),
-			page({"sheet": "objects", "index": 3, "facing": "down"}, "action_button", [say("The pot is out of the way.")], {
+			page({"sheet": "objects", "index": 3, "facing": "down"}, "action_button", [say("陶罐已经挪开了。")], {
 				"conditions": [{"kind": "self_switch", "id": "A"}],
 				"options": {"walk_anim": false, "step_anim": false, "direction_fix": true, "through": false},
 			}),
@@ -435,12 +435,12 @@ func _common_events() -> void:
 	RPGJson.save_file(ROOT.path_join("common_events.json"), {
 		"schema_version": 1,
 		"common_events": [
-			{"id": "rain", "name": "Rain", "trigger": "parallel", "switch": "rain", "commands": [
+			{"id": "rain", "name": "雨天", "trigger": "parallel", "switch": "rain", "commands": [
 				{"type": "set_weather", "weather": "rain", "power": 6},
 				{"type": "tint_screen", "red": 80, "green": 85, "blue": 100, "seconds": 1.0, "wait": true},
 				{"type": "wait", "seconds": 5},
 			]},
-			{"id": "full_heal", "name": "Full heal", "trigger": "none", "switch": "", "commands": [
+			{"id": "full_heal", "name": "完全治愈", "trigger": "none", "switch": "", "commands": [
 				{"type": "play_sound", "sound": {"role": "heal"}},
 				{"type": "recover_all", "target": "party"},
 			]},

@@ -15,7 +15,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Transfer Player: %s%s" % [RPGCommand.describe_location(args.get("to")), (", face " + str(args.facing)) if str(args.get("facing", "keep")) != "keep" else ""]
+	return "Transfer Player: %s%s" % [RPGCommand.describe_location(args.get("to")), RPGI18n.TF(", face %s", [RPGI18n.T(str(args.facing))]) if str(args.get("facing", "keep")) != "keep" else ""]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

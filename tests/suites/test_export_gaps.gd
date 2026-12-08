@@ -485,7 +485,7 @@ func test_x16_name_input_hint_follows_the_device() -> void:
 	assert_true(node._hint.text.begins_with("Z/Enter"), node._hint.text)
 	env.rpg.last_device = "pad"
 	await frames(1)
-	assert_eq(node._hint.text, "A: choose   B: delete")
+	assert_eq(node._hint.text, "A：选择   B：删除")
 	var b := InputEventJoypadButton.new()
 	b.button_index = JOY_BUTTON_A
 	b.pressed = true

@@ -31,7 +31,7 @@ func rebuild(p_data: RPGProjectData, selected := "") -> void:
 	var favs: Array = data.map_index.get("favourites", [])
 	if not favs.is_empty():
 		var fav_root := create_item(root)
-		fav_root.set_text(0, "★ Favourites")
+		fav_root.set_text(0, RPGI18n.T("★ Favourites"))
 		fav_root.set_selectable(0, false)
 		fav_root.set_custom_color(0, Color(1, 0.85, 0.4))
 		for id in favs:
@@ -108,29 +108,33 @@ func _gui_input(event: InputEvent) -> void:
 ## The map tree's context menu for `id` ("" = the project row / empty space).
 func open_menu(id: String, at := Vector2(-1, -1)) -> PopupMenu:
 	var menu := PopupMenu.new()
-	menu.add_item("New map...", 0)
-	menu.add_item("New image-backed map...", 10)
+	menu.add_item(RPGI18n.T("New map..."), 0)
+	menu.add_item(RPGI18n.T("New image-backed map..."), 10)
 	menu.set_item_tooltip(menu.get_item_index(10), "A map drawn from one picture you made in a paint program; you paint where characters can walk")
 	if id != "":
-		menu.add_item("Properties...", 1)
+		menu.add_item(RPGI18n.T("Properties..."), 1)
 		menu.add_separator()
-		menu.add_item("Copy", 2)
-		menu.add_item("Paste", 3)
-		menu.add_item("Delete", 4)
+		menu.add_item(RPGI18n.T("Copy"), 2)
+		menu.add_item(RPGI18n.T("Paste"), 3)
+		menu.add_item(RPGI18n.T("Delete"), 4)
 		menu.add_separator()
 		var favs: Array = data.map_index.get("favourites", [])
-		menu.add_item("Remove from favourites" if favs.has(id) else "Add to favourites", 5)
-		menu.add_item("Set as starting map (top-left free cell)", 6)
+		menu.add_item(RPGI18n.T("Remove from favourites") if favs.has(id) else RPGI18n.T("Add to favourites"), 5)
+		menu.add_item(RPGI18n.T("Set as starting map (top-left free cell)"), 6)
 		menu.add_separator()
-		menu.add_item("Shift contents...", 7)
-		menu.add_item("Generate dungeon...", 9)
+		menu.add_item(RPGI18n.T("Shift contents..."), 7)
+		menu.add_item(RPGI18n.T("Generate dungeon..."), 9)
 	else:
-		menu.add_item("Paste", 3)
-	menu.add_item("Load sample map...", 8)
+		menu.add_item(RPGI18n.T("Paste"), 3)
+	menu.add_item(RPGI18n.T("Load sample map..."), 8)
 	menu.id_pressed.connect(func(action_id: int):
 		var names := {0: "new", 1: "properties", 2: "copy", 3: "paste", 4: "delete", 5: "favourite", 6: "start_here", 7: "shift", 8: "sample", 9: "dungeon", 10: "new_image"}
 		map_action.emit(names.get(action_id, ""), id)
 		menu.queue_free())
+	for i in menu.item_count:
+		menu.set_item_text(i, RPGI18n.T(menu.get_item_text(i)))
+		if menu.get_item_tooltip(i) != "":
+			menu.set_item_tooltip(i, RPGI18n.T(menu.get_item_tooltip(i)))
 	menu.close_requested.connect(menu.queue_free)
 	menu.popup_hide.connect(menu.queue_free)
 	if at.x >= 0:

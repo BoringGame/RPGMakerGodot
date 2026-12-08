@@ -62,14 +62,14 @@ static func compile(text: String) -> Dictionary:
 ## Evaluates a compiled AST. `env` keys: a, b, v, s (Dictionaries) and rng (RPGRandom).
 static func evaluate(ast: Dictionary, env: Dictionary) -> Dictionary:
 	if ast.is_empty():
-		return {"ok": false, "value": null, "error": "formula was not compiled"}
+		return {"ok": false, "value": null, "error": RPGI18n.T("formula was not compiled")}
 	var e := _Eval.new()
 	e.env = env
 	var value: Variant = e.ev(ast)
 	if e.error != "":
 		return {"ok": false, "value": null, "error": e.error}
 	if not (_is_num(value) or value is bool):
-		return {"ok": false, "value": null, "error": "formula result must be a number or true/false, got %s" % _type_name(value)}
+		return {"ok": false, "value": null, "error": RPGI18n.TF("formula result must be a number or true/false, got %s", [_type_name(value)])}
 	return {"ok": true, "value": value, "error": ""}
 
 
@@ -77,7 +77,7 @@ static func evaluate(ast: Dictionary, env: Dictionary) -> Dictionary:
 static func evaluate_text(text: String, env: Dictionary) -> Dictionary:
 	var c := compile(text)
 	if not c.ok:
-		return {"ok": false, "value": null, "error": "column %d: %s" % [c.column, c.error]}
+		return {"ok": false, "value": null, "error": RPGI18n.TF("column %d: %s", [c.column, c.error])}
 	return evaluate(c.ast, env)
 
 
@@ -166,7 +166,7 @@ static func roll_dice(text: String, rng: RPGRandom) -> Dictionary:
 	if not d.ok:
 		return {"ok": false, "value": 0, "naturals": [], "error": d.error}
 	if rng == null:
-		return {"ok": false, "value": 0, "naturals": [], "error": "rolling dice needs a random number generator"}
+		return {"ok": false, "value": 0, "naturals": [], "error": RPGI18n.T("rolling dice needs a random number generator")}
 	var r := roll_parsed(d, rng)
 	return {"ok": true, "value": r.total, "naturals": r.naturals, "error": ""}
 
@@ -198,9 +198,9 @@ static func _tokenize(text: String) -> Dictionary:
 					i += 1
 			var num_text := text.substr(start, i - start)
 			if i < n and (_is_ident_start(text[i])):
-				return {"ok": false, "error": "unexpected '%s' after number %s" % [text[i], num_text], "column": i + 1}
+				return {"ok": false, "error": RPGI18n.TF("unexpected '%s' after number %s", [text[i], num_text]), "column": i + 1}
 			if num_text.length() > 15:
-				return {"ok": false, "error": "number %s is too long" % num_text, "column": col}
+				return {"ok": false, "error": RPGI18n.TF("number %s is too long", [num_text]), "column": col}
 			toks.append({"t": "num", "v": num_text.to_float() if is_float else num_text.to_int(), "c": col})
 			continue
 		if _is_ident_start(ch):
@@ -216,10 +216,10 @@ static func _tokenize(text: String) -> Dictionary:
 			var start3 := i
 			while i < n and text[i] != quote:
 				if text[i] == "\\":
-					return {"ok": false, "error": "backslashes are not allowed in strings", "column": i + 1}
+					return {"ok": false, "error": RPGI18n.T("backslashes are not allowed in strings"), "column": i + 1}
 				i += 1
 			if i >= n:
-				return {"ok": false, "error": "string is not closed (missing %s)" % quote, "column": col}
+				return {"ok": false, "error": RPGI18n.TF("string is not closed (missing %s)", [quote]), "column": col}
 			toks.append({"t": "str", "v": text.substr(start3, i - start3), "c": col})
 			i += 1
 			continue
@@ -234,12 +234,12 @@ static func _tokenize(text: String) -> Dictionary:
 			i += 1
 			continue
 		if ch == "=":
-			return {"ok": false, "error": "use == to compare ('=' assigns, which formulas cannot do)", "column": col}
+			return {"ok": false, "error": RPGI18n.T("use == to compare ('=' assigns, which formulas cannot do)"), "column": col}
 		if ch in ["+", "-", "*", "/", "%", "(", ")", ",", ".", "?", ":", "<", ">"]:
 			toks.append({"t": "op", "v": ch, "c": col})
 			i += 1
 			continue
-		return {"ok": false, "error": "character '%s' is not allowed" % ch, "column": col}
+		return {"ok": false, "error": RPGI18n.TF("character '%s' is not allowed", [ch]), "column": col}
 	toks.append({"t": "eof", "v": "", "c": n + 1})
 	return {"ok": true, "tokens": toks}
 
@@ -258,9 +258,9 @@ static func _is_ident_start(ch: String) -> bool:
 
 static func _compile_uncached(text: String) -> Dictionary:
 	if text.strip_edges() == "":
-		return {"ok": false, "ast": {}, "error": "formula is empty", "column": 1}
+		return {"ok": false, "ast": {}, "error": RPGI18n.T("formula is empty"), "column": 1}
 	if text.length() > MAX_LENGTH:
-		return {"ok": false, "ast": {}, "error": "formula is longer than %d characters" % MAX_LENGTH, "column": 1}
+		return {"ok": false, "ast": {}, "error": RPGI18n.TF("formula is longer than %d characters", [MAX_LENGTH]), "column": 1}
 	var tk := _tokenize(text)
 	if not tk.ok:
 		return {"ok": false, "ast": {}, "error": tk.error, "column": tk.column}

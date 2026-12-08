@@ -1,115 +1,115 @@
-# Lesson 6: The database
+# 第 6 课：数据库
 
-The **Database** tab holds everything that isn't a map: the heroes, their classes and skills, items and equipment, monsters, states, and the game's settings. In this lesson you add a new hero, a healing item, a sword and a spell, and you change the starting party.
+**数据库**标签页存放所有不是地图的东西：主角、他们的职业与技能、物品与装备、怪物、状态，以及游戏的各种设置。这一课我们加一个新主角、一件治疗物品、一把剑和一个法术，并修改初始队伍。
 
-Press **F8** on the RPG tab, or click **Database** at the top of Godot's window.
+在 RPG 标签页按 **F8**，或点击 Godot 窗口顶部的 **Database**。
 
-![The Database tab](images/editor_database.png)
+![数据库标签页](images/editor_database.png)
 
-## How every tab works
+## 每个标签页的通用操作
 
-- The list on the left, with a search box. Each record shows as `id — Name`.
-- **New**, **Duplicate**, **Copy**, **Paste**, **Delete**, the ▲ ▼ arrows to reorder, and **Rename ID…** under the list.
-- The record's fields on the right, with a preview of its pictures.
-- **Save** saves this tab; **Save all** (top left) saves every changed tab.
-- **Check project** lists mistakes, such as a reference to a record that doesn't exist.
+- 左侧列表带搜索框，每条记录显示为 `id — 名称`。
+- 列表下方的 **新建**、**复制副本**、**复制**、**粘贴**、**删除**、▲ ▼ 排序箭头，以及 **重命名 ID…**。
+- 右侧是记录的字段，并带图片预览。
+- **保存** 保存当前标签页；**全部保存**（左上）保存所有改动过的标签页。
+- **检查项目** 会列出错误，比如引用了不存在的记录。
 
-IDs are names (`potion`, `bronze_sword`), which makes events easy to read. **Rename ID…** updates every place in the project that uses the ID. A deleted record's ID is retired and never reused, so old saves and events can't suddenly point at something else.
+ID 是名字（`potion`、`bronze_sword`），这样事件读起来更容易。**重命名 ID…** 会更新项目里所有引用该 ID 的地方。被删除记录的 ID 会退役且永不复用，因此旧存档和事件不会突然指向别的东西。
 
-The stats you see (HP, SP, Strength…) come from the project's **rule system**. The starter project uses *Classic*. See [Rule systems](Rule-Systems.md) for the VX Ace style and OSR systems.
+你看到的数值（HP、SP、力量…）来自项目的**规则系统**。初始项目使用 *Classic*。VX Ace 风格与 OSR 系统见[规则系统](Rule-Systems.md)。
 
-## The tabs
+## 各个标签页
 
-| Tab | What it holds |
+| 标签页 | 内容 |
 | --- | --- |
-| **Actors** | The heroes: name, nickname, description, class, starting and max level, walk sprite, face, battler and side-view battler, starting equipment, extra skills, stat bonuses, battle commands, traits |
-| **Classes** | EXP curve, stat growth (per level, or a curve with a graph), skills learned at each level, which weapon and armour types can be equipped, battle commands, traits |
-| **Skills** | Icon, skill type, required weapon (VX Ace/MV: the skill needs one of these weapon types equipped), cost, target, where it can be used, damage type, element (one from Types, or *Normal Attack* for the weapon's), damage formula, hit %, variance, criticals, speed, repeats, TP gain (VX Ace/MV), animation, battle message, effects |
-| **Items** | Icon, price, consumed or not, key item, target, where it can be used, damage type (with the element, formula, variance and criticals a skill has), hit %, hit type, speed, repeats, animation, effects |
-| **Weapons**, **Armour** | Icon, type (and slot for armour), price, stat changes, animation (weapons), traits |
-| **Enemies** | Battler picture and hue, level, stats, EXP, gold, item drops, action patterns, traits |
-| **Enemy groups** | Which enemies appear and where, can escape, battle view and system, battle events ([Lesson 7](Lesson-7-Battles.md)) |
-| **States** | Poison, sleep and friends: icon, priority, restriction, how long they last, damage each turn, removal by walking or damage, messages, traits |
-| **Animations** | Battle animations: a sprite sheet cut into frames, flashes and sounds |
-| **Tilesets** | The tile sheets and autotiles of each tileset, and passability |
-| **Common events** | [Lesson 5](Lesson-5-Cutscenes-and-Common-Events.md) |
-| **Switches and variables** | Their labels, folders, descriptions; variable types and starting values |
-| **System** | Title, currency, starting gold, party, position and items, music, window style, icons, auto-save, battle settings, vehicles |
-| **Types** | Lists of names: elements, skill types, weapon and armour types |
-| **Terms** | The words the game uses on its screens (*Attack*, *Items*, *Level*…), for renaming or translating |
+| **角色** | 主角：名字、昵称、描述、职业、初始与最高等级、行走图、头像、战斗图与侧视战斗图、初始装备、额外技能、数值加成、战斗指令、特性 |
+| **职业** | 经验曲线、数值成长（每级固定值，或用曲线与图表）、各等级习得的技能、可装备的武器与防具类型、战斗指令、特性 |
+| **技能** | 图标、技能类型、所需武器（VX Ace/MV：该技能需要装备其中一种武器类型）、消耗、目标、可用场合、伤害类型、属性（从“类型”中选一个，或选 *普通攻击* 表示使用武器的属性）、伤害公式、命中率、分散度、会心、速度、重复次数、TP 获得（VX Ace/MV）、动画、战斗消息、效果 |
+| **物品** | 图标、价格、是否消耗、重要物品、目标、可用场合、伤害类型（连同技能一样的属性、公式、分散度与会心）、命中率、命中类型、速度、重复次数、动画、效果 |
+| **武器**、**防具** | 图标、类型（防具还有装备栏）、价格、数值变化、动画（武器）、特性 |
+| **敌人** | 战斗图与色相、等级、数值、经验、金钱、掉落物品、行动模式、特性 |
+| **敌群** | 出现哪些敌人、出现在哪、可否逃跑、战斗视角与系统、战斗事件（[第 7 课](Lesson-7-Battles.md)） |
+| **状态** | 中毒、睡眠之类：图标、优先级、行动限制、持续时长、每回合伤害、靠走路或受伤解除、消息、特性 |
+| **动画** | 战斗动画：一张切分成帧的精灵图、闪烁与音效 |
+| **图块集** | 每个图块集的图块图与自动图块，以及通行性 |
+| **公共事件** | [第 5 课](Lesson-5-Cutscenes-and-Common-Events.md) |
+| **开关与变量** | 它们的标签、分组、描述；变量类型与初始值 |
+| **系统** | 标题、货币、初始金钱、队伍、起始位置与物品、音乐、窗口样式、图标、自动存档、战斗设置、载具 |
+| **类型** | 名称列表：属性、技能类型、武器与防具类型 |
+| **术语** | 游戏界面用到的字词（*攻击*、*物品*、*等级*…），用于改名或翻译 |
 
-## 1. A new hero
+## 1. 一个新主角
 
-1. On **Actors**, press **New**. Type the ID `bram` and the name `Bram`.
-2. **Class**: pick *Warrior* (or another class).
-3. **Walk sprite** and **Sprite #**: choose a character from a sheet. **Face** and **Face #**: a face for the message box and menus.
-4. **Starting equipment**: choose a weapon and body armour.
-5. Press **Save**.
+1. 在**角色**页点 **新建**。ID 输入 `bram`，名字输入 `布拉姆`。
+2. **职业**：选 *战士*（或其他职业）。
+3. **行走图** 与 **精灵 #**：从图集中挑一个角色。**头像** 与 **头像 #**：用于对话框和菜单的头像。
+4. **初始装备**：选一把武器和一件身体防具。
+5. 点 **保存**。
 
-To make Bram join during the game, an event uses **Change Party Member** (*Add*, `bram`). To have Bram from the start, open **System** and add him to **Starting party**.
+要让布拉姆在游戏中途加入，用事件里的 **队伍成员操作**（*加入*，`bram`）。想让布拉姆一开始就在队里，打开**系统**页，把他加进 **初始队伍**。
 
-## 2. Classes and levels
+## 2. 职业与等级
 
-![Database > Classes](images/editor_db_classes.png)
+![数据库 > 职业](images/editor_db_classes.png)
 
-A class decides how its actors grow. Each stat is either **Per level** (a number added each level) or a **Curve** (the value at level 1, the value at level 99, and a shape), drawn as a graph. **Skills learned** lists a skill and the level it's learned at.
+职业决定角色如何成长。每一项数值要么是**每级固定**（每升一级加一个固定值），要么是一条**曲线**（1 级时的值、99 级时的值，以及形状），以图表形式绘制。**习得技能** 列出技能及其习得等级。
 
-**Battle commands** (on both this tab and Actors) decides the menu the actor gets in battle ([Lesson 7](Lesson-7-Battles.md)). Blank means the default — Attack, Skill, Guard, Item — or, under VX Ace style rules when the class grants skill types with *Add Skill Type* traits, Attack, one command per skill type, Guard, Item. A **Skill type** command lists only that type's skills, labelled from Types > Skill types. **Row** (2003) adds a command that swaps the actor between the front and back rows: the rule system's row rates scale physical damage dealt and taken from the back row (magic is unaffected). **Event** is 2003's *Link to Event* — a menu entry with its own id and label that counts as the actor's command that turn, so the enemy group's battle events can answer it with a *Command used* condition.
+**战斗指令**（本页和角色页都有）决定角色在战斗中看到的菜单（[第 7 课](Lesson-7-Battles.md)）。留空表示使用默认值——攻击、技能、防御、物品——或者在 VX Ace 风格规则下、职业通过 *添加技能类型* 特性授予技能类型时，为攻击、每种技能类型一条指令、防御、物品。**技能类型** 指令只列出该类型的技能，名称取自 类型 > 技能类型。**队列**（2003）增加一条在前后排之间切换角色的指令：规则系统的队列倍率会缩放后排造成与承受的物理伤害（魔法不受影响）。**事件** 指 2003 的 *链接事件*——一个带自己的 id 与名称的菜单项，视作该角色当回合的指令，因此敌群的战斗事件可以用 *使用指令* 条件来响应它。
 
-## 3. A healing item
+## 3. 一件治疗物品
 
-1. On **Items**, select `potion` and press **Duplicate**. Rename the ID to `mega_potion` and the name to `Mega Potion`.
-2. **Icon**: click the box to open the icon sheet; type `potion` in its search to find the potions.
-3. **Price**: 150. **Consumed when used**: on. **Target**: one ally. **Usable**: always (menu and battle).
-4. **Effects**: change the *recover* effect to a bigger amount.
+1. 在**物品**页选中 `potion`，点 **复制副本**。把 ID 改成 `mega_potion`，名称改成 `大恢复药`。
+2. **图标**：点方框打开图标图集；在搜索框里输入 `potion` 就能找到药水。
+3. **价格**：150。**使用时消耗**：开。**目标**：我方单体。**可用场合**：随时（菜单和战斗）。
+4. **效果**：把*恢复*效果的数值调大。
 
-Effects can recover HP or SP, deal damage, add or remove a state, raise a stat permanently (*grow*), teach a skill, grant TP (*Gain TP*), make the target leave the battle (*Special Effect: Escape* — whoever it hits is out of the fight, alone), or run a **common event**.
+效果可以是恢复 HP 或 SP、造成伤害、添加或移除状态、永久提升某项数值（*成长*）、教会技能、给予 TP（*获得 TP*）、让目标脱离战斗（*特殊效果：逃跑*——被命中的那个独自退出战斗），或运行一个**公共事件**。
 
-## 4. A spell
+## 4. 一个法术
 
-![Database > Skills](images/editor_db_skills.png)
+![数据库 > 技能](images/editor_db_skills.png)
 
-1. On **Skills**, press **New**: `firebolt`, *Firebolt*.
-2. **Skill type**: Magic. **Cost**: 6 SP. **Target**: one enemy. **Element**: fire.
-3. **Damage type**: *damage* (the others are *none*, *recover* and *drain*; a drain takes HP or MP from the target, at most what it has left, and gives it to the user), **Affects**: HP. **Damage formula**: for example `a.int * 2 + 30 - b.mdef / 2`, where `a` is the user and `b` the target (the sample's *Fire* skill uses `a.int * 2 + 12 - b.mdef / 2`). Formulas use a small, safe expression language; they can't run arbitrary code.
-4. **Battle animation**: an animation, or one of the built-in effects (slash, fire, ice, thunder, heal, hit).
-5. Add the skill to a class's **Skills learned** at level 3.
+1. 在**技能**页点 **新建**：`firebolt`，*火焰箭*。
+2. **技能类型**：魔法。**消耗**：6 SP。**目标**：敌方单体。**属性**：火。
+3. **伤害类型**：*伤害*（其他选项是 *无*、*恢复* 和 *吸收*；吸收会从目标身上抽取 HP 或 MP，最多抽走它剩余的量，并交给使用者），**影响**：HP。**伤害公式**：例如 `a.int * 2 + 30 - b.mdef / 2`，其中 `a` 是使用者、`b` 是目标（示例中的 *火焰* 技能用的是 `a.int * 2 + 12 - b.mdef / 2`）。公式使用一套小而安全的表达式语言，无法执行任意代码。
+4. **战斗动画**：选一个动画，或用内置效果（斩击、火焰、冰、雷、治疗、打击）。
+5. 把该技能加到某职业 **习得技能** 的 3 级处。
 
-**Target** goes further than one/all: *N random enemies* (MV's multi-hit random scope — each of the 1-4 hits re-picks whoever is still standing, so one enemy can be struck twice), the *(dead or alive)* ally scopes that reach a fallen friend (a revive item), and *Everyone*, both sides at once. To make a revive item, give it the target *One dead ally*: under the VX Ace rules a **Recover** effect on HP is enough (the ally rises with that HP); under the Classic rules put **Remove State**: Knockout first and the recovery after it.
+**目标** 不止“单体/全体”：还有 *随机 N 个敌人*（MV 的多段随机范围——1 到 4 段中每一段都会重新挑还站着的目标，所以同一个敌人可能被打两次）、能触及倒下同伴的 *（死亡或存活）* 类友方范围（复活道具），以及 *全体*（同时包括双方）。要做复活道具，把目标设为 *死亡友方单体*：VX Ace 规则下 **恢复** HP 效果就够（同伴带着这些 HP 站起来）；Classic 规则下要先 **移除状态**：战斗不能，再执行恢复。
 
-## 5. Icons
+## 5. 图标
 
-The starter icon sheet has 192 icons drawn for the kit (CC0): potions, swords, shields, armour, rings, books, element and state symbols. Records pick one with the **Icon** field: a grid of the sheet you can search by name. Menus, the shop, battle lists and the `\I[n]` message code draw them.
+初始图标图集有 192 个为工具包绘制的图标（CC0）：药水、剑、盾、防具、戒指、书、属性与状态符号。记录通过 **图标** 字段挑选：一个可按名称搜索的图集网格。菜单、商店、战斗列表以及 `\I[n]` 消息代码都会绘制它们。
 
-![The starter icons](images/iconset_preview.png)
+![初始图标](images/iconset_preview.png)
 
-*System > Icon sheet* switches to another sheet laid out like RPG Maker's IconSet (for example one you imported); *System > Show icons* off hides icons everywhere.
+*系统 > 图标图集* 可以切换到另一种按 RPG Maker IconSet 布局的图集（例如你导入的）；关掉 *系统 > 显示图标* 就会在所有地方隐藏图标。
 
-## 6. States
+## 6. 状态
 
-States work in battle and on the map:
+状态在战斗中和地图上都有效：
 
-- **Lasts** a number of turns (between *At least* and *At most*), may be **removed at battle end**, and has a **chance removed by damage**.
-- **Damage each turn**: a share of HP or SP, plus a fixed amount, which may or may not knock out.
-- **Removed by walking** after a number of steps on foot.
-- **Change while walking** (RPG Maker 2000 style): HP or SP damage or recovery every N steps.
+- **持续** 若干回合（在 *至少* 与 *至多* 之间），可以 **战斗结束时移除**，并有 **受到伤害时解除的概率**。
+- **每回合伤害**：HP 或 SP 的一定比例，加上一个固定值，可能击倒也可能不击倒。
+- **行走解除**：步行若干步后解除。
+- **行走时变化**（RPG Maker 2000 风格）：每 N 步造成或恢复 HP/SP。
 
-*System > Knockout by slip damage* (off by default) lets map damage knock actors out; the game is over when the whole party falls. When it's off, at least 1 HP is always left. Damage floors take *System > Damage floor* HP per step and never knock anyone out.
+*系统 > 滑落伤害导致战斗不能*（默认关闭）允许地图伤害击倒角色；全队倒下则游戏结束。关闭时至少会保留 1 点 HP。伤害地面每走一步扣除 *系统 > 伤害地面* 指定的 HP，且永远不会击倒任何人。
 
-## 7. The System tab
+## 7. 系统标签页
 
-![Database > System](images/editor_db_system.png)
+![数据库 > 系统](images/editor_db_system.png)
 
-Worth a look now: **Game title**, **Title screen image**, **Currency unit**, **Starting gold**, **Starting party**, **Starting items**, the **Music** for the title, battles, victory and defeat, **Window style**, and **Auto-save** (saves to the last slot after every map transfer). The battle settings come in the next lesson.
+现在值得看一眼：**游戏标题**、**标题画面图片**、**货币单位**、**初始金钱**、**初始队伍**、**初始物品**，标题、战斗、胜利与失败用的**音乐**，**窗口样式**，以及**自动存档**（每次场所移动后存入最后一个存档位）。战斗设置在下一课。
 
-## Switching rule systems
+## 切换规则系统
 
-**Rule system…** at the top switches the whole project to another rule system (stats, resources, formulas). It shows a preview of every stat, resource, formula and command it affects, writes a backup first and deletes nothing. Old stat values are kept, not converted. See [Rule systems](Rule-Systems.md).
+顶部的 **规则系统…** 会把整个项目切换到另一套规则系统（数值、资源、公式）。它会预览所有受影响的数值、资源、公式与指令，先写备份，不删除任何东西。旧的数值会被保留而不是换算。详见[规则系统](Rule-Systems.md)。
 
-## Try it yourself
+## 自己动手试试
 
-- Make a stronger sword and sell it in the shop: the shop compares it with what each actor has equipped.
-- Rename `Gold` to `Crowns` (System > Currency unit) and see the shop and `\G` change.
-- Add a skill type *Songs* on **Types**, and a bard class that can use it.
+- 做一把更强的剑放到商店里卖：商店会把它与每个角色当前的装备作对比。
+- 把 `Gold` 改名为 `克朗`（系统 > 货币单位），看看商店和 `\G` 的变化。
+- 在**类型**里加一个技能类型 *歌曲*，再做一个能唱它的吟游诗人职业。
 
-Next: [Lesson 7: Battles](Lesson-7-Battles.md).
+下一课：[第 7 课：战斗](Lesson-7-Battles.md)。

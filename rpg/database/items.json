@@ -3,12 +3,18 @@
 	"records": [
 		{
 			"id": "potion",
-			"name": "Potion",
+			"name": "治疗药水",
 			"notes": "",
 			"consumable": true,
 			"custom": {},
-			"description": "Restores 50 HP.",
-			"effects": [{"kind": "recover", "amount": 50, "resource": "hp"}],
+			"description": "恢复 50 点 HP。",
+			"effects": [
+				{
+					"kind": "recover",
+					"amount": 50,
+					"resource": "hp"
+				}
+			],
 			"icon": 64,
 			"key_item": false,
 			"occasion": "always",
@@ -17,12 +23,18 @@
 		},
 		{
 			"id": "hi_potion",
-			"name": "Hi-Potion",
+			"name": "高级治疗药水",
 			"notes": "",
 			"consumable": true,
 			"custom": {},
-			"description": "Restores 150 HP.",
-			"effects": [{"kind": "recover", "amount": 150, "resource": "hp"}],
+			"description": "恢复 150 点 HP。",
+			"effects": [
+				{
+					"kind": "recover",
+					"amount": 150,
+					"resource": "hp"
+				}
+			],
 			"icon": 70,
 			"key_item": false,
 			"occasion": "always",
@@ -31,12 +43,17 @@
 		},
 		{
 			"id": "antidote",
-			"name": "Antidote",
+			"name": "解毒剂",
 			"notes": "",
 			"consumable": true,
 			"custom": {},
-			"description": "Cures poison.",
-			"effects": [{"kind": "remove_state", "id": "poison"}],
+			"description": "解除中毒。",
+			"effects": [
+				{
+					"id": "poison",
+					"kind": "remove_state"
+				}
+			],
 			"icon": 66,
 			"key_item": false,
 			"occasion": "always",
@@ -45,11 +62,11 @@
 		},
 		{
 			"id": "house_key",
-			"name": "House Key",
+			"name": "房屋钥匙",
 			"notes": "",
 			"consumable": false,
 			"custom": {},
-			"description": "Opens the house in town.",
+			"description": "打开镇上的房屋。",
 			"effects": [],
 			"icon": 104,
 			"key_item": true,

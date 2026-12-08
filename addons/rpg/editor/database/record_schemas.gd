@@ -712,7 +712,7 @@ static func _tp_gain_field(resources: Array) -> Array:
 static func _animation_field() -> Dictionary:
 	var names := {}
 	for b in BUILTIN_ANIMATIONS:
-		names[b] = "Built-in: %s" % b
+		names[b] = RPGI18n.TF("Built-in: %s", [RPGI18n.T(b)])
 	return {"key": "animation", "kind": "ref", "ref": "animation", "default": "", "label": "Battle animation",
 		"allow": BUILTIN_ANIMATIONS, "allow_labels": names,
 		"help": "An Animations record, or a built-in effect (hit, slash, fire, ice, thunder, heal). Empty: none (an attack uses the weapon's animation)."}

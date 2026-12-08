@@ -101,7 +101,7 @@ func custom(enemy_id: String, key: String, fallback: Variant) -> Variant:
 
 ## [{id, label}]: "all" first, then the settings' categories.
 func categories() -> Array:
-	var out := [{"id": "", "label": "All"}]
+	var out := [{"id": "", "label": RPGI18n.T("All")}]
 	for c in setting("categories", []):
 		if c is Dictionary and str(c.get("id", "")).strip_edges() != "":
 			var cid := str(c.id).strip_edges()
@@ -193,7 +193,7 @@ func menu_entry_shown() -> bool:
 func adjust_menu(layout: Array, _config: Dictionary) -> void:
 	for item in layout:
 		if str(item.get("id", "")) == "bestiary" and str(item.get("ext", "")) == extension_id:
-			item["label"] = str(setting("menu_label", "Bestiary"))
+			item["label"] = str(setting("menu_label", "敌人图鉴"))
 			var icon: Variant = setting("menu_icon", 0)
 			if icon != null and int(icon) > 0:
 				item["icon"] = int(icon)

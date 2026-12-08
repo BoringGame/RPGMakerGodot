@@ -1,139 +1,139 @@
-# Lesson 5: Cutscenes and common events
+# 第 5 课：过场动画与公共事件
 
-In this lesson you make the game's opening scene: a guard walks up to the hero, a balloon pops over the hero's head, and they talk. Then you make a **common event**, a list of commands you can use from anywhere.
+这一课我们来做游戏的开场：一名卫兵走到主角面前，主角头上冒出一个气泡，两人开始对话。之后我们做一个**公共事件**——一份可以在任何地方调用的指令清单。
 
-## 1. An autorun event
+## 1. 自动执行事件
 
-A cutscene is usually an event with the trigger **Autorun**. It starts as soon as its page is active, and the player can't move until it ends.
+过场动画通常就是一个触发条件为**自动执行**的事件。事件页一生效它就启动，且在它结束前玩家无法移动。
 
-1. On the starting map, make an invisible event (no graphic) anywhere, ID `intro`.
-2. Trigger: **Autorun**.
-3. Commands:
+1. 在起始地图上任意位置新建一个不可见事件（不带图像），ID 为 `intro`。
+2. 触发条件：**自动执行**。
+3. 指令：
 
    ```
-   ◆ Set Move Route: guard  (↑ Up, ↑ Up, ↑ Up, Turn Left)  [Wait until done]
-   ◆ Show Balloon Icon: player, exclamation
-   ◆ Text: Guard: You there! The captain wants to see you.
-   ◆ Text: \N[hero]: Me? What did I do?
-   ◆ Control Self Switch: A = ON
+   ◆ 设置移动路线：guard  （↑ 上, ↑ 上, ↑ 上, 向左转）  [等待至完成]
+   ◆ 显示气泡图标：玩家, 感叹号
+   ◆ 文本：卫兵：你，就是你！队长要见你。
+   ◆ 文本：\N[hero]：我？我做什么了？
+   ◆ 独立开关操作：A = ON
    ```
 
-4. Add **page 2** with the condition *Self switch A is ON*, no commands and trigger *Action button*.
+4. 添加**第 2 页**，条件为 *独立开关 A 为 ON*，没有指令，触发条件为 *决定键*。
 
-**Why page 2?** Autorun repeats for as long as its page is active. Without a way out, the scene would play forever. Turning self switch A ON makes page 2 the active page, and page 2 does nothing. (*Erase Event* also stops it, but only until the player leaves the map.)
+**为什么要第 2 页？**自动执行只要事件页生效就会反复执行。没有出口的话，这场戏会永远演下去。把独立开关 A 打开，第 2 页就成为生效页，而第 2 页什么都不做。（*暂时消除事件* 也能停住它，但只在玩家离开地图前有效。）
 
-## 2. Move routes
+## 2. 移动路线
 
-**Set Move Route** moves a character: `player`, `this` event or any event by its ID. Build the route with the buttons:
+**设置移动路线**用来移动某个角色：`玩家`、`本事件`，或按 ID 指定的任意事件。用按钮来拼出路线：
 
-- **Move**: the eight directions, forward, backward, random, toward or away from the player.
-- **Turn**: the four directions, 90° left or right, around, random, toward or away from the player.
-- **Other**: jump, wait, speed, frequency, graphic, opacity, switch ON/OFF, sound, walking and stepping animation, direction fix, walk through, hide and show.
+- **移动**：八个方向、前进、后退、随机、朝向玩家、背离玩家。
+- **转向**：四个方向、左转/右转 90°、转身、随机、朝向玩家、背离玩家。
+- **其他**：跳跃、等待、速度、频率、图像、不透明度、开关 ON/OFF、音效、行走与踏步动画、固定朝向、穿透、隐藏与显示。
 
-Options: **Repeat**, **Skip if blocked**, and **Wait until done** (the event waits before the next command). With *Skip if blocked* off, a step whose way is blocked waits for the way to clear, however long that takes — the debug screen shows where a character is waiting. Press **Preview** to watch the route drawn on the map in the editor.
+选项：**循环**、**被阻挡时跳过**，以及**等待至完成**（事件会等这条执行完再继续下一条）。取消 *被阻挡时跳过* 后，某一步被挡住就会一直等路让开，无论多久——调试画面能看出角色卡在哪一步。点 **预览** 可以在编辑器里看着路线在地图上画出来。
 
-An event's page can have a **Custom route** as its movement too, for guards who patrol — or a *Vertical* / *Horizontal* movement type, when a simple up-and-down patrol is all a guard needs.
+事件的页也可以把**自定义路线**作为移动方式，用来做巡逻的卫兵；如果只需要简单的来回巡逻，用 *纵向* / *横向* 移动类型就够。
 
-A forced route takes over: while it plays, the character's own movement (random, approach, a custom route) is paused, and a custom route resumes where it left off when the forced route ends. If the event's page changes mid-route, the VX Ace style [rule system](Rule-Systems.md) cancels the forced route, as MV does; the classic rules keep it, and a custom route restarts from its first step unless both pages use the same route.
+强制路线会接管一切：它播放期间，角色自身的移动（随机、接近、自定义路线）会暂停，强制路线结束后自定义路线从原处继续。如果路线走到一半事件页变了，VX Ace 风格的[规则系统](Rule-Systems.md)会取消强制路线，与 MV 一致；Classic 规则会保留它，而自定义路线会从第一步重新开始，除非两页用的是同一条路线。
 
-## 3. Screen effects
+## 3. 画面特效
 
-| Command | What it does |
+| 指令 | 作用 |
 | --- | --- |
-| Fade Out Screen / Fade In Screen | Fades to black and back |
-| Tint Screen | Colours the whole screen (red, green, blue %) over some seconds: dusk, night, a flashback |
-| Flash Screen | A quick flash (lightning, a hit) |
-| Shake Screen | Shakes the screen (an earthquake) |
-| Set Weather Effects | None, rain or snow, with a power |
-| Show / Move / Erase Picture | Pictures over the map: a letter, a portrait, a title card |
-| Scroll Map | Moves the camera away from the player and back |
-| Show Animation | A battle animation on a character (a spell on the map) |
-| Show Balloon Icon | `!`, `?`, a note, a heart, anger, sweat, frustration, silence, a light bulb, Zzz |
-| Wait | Waits some seconds |
+| 画面淡出 / 画面淡入 | 淡到黑再淡回来 |
+| 色调调整 | 在若干秒内给整个画面着色（红、绿、蓝百分比）：黄昏、夜晚、回忆 |
+| 闪烁画面 | 一次快速闪光（闪电、被击中） |
+| 震动画面 | 画面抖动（地震） |
+| 设置天气效果 | 无、雨或雪，并设定强度 |
+| 显示 / 移动 / 消除图片 | 在地图上叠加图片：一封信、一张立绘、一个标题卡 |
+| 滚动地图 | 把镜头从玩家身上移开再移回来 |
+| 播放动画 | 在角色身上播放战斗动画（地图上的法术） |
+| 显示气泡图标 | `!`、`?`、音符、爱心、愤怒、汗、烦躁、沉默、灯泡、Zzz |
+| 等待 | 等待若干秒 |
 
-Most of them have **Wait until done** (Show Animation calls it *Wait for completion*, and it is off by default).
+其中大多数都有**等待至完成**（“播放动画”里叫 *等待完成*，默认关闭）。
 
-## 4. Parallel events
+## 4. 并行事件
 
-An event with the trigger **Parallel** runs over and over in the background while the player moves. Use it for things that keep happening:
+触发条件为**并行处理**的事件会在后台反复执行，同时玩家可以自由移动。适合做持续发生的事情：
 
 ```
-Parallel event "waves"
-◆ Play SE: (a wave sound)
-◆ Wait: 4.0
+并行事件 "waves"
+◆ 播放 SE：（海浪声）
+◆ 等待：4.0
 ```
 
-A parallel event shouldn't stop the player; avoid messages in it.
+并行事件不应该卡住玩家；尽量不要在其中使用消息。
 
-While the menu, a shop, the save screen or a battle is open, parallel events and wandering NPCs sleep, and a Wait picks up where it left off when the screen closes — the map is suspended behind those screens, as in RPG Maker. Message boxes don't suspend it. (The Run Scene command can turn this off for an overlay scene, like a HUD, that runs on top of the live map.)
+当菜单、商店、存档画面或战斗打开时，并行事件和闲逛的 NPC 会休眠，等待中的指令会在画面关闭后从原处继续——这些画面背后地图是暂停的，与 RPG Maker 一样。消息框不会暂停它。（“运行场景”指令可以为叠加在活动地图之上的覆盖场景——比如 HUD——关闭这一行为。）
 
-## 5. Common events
+## 5. 公共事件
 
-A **common event** is a command list that belongs to the whole game, not to a map. Make them on the Database's **Common events** tab.
+**公共事件**是属于整个游戏而不是某张地图的指令清单。在数据库的**公共事件**页创建。
 
-![Database > Common events](images/editor_db_common_events.png)
+![数据库 > 公共事件](images/editor_db_common_events.png)
 
-Each one has a **Name**, its commands, and a **Trigger**:
+每个公共事件都有**名称**、它的指令，以及**触发条件**：
 
-| Trigger | Runs… |
+| 触发条件 | 何时运行 |
 | --- | --- |
-| None | only when called with **Call Common Event**, or used by an item or skill |
-| Autorun | while its **Condition switch** is ON, like an autorun event on every map |
-| Parallel | in the background while its **Condition switch** is ON, on every map |
+| 无 | 只在被 **调用公共事件** 调用，或被物品/技能使用时 |
+| 自动执行 | 当其**条件开关**为 ON 时，相当于每张地图上的自动执行事件 |
+| 并行处理 | 当其**条件开关**为 ON 时，在每张地图上后台运行 |
 
-Example: a `full_heal` common event
+举例：一个 `full_heal` 公共事件
 
 ```
-◆ Play SE: heal
-◆ Recover All: whole party
-◆ Text: Your party feels refreshed!
+◆ 播放 SE：heal
+◆ 完全恢复：全体队伍
+◆ 文本：你的队伍精神焕发！
 ```
 
-Now any event can do `◆ Call Common Event: full_heal`. An item can run one too (Lesson 6): a *Tent* that calls `full_heal`.
+现在任何事件都可以 `◆ 调用公共事件：full_heal`。物品也能调用它（第 6 课）：一个调用 `full_heal` 的*帐篷*。
 
-### Engine moments
+### 引擎时刻
 
-The Trigger list has a third kind: **engine moments**. Instead of polling in a Parallel event, a common event can simply *be* the reaction to something the engine already knows: the moment happens, the common event runs. No switches, no waiting loops.
+触发条件列表还有第三类：**引擎时刻**。与其在并行事件里不停轮询，公共事件可以直接*成为*引擎已知事件的反应：时刻一到，公共事件就运行。不需要开关，也不需要等待循环。
 
-| Moment | Runs when… |
+| 时刻 | 运行时机 |
 | --- | --- |
-| New game starts | a new game begins (before the first map's intro events) |
-| A game is loaded | a save file finishes loading |
-| Entering / leaving a map | the player arrives on a map / leaves one — *Only map* narrows it to one map |
-| Every N steps | each Nth step of the player (set *N* in *Every N steps*) |
-| Entering / leaving a region | the player steps into / out of a region painted on the RPG tab's Regions — *Region* narrows it to one |
-| Entering a terrain | the player steps onto a terrain tag — *Terrain* narrows it to one |
-| An actor levels up | right after the level-up message — *Only actor* narrows it to one |
-| A state is added / removed | an actor gains or loses a state — *Only state* and *Only actor* narrow it |
-| An actor is knocked out | the actor falls (battle defeat, map HP-to-zero, poison slip damage) |
-| A battle starts / ends | before the scene opens, and after the outcome — *Only outcome* (victory, escape, defeat) narrows the end |
-| Game over | before the Game Over screen, while the world is still up |
-| Menu opened / closed | the menu comes up / goes away |
-| The party changes | an actor joins or leaves |
-| Boarding / leaving a vehicle | the player gets on / off — *Only vehicle* narrows it |
+| 新游戏开始 | 新游戏开始时（在第一张地图的开场事件之前） |
+| 游戏被读取 | 存档读取完成时 |
+| 进入 / 离开地图 | 玩家到达某地图 / 离开某地图——*仅限地图* 可缩小到某一张 |
+| 每 N 步 | 玩家每走第 N 步（在 *每 N 步* 中设置 *N*） |
+| 进入 / 离开区域 | 玩家踏入 / 走出在 RPG 标签页“区域”中涂出的区域——*区域* 可缩小到某一个 |
+| 进入地形 | 玩家踏上某个地形标签——*地形* 可缩小到某一个 |
+| 角色升级 | 紧接升级消息之后——*仅限角色* 可缩小到某一个 |
+| 状态被添加 / 移除 | 某角色获得或失去一个状态——*仅限状态* 与 *仅限角色* 可缩小范围 |
+| 角色被击倒 | 角色倒下时（战斗失败、地图上 HP 归零、毒伤滑落） |
+| 战斗开始 / 结束 | 战斗场景打开之前，以及结果出来之后——*仅限结果*（胜利、逃跑、失败）可缩小结束的范围 |
+| 游戏结束 | 在 Game Over 画面之前，此时世界还在 |
+| 菜单打开 / 关闭 | 菜单弹出 / 收起时 |
+| 队伍变化 | 有角色加入或离开时 |
+| 登上 / 离开载具 | 玩家上车 / 下车时——*仅限载具* 可缩小范围 |
 
-Each moment has a **Condition switch** too, like the classic triggers. The moment's own data — which actor, which region, which map, the outcome — is readable in the event's commands under **Game Data** as `hook.*`: `hook.actor`, `hook.state`, `hook.region`, `hook.terrain`, `hook.map`, `hook.outcome`, `hook.vehicle`, `hook.x`, `hook.y`, `hook.old_level` / `hook.new_level`.
+每个时刻也有一个**条件开关**，和经典触发条件一样。该时刻自身的数据——哪个角色、哪个区域、哪张地图、结果——可以在事件的指令里通过 **游戏数据** 以 `hook.*` 读取：`hook.actor`、`hook.state`、`hook.region`、`hook.terrain`、`hook.map`、`hook.outcome`、`hook.vehicle`、`hook.x`、`hook.y`、`hook.old_level` / `hook.new_level`。
 
-A common event hooked to a moment queues like a called event: several moments happening at once run in order, and a moment that repeats quickly (steps) waits for the running pass instead of piling up.
+挂在时刻上的公共事件和“调用事件”一样排队：同时发生的多个时刻会按顺序执行，而重复很快的时刻（比如步数）会等当前这轮跑完，不会堆积。
 
-To react to *several* moments with one common event, open `rpg/common_events.json` and set its `trigger` to a list, for example `["on_step", "on_region_enter"]`.
+想用一个公共事件响应*多个*时刻，打开 `rpg/common_events.json`，把它的 `trigger` 设成列表，例如 `["on_step", "on_region_enter"]`。
 
-Example: a poison swampland. Paint region 4 over the marsh on the RPG tab's Regions, then make a common event with Trigger *Moment: enter a region*, *Region* 4:
+举例：一片毒沼泽。在 RPG 标签页的“区域”里把 4 号区域涂在沼泽上，然后新建一个公共事件，触发条件为 *时刻：进入区域*，*区域* 选 4：
 
 ```
-◆ Text: The marsh air burns your lungs…
-◆ Change HP: entire party, −5
-◆ Play SE: poison
+◆ 文本：沼泽的空气灼烧着你的肺……
+◆ 增减 HP：全体队伍，−5
+◆ 播放 SE：poison
 ```
 
-## 6. Moving between maps in a cutscene
+## 6. 在过场动画中跨地图
 
-**Transfer Player** with *Fade* set moves the player and fades on the way. To take other characters along, give them the same story switch as a page condition on the new map, or place them with **Set Event Location**. An event moved by a command stays there for the visit: when the player leaves and comes back, the map is set up again and every event is at its editor position, as in RPG Maker (so "leave the room to reset the puzzle" works). Tick **Keep** on Set Event Location for a move that should last. A game saved on the map loads with the events where they stood.
+带 *淡入淡出* 的**场所移动**会在移动玩家的同时做淡入淡出。想把其他角色一起带过去，就给他们在新地图的事件页上使用同一个剧情开关作为条件，或用**设置事件位置**把他们摆好。被指令移动过的事件在本次访问期间会留在那里：玩家离开再回来时，地图会重新初始化，所有事件都回到编辑器里的位置，与 RPG Maker 一致（所以“离开房间来重置谜题”是有效的）。如果希望移动持久保留，在“设置事件位置”上勾选 **保持**。在地图上存档后读取，事件会处在它们保存时的位置。
 
-## Try it yourself
+## 自己动手试试
 
-- Make the guard walk *with* the player to the castle: **Set Move Route** for both, without *Wait until done* on the first so they move together.
-- Start a rainstorm when the player enters the forest: a common event with Trigger *Moment: enter a map* and *Only map* the forest, that runs `Set Weather Effects: rain`. (The classic way still works: a Parallel event with a Condition switch, plus **Erase Event**.)
-- Show the map's name differently: **Change Map Name Display** turns the name box on and off.
+- 让卫兵*跟着*玩家一起走到城堡：给两者各写一条 **设置移动路线**，第一条不勾 *等待至完成*，这样他们会同时移动。
+- 玩家进入森林时下起暴雨：建一个公共事件，触发条件为 *时刻：进入地图*、*仅限地图* 选森林，执行 `设置天气效果：雨`。（经典做法依然有效：一个带条件开关的并行事件，外加 **暂时消除事件**。）
+- 用另一种方式显示地图名：**更改地图名称显示** 可以开关名称框。
 
-Next: [Lesson 6: The database](Lesson-6-The-Database.md).
+下一课：[第 6 课：数据库](Lesson-6-The-Database.md)。

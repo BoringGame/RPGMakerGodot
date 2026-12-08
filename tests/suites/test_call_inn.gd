@@ -69,6 +69,17 @@ func test_registered_summary_and_branches() -> void:
 	assert_eq(cmd.child_lists(args).size(), 2, "a stayed and a left branch")
 
 
+func test_yes_no_choices_are_translated() -> void:
+	RPGI18n.pin_language("zh_CN")
+	await _sample_env()
+	var out := {}
+	var asked: Array = []
+	await _inn(out, asked, {"price": 20})
+	assert_true(out.r.is_ok(), str(out.r))
+	assert_eq(env.rpg.ui.message_box._choices, ["是", "否"], "inn Yes/No options use the translation table")
+	RPGI18n.pin_language("en")
+
+
 func test_stay_charges_gold_and_recovers() -> void:
 	await _sample_env()
 	var hero: Variant = env.rpg.state.actor("hero")
@@ -89,7 +100,7 @@ func test_stay_charges_gold_and_recovers() -> void:
 	assert_true(env.rpg.state.get_switch("intro_done"), "the stayed branch ran")
 	assert_false(env.rpg.state.get_switch("door_unlocked"), "the left branch did not")
 	assert_false(bool(env.rpg.screen.get_meta("hold_fade", false)), "the fade hold is released afterwards")
-	assert_has(asked, "Welcome! A room is 20 G a night. Will you be staying?", str(asked))
+	assert_has(asked, "欢迎！每晚 20 金币。要住下吗？", str(asked))
 
 
 func test_no_takes_the_left_branch() -> void:
@@ -115,7 +126,7 @@ func test_not_enough_gold_shows_the_system_message() -> void:
 	await _inn(out, asked, {"left": [{"type": "set_switch", "id": "door_unlocked", "value": "on"}]})
 	assert_true(out.r.is_ok(), str(out.r))
 	assert_eq(env.rpg.state.gold, 5, "the little there is stays")
-	assert_has(asked, "Sorry, you don't have enough G.", str(asked))
+	assert_has(asked, "抱歉，你的金币不够。", str(asked))
 	assert_true(env.rpg.state.get_switch("door_unlocked"), "not being able to pay counts as not staying")
 
 
@@ -124,7 +135,7 @@ func test_style_two_and_per_call_overrides() -> void:
 	var out := {}
 	var asked: Array = []
 	await _inn(out, asked, {"style": "2"})
-	assert_has(asked, "A room costs 20 G. Stay the night?", str(asked))
+	assert_has(asked, "住宿需要 20 金币。要住下吗？", str(asked))
 
 	env.rpg.state.new_game()
 	var r: RPGResult = await env.start_on("town", Vector2i(14, 12))
@@ -134,7 +145,7 @@ func test_style_two_and_per_call_overrides() -> void:
 	var asked2: Array = []
 	await _inn(out2, asked2, {"message": "Our best suite, %1 \\G. Take it?",
 		"no_gold_message": "No coin, no suite."})
-	assert_has(asked2, "Our best suite, 20 G. Take it?", str(asked2))
+	assert_has(asked2, "Our best suite, 20 金币. Take it?", str(asked2))
 	env.rpg.state.change_gold("set", 3)
 	var out3 := {}
 	var asked3: Array = []
@@ -150,11 +161,11 @@ func test_price_from_a_variable_and_a_free_stay() -> void:
 	await _inn(out, asked, {"price": {"variable": "fish_caught"}})
 	assert_true(out.r.is_ok(), str(out.r))
 	assert_eq(env.rpg.state.gold, 70, "the variable price was taken")
-	assert_has(asked, "Welcome! A room is 30 G a night. Will you be staying?", str(asked))
+	assert_has(asked, "欢迎！每晚 30 金币。要住下吗？", str(asked))
 
 	var out2 := {}
 	var asked2: Array = []
 	await _inn(out2, asked2, {"price": 0})
 	assert_true(out2.r.is_ok(), str(out2.r))
 	assert_eq(env.rpg.state.gold, 70, "a free stay charges nothing")
-	assert_has(asked2, "Welcome! A room is 0 G a night. Will you be staying?", str(asked2))
+	assert_has(asked2, "欢迎！每晚 0 金币。要住下吗？", str(asked2))

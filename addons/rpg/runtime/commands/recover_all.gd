@@ -15,7 +15,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Recover All: %s" % args.get("target", "party")
+	return "Recover All: %s" % RPGI18n.T(str(args.get("target", "party")))
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

@@ -1,53 +1,53 @@
-# MIDI music
+# MIDI 音乐
 
-RPG Maker 2000, 2003 and XP music is mostly MIDI (`.mid`). Godot can't play MIDI, so the kit **renders each MIDI file to ordinary audio once, when Godot imports it**. Your game then plays it like any other sound file. Exported games contain only the rendered audio and need no synthesizer.
+RPG Maker 2000、2003 和 XP 的音乐大多是 MIDI（`.mid`）。Godot 无法播放 MIDI，所以工具包会在 Godot 导入时**把每个 MIDI 文件一次性渲染成普通音频**。之后游戏就把它当普通音频文件播放，导出的游戏只包含渲染好的音频，不需要任何合成器。
 
-Just put `.mid` or `.midi` files in a music folder (or import an RPG Maker folder that has them). Godot imports them like any other file; it takes a few seconds per song.
+只要把 `.mid` 或 `.midi` 文件放进音乐文件夹（或者导入一个含它们的 RPG Maker 文件夹）即可。Godot 会像导入其他文件一样导入它们，每首曲子需要几秒钟。
 
-## The sound bank
+## 音源库
 
-A MIDI file only says which notes to play on which instrument. The **sound bank** supplies the instruments, so it decides what the music sounds like.
+MIDI 文件只说明在哪个乐器上演奏哪些音符。**音源库**提供乐器，因此它决定了音乐听起来是什么样。
 
-Choose it in **Tools > Resources > MIDI sound bank**, or in the project setting `rpg/audio/sound_bank`:
+在 **工具 > 资源 > MIDI 音源库** 中选择，或修改项目设置 `rpg/audio/sound_bank`：
 
-| Bank | Notes |
+| 音源库 | 说明 |
 | --- | --- |
-| **Windows' `gm.dls`** | The default on Windows. Microsoft's GS Wavetable set, the instruments RPG Maker played MIDI with, so the music sounds as players remember it. It exists only on Windows, and the kit never copies it. Check Microsoft's terms before selling a game whose music was rendered with it. |
-| **An SF2 soundfont** | Any `.sf2` file, for example the free GeneralUser GS. Press **Copy into project** (it goes to `res://audio/soundfonts/`) so every computer, Linux and macOS included, renders the same music. The `.sf2` itself is not put into exported games. |
-| **Built-in instruments** | Simple instruments made by the kit. The default on Linux and macOS. |
+| **Windows 的 `gm.dls`** | Windows 上的默认值。微软的 GS Wavetable 音色集，也正是 RPG Maker 播放 MIDI 时用的乐器，所以音乐听起来就是玩家记忆中的样子。它只存在于 Windows，工具包从不复制它。销售使用了它渲染音乐的游戏前，请先确认微软的条款。 |
+| **SF2 音源库（soundfont）** | 任意 `.sf2` 文件，例如免费的 GeneralUser GS。点 **复制进项目**（会放到 `res://audio/soundfonts/`），这样每台电脑（包括 Linux 和 macOS）渲染出的音乐都一致。`.sf2` 本身不会被打包进导出的游戏。 |
+| **内置乐器** | 工具包自制的一组简单乐器。Linux 和 macOS 上的默认值。 |
 
-If the chosen bank is missing on a computer (for example a project made on Windows opened on Linux), the kit falls back to the built-in instruments and warns once. Each rendered song remembers which bank made it.
+如果某台电脑上缺少所选的音源库（比如在 Windows 上做的项目拿到 Linux 上打开），工具包会退回到内置乐器并警告一次。每首渲染好的曲子都会记住自己是用哪个音源库生成的。
 
-After changing the bank, press **Re-render all MIDI** to import every MIDI file again.
+更换音源库后，点 **重新渲染所有 MIDI** 把每个 MIDI 文件重新导入一遍。
 
-## Import options
+## 导入选项
 
-Select a MIDI file in Godot's FileSystem dock and open the **Import** dock:
+在 Godot 的文件系统面板中选中一个 MIDI 文件，打开**导入**面板：
 
-| Option | Default | Meaning |
+| 选项 | 默认值 | 含义 |
 | --- | --- | --- |
-| Sound bank | (empty) | Empty uses the project setting |
-| Sample rate | 32000 Hz | 22050, 32000 or 44100 Hz: higher is a little clearer and larger |
-| Loop | on | See below |
-| Volume db | 0 dB | Overall level, −24 to +24 dB |
-| Compress (QOA) | on | About 1/5 the size of plain 16-bit audio: about 3 MB for a two-minute song instead of 15 MB |
+| 音源库 | （空） | 留空则使用项目设置 |
+| 采样率 | 32000 Hz | 22050、32000 或 44100 Hz：越高越清晰，文件也越大 |
+| 循环 | 开 | 见下 |
+| 音量 dB | 0 dB | 整体音量，−24 至 +24 dB |
+| 压缩（QOA） | 开 | 约为普通 16 位音频的五分之一：两分钟的曲子约 3 MB 而不是 15 MB |
 
-Press **Reimport** after changing them.
+修改后点 **重新导入**。
 
-## Looping
+## 循环
 
-The song loops from its first **CC#111** marker (the loop point RPG Maker XP, VX, 2003 and EasyRPG use), or from the start, to the end of the track. Notes still ringing at the end are cut, as in RPG Maker.
+曲子会从第一个 **CC#111** 标记处（RPG Maker XP、VX、2003 和 EasyRPG 使用的循环点）或从头开始，循环到音轨结尾。结尾仍在响的音符会被切掉，与 RPG Maker 一致。
 
-## What is rendered
+## 会渲染的内容
 
-- Notes, programs and banks, volume, expression, pan, the sustain pedal, pitch bend (with its range), modulation (as a light vibrato), and GM/GS/XG resets.
-- The bank's envelopes, loops and exclusive classes (a closed hi-hat cuts an open one).
-- Up to 64 voices at once.
-- **Reverb**: the song's average reverb level is stored with it. Such music plays through an "RPG Music Reverb" bus.
+- 音符、音色号与音源库、音量、表现、声像、延音踏板、弯音（含弯音范围）、调制（表现为轻微颤音），以及 GM/GS/XG 复位。
+- 音源库的包络、循环与互斥组（闭合踩镲会切掉开放的踩镲）。
+- 最多同时 64 个发声。
+- **混响**：曲子平均的混响等级会随它一起保存。这类音乐会经过一条“RPG Music Reverb”总线播放。
 
-**Not rendered**: chorus, the bank's filters and LFOs, and pan changes in the middle of a note.
+**不会渲染**：合唱、音源库的滤波器与 LFO，以及音符中途的声像变化。
 
-## Differences from RPG Maker
+## 与 RPG Maker 的差异
 
-- **Tempo**: RPG Maker's MIDI *tempo* setting changes speed without changing pitch. In the kit, a sound's pitch setting changes both, as it does for OGG and WAV.
-- The renders were checked by measurement (timing, pitch, levels). How they *sound* depends on the bank: GeneralUser GS sounds richer, `gm.dls` more like classic RPG Maker.
+- **速度**：RPG Maker 的 MIDI *速度（tempo）* 设置改变速度但不变音高。在工具包里，声音的音高设置会同时改变速度和音高，与 OGG 和 WAV 的行为相同。
+- 渲染结果经过测量校验（时值、音高、电平）。听起来如何取决于音源库：GeneralUser GS 更丰满，`gm.dls` 更接近经典 RPG Maker。

@@ -1,91 +1,91 @@
-# Coming from RPG Maker
+# 从 RPG Maker 转过来
 
-The kit follows RPG Maker's way of working: maps painted from tilesets, events with pages and commands, a database, playtest. Most of what you know carries over. This page says where things are and what is different.
+本工具包沿用 RPG Maker 的工作方式：用图块集画地图、带事件页和指令的事件、数据库、试玩。你已有的知识大部分都能直接用上。这一页说明各个功能在哪，以及哪些地方不一样。
 
-## The big differences
+## 主要差异
 
-- **IDs are names, not numbers.** Switch `talked_to_king`, not 0012; item `potion`, not 0001. There is no *Change Maximum*: press **New**. IDs of deleted records are never reused.
-- **Text codes use IDs:** `\V[talked_count]`, `\N[hero]`.
-- **Features are called Traits**, Troops are **Enemy groups**, and skill/weapon/armour types live on the **Types** tab.
-- **Stats depend on the rule system.** *Classic* has XP-style stats (HP, SP, STR, DEX, AGI, INT); *VX Ace style* has Ace's (MHP, MMP, ATK, DEF, MAT, MDF, AGI, LUK, TP). See [Rule systems](Rule-Systems.md).
-- **It is Godot.** Anything the kit doesn't do can be added with GDScript: a custom command, a plugin, or a whole scene. See [For programmers](For-Programmers.md).
-- **No RTP is included.** Import your own ([Importing RPG Maker resources](Importing-RPG-Maker-Resources.md)) or use the CC0 starter art.
-- **RPG Maker projects are not converted.** The importer brings art and sound; maps, events and databases are not read (except tileset settings from MV/MZ and XP).
+- **ID 是名字，不是数字。**开关是 `talked_to_king`，不是 0012；物品是 `potion`，不是 0001。没有 *更改最大值*：直接点 **新建**。已删除记录的 ID 永不复用。
+- **文本代码使用 ID：**`\V[talked_count]`、`\N[hero]`。
+- **特性叫 Traits**，队伍（Troops）叫**敌群**，技能/武器/防具类型放在**类型**页。
+- **数值取决于规则系统。***Classic* 是 XP 风格数值（HP、SP、STR、DEX、AGI、INT）；*VX Ace 风格* 是 Ace 的数值（MHP、MMP、ATK、DEF、MAT、MDF、AGI、LUK、TP）。见[规则系统](Rule-Systems.md)。
+- **它是 Godot。**工具包没做的任何事，都能用 GDScript 加上去：自定义指令、插件，或者一整个场景。见[面向程序员](For-Programmers.md)。
+- **不包含 RTP。**可以导入你自己的（[导入 RPG Maker 素材](Importing-RPG-Maker-Resources.md)），或使用 CC0 的入门美术。
+- **不转换 RPG Maker 工程。**导入器只搬运美术和音效；地图、事件和数据库不会被读取（MV/MZ 和 XP 的图块集设置除外）。
 
-## Where things are
+## 各项功能在哪
 
 | RPG Maker | RPG Kit |
 | --- | --- |
-| File > New Project | Godot project + **Create RPG project** |
-| Mode: Map / Event / Region | **Mode** menu, or F5 / F6 / F7 |
-| Draw: Pencil, Rectangle, Ellipse, Flood Fill, Shadow Pen | **Draw** menu or toolbar |
-| Scale | **Scale** menu, or Ctrl+= / Ctrl+− / Ctrl+0 |
-| Tools > Database (F8 / F9) | **Tools > Database** (F8), or the Database tab |
-| Game > Playtest | **Game > Playtest** (F9), or Ctrl+R |
-| Map tree right-click: Shift, Load Sample Map, Generate Dungeon | The same items on the map tree's right-click menu |
-| Event right-click: Set Starting Position > Player / Boat / Ship / Airship | The same, in Event mode |
-| Quick Event Creation > Door / Treasure / Inn / Transfer | Right-click a tile > **Quick events** |
-| Database > Troops | Database > **Enemy groups** |
-| Features | **Traits** |
-| Tilesets tab: passability (○/×, ☆, directions), ladder, bush, counter, damage floor, terrain tag | The **Tiles** button on the RPG tab. A VX / VX Ace / MV tileset has RPG Maker's tabs there, **A** (A1 to A5, one under the other), **B**, **C**, **D** and **E**, eight tiles wide, so "switch to tab B" lands on sheet B |
-| Parallax mapping (a map drawn as one picture, with a plugin or blank tiles for collision) | Built in: [Image-backed maps](Image-Backed-Maps.md), with a foreground picture and painted navigation |
-| Terms tab: skill, weapon and armour types | Database > **Types** |
-| Change Maximum… | **New** (IDs are names like `potion`, and are never reused) |
-| Switch/Variable 0001 | Named switches and variables, e.g. `talked_to_king` |
-| `\V[1]`, `\N[1]` | `\V[talked_count]`, `\N[hero]` (an ID instead of a number) |
-| `\I[n]` (VX/MV message icon), the Icon field of items, skills and states | The same: `\I[64]` and the **Icon** field (a grid of the icon sheet, searchable by name). The starter icons are the kit's own (CC0), so their numbers differ from RPG Maker's IconSet |
-| Control Switches / Variables / Self Switch | Control Switch / Variable / Self Switch — and they reach further: a self switch can be set on any event on any map (and reset per event or per map), and events have **self variables** (Control Variable's *Self variable* target, `\E[name]` in text) |
-| Change HP / MP | Change HP / SP (with the Classic rules; MP with the VX Ace rules) |
-| Select Item (VX Ace/MV/MZ) | Select Item: key items, regular items or both; the chosen id lands in a text variable (ids are names, so 0/"none" on cancel) |
-| Change Party Member | Change Party Member |
-| Set Vehicle Location, Get On/Off Vehicle | The same commands (*movement* category) |
-| Change Encounter, Change Menu Access, Change Save Access | Change Encounter, Change Menu / Save Access |
-| Label, Jump to Label | The same (*flow* category). A jump reaches a label anywhere in the event, inside a Conditional Branch, a Loop or a choice too; with several labels of one name the nearest wins (RPG Maker takes the first from the top) |
-| Call Event (RM2000/2003) | **Call Event** runs a map event's page inline — this event, by ID, or the ID from a variable; the page's self switches belong to the called event. The common-event tab is **Call Common Event** |
-| Common events on game moments (plugins: Yanfly Utility Common Events, Galv's Auto Common Events, Hime's Level Up Events, run-on-map-load) | Built in: a common event's Trigger can be an **engine moment** — new game, load, map enter/leave, every N steps, region/terrain enter, level up, state added/removed, knockout, battle start/end, game over, menu, party change, vehicles — narrowed by filters (only map, actor, state, region, outcome, vehicle), with the moment's data as Game Data `hook.*` ([Lesson 5](Lesson-5-Cutscenes-and-Common-Events.md)) |
-| Show Animation, Change Actor Graphic, Change Name / Nickname, Change Level / EXP / Skills / Equipment / Class | The same commands |
-| Change Transparency, Change Map Name Display, Change Tileset, Change Parallax, Change Battle Back | The same commands |
-| Change Battle BGM, Change Victory ME, Stop SE, Change Window Skin, Get Location Info | The same commands |
-| Control Variables: Game Data / Random / Other: Timer | The value's mode: **Game data** (items held, gold, steps, play time, party size, an actor's level, EXP or stats, a **Timer**'s seconds left) or **Random** |
-| Control Variables: ÷ and % of negative numbers; dividing by zero | As the rule system's RPG Maker: VX Ace rules round down (−7 ÷ 2 = −4, −7 % 2 = 1), Classic rules cut towards zero (−3 and −1). Dividing by zero sets 0 and the event goes on |
-| System tab: Boat / Ship / Airship | Database > System > **Vehicles** (graphic, start position with Pick on map, music, speed) |
-| Conditional Branch: Vehicle | Condition kind **Vehicle** |
-| Timer Operations (2000/2003) | **Control Timer**: two timers; Set (time in seconds, show on screen, which corner), Start, Stop, and what it does in battle (pause, keep counting, or abort at 0 — no rewards, the escape branch). The **Timer** condition (pages and branches) checks the time left, any comparison |
-| Conditional Branch: the actor's HP / MP / level | Condition kind **Actor**: level, HP or SP (SP is MP), as a value or a percentage of the max, with any comparison |
-| Conditional Branch: Script (VX Ace/MV/MZ) | Condition kind **Formula**: the kit's formula language, e.g. `v.treasures >= 3` (no Ruby/JavaScript) |
-| Conditional Branch: what started the event / collision checks | **Started by** (action button, a touch, autorun, parallel, Call Event) and **Can pass** (a character can step N cells a direction), branch-only kinds |
-| Troops: Autoname | **Autoname** on the Enemy groups tab |
-| Actor Description, Status screen | Actor **Description**; on the Status screen, OK shows it |
-| Skill Damage type: HP / MP Damage, HP / MP Recover, HP / MP Drain | **Damage type** (*damage*, *recover* or *drain*) with **Affects** (HP, MP). A drain takes the amount from the target, at most what it has left, and gives it to the user; guarding and critical hits count as for damage |
-| Skill or item Element: *Normal Attack* (VX Ace, MV) | **Element**: *Normal Attack*. The skill or item takes the user's **Attack Element** traits (its weapon's element); with several, the one the target is weakest to counts. The Attack command works the same way |
-| Item *Damage* and *Invocation* sections (VX Ace, MV) | Items have **Damage type**, **Affects**, **Element**, **Damage formula**, **Variance %**, **Can be critical**, **Hit %** (RPG Maker's *Success %*) and **Hit type**, as skills do. The damage fields show once a Damage type is picked |
-| A revive item: scope *One Ally (Dead)* with *Recover HP* (VX Ace, MV) | The same under the VX Ace rules: target *One dead ally* (or a *dead or alive* scope) and a **Recover** effect on HP raise the fallen with that HP, in any effect order. Under the Classic rules list **Remove State**: Knockout before the recovery |
-| Enemy action conditions: *HP a% ~ b%*, *MP a% ~ b%*, *Party Level ≥ N* | Condition **Own HP %** / **Own MP %** with **From %** and **To %** (both ends count), and **Party level** (*Highest*, ≥ by default; *Average* for 2000 / 2003) |
-| State *Auto-removal Timing: Action End*, buff turns (VX Ace, MV) | State **Wears off**: *End of the battler's action*. Under the VX Ace rules turns count down at the end of the turn and the state (or buff) goes when the battler's next action ends, as in RPG Maker: a 1-turn state put on the user lasts through its next action |
-| Features *Equip Weapon* / *Equip Armor* (VX Ace, MV) | Traits **Equip Weapon Type** / **Equip Armor Type** on the actor, the class, a state or a piece of equipment, added to the class's **Can equip** lists. Give Ryan *Equip Weapon Type: Sword* on a new class and he can equip swords and nothing else |
-| Skill *Required Weapon 1* / *2* (VX Ace, MV) | Skill **Required weapon**: a list of weapon types, as many as you like. The skill is greyed out in battle and in the menu unless a weapon of one of those types is equipped (a second weapon counts). Enemies ignore it |
-| Weapon or armour features *Seal Equip*, *Slot Type: Dual Wield*, *Fix Equip* (VX Ace, MV); VX actor options *Two Swords Style*, *Fix Equipment* | Traits **Seal Equip**, **Dual Wield** and **Fix Equip** on the actor, the class, a state or the weapon / armour itself. Equipping a sword with *Seal Equip: Shield* sends the shield back to the bag and greys its slot out; *Fix Equip* with no slot fixes them all |
-| Feature *Action Times+* (VX Ace, MV) | Trait **Action Times+** (a percent chance of one more action). Each action is its own choice: an enemy rolls its action list again, and the actor's command menu comes up again (*Eric (2/2)*) |
-| Movement speed *1: x8 Slower* … *6: x4 Faster* | **Speed** on an event page, the *Speed* step of a move route and Scroll Map, with the same names. Each speed is twice the one before, at the pace of the project's RPG Maker: *4: Normal* is 3.75 tiles a second in the VX / VX Ace / MV styles, 7.5 in the 2000 / 2003 style and 5 in the XP style. For your own scale put `"move_speeds"` (six numbers, tiles a second) in `rpg/profile.json` |
-| Class parameter curves | Classes: each stat is **Per level** or **Curve** (level 1 / level 99 values and a shape), with a graph |
-| Battle Test (party, levels) | **Game > Battle test…** (choose the enemy group, the party and their levels), or Battle test on the Enemy groups tab |
-| Auto-change BGM / BGS | Map properties: Music and Background sound, each "(keep playing)", "(stop)" or a file |
-| F9 debug, Ctrl walk-through | The same in playtest |
+| 文件 > 新建工程 | Godot 项目 + **创建 RPG 项目** |
+| 模式：地图 / 事件 / 区域 | **模式** 菜单，或 F5 / F6 / F7 |
+| 绘制：铅笔、矩形、椭圆、油漆桶、阴影笔 | **绘制** 菜单或工具栏 |
+| 缩放 | **缩放** 菜单，或 Ctrl+= / Ctrl+− / Ctrl+0 |
+| 工具 > 数据库（F8 / F9） | **工具 > 数据库**（F8），或数据库标签页 |
+| 游戏 > 试玩 | **游戏 > 试玩**（F9），或 Ctrl+R |
+| 地图树右键：整体平移、载入示例地图、生成地牢 | 地图树右键菜单里有同样的项 |
+| 事件右键：设置起始位置 > 玩家 / 小船 / 大船 / 飞艇 | 事件模式下相同 |
+| 快速事件创建 > 门 / 宝箱 / 旅店 / 场所移动 | 右键格子 > **快捷事件** |
+| 数据库 > 队伍（Troops） | 数据库 > **敌群** |
+| 特性（Features） | **Traits**（特性） |
+| 图块集页：通行性（○/×、☆、方向）、梯子、灌木、柜台、伤害地面、地形标签 | RPG 标签页的 **图块** 按钮。VX / VX Ace / MV 图块集在那里有 RPG Maker 的标签：**A**（A1 到 A5，自上而下排）、**B**、**C**、**D**、**E**，每行八格，所以“切到 B 页”就落在 B 图上 |
+| 视差地图（整张画出来的地图，靠插件或空白图块做碰撞） | 内置：[图片地图](Image-Backed-Maps.md)，带前景图和手绘导航 |
+| 术语页：技能、武器和防具类型 | 数据库 > **类型** |
+| 更改最大值… | **新建**（ID 是 `potion` 这样的名字，且永不复用） |
+| 开关/变量 0001 | 具名开关与变量，例如 `talked_to_king` |
+| `\V[1]`、`\N[1]` | `\V[talked_count]`、`\N[hero]`（用 ID 替代数字） |
+| `\I[n]`（VX/MV 消息图标）、物品/技能/状态的图标字段 | 相同：`\I[64]` 与 **图标** 字段（图标图集的网格，可按名称搜索）。初始图标是工具包自绘的（CC0），所以编号与 RPG Maker 的 IconSet 不同 |
+| 开关/变量/独立开关操作 | 相同——而且能作用得更远：独立开关可以设置到任意地图的任意事件上（并能按事件或按地图重置），事件还拥有**独立变量**（变量操作的 *独立变量* 目标，文本中写 `\E[name]`） |
+| 增减 HP / MP | 增减 HP / SP（Classic 规则下为 SP；VX Ace 规则下为 MP） |
+| 选择物品（VX Ace/MV/MZ） | 选择物品：重要物品、普通物品或两者；选中的 id 存入文本变量（id 是名字，取消时为 0 / “无”） |
+| 队伍成员操作 | 队伍成员操作 |
+| 设置载具位置、上下载具 | 相同的指令（*移动* 分类） |
+| 遇敌开关、菜单/存档禁止 | 遇敌开关、菜单 / 存档禁止 |
+| 标签、跳转到标签 | 相同（*流程* 分类）。跳转能到达事件中任意位置的标签，包括条件分支、循环或选项内部的；同名标签有多个时取最近的一个（RPG Maker 取最上面的第一个） |
+| 调用事件（RM2000/2003） | **调用事件** 会就地运行某地图事件的某一页——本事件、按 ID 指定的事件，或变量里的 ID；那一页的独立开关属于被调用的事件。公共事件用 **调用公共事件** |
+| 把公共事件挂在游戏时刻上（插件：Yanfly Utility Common Events、Galv's Auto Common Events、Hime's Level Up Events、地图载入时运行） | 内置：公共事件的触发条件可以是**引擎时刻**——新游戏、读档、进入/离开地图、每 N 步、进入区域/地形、升级、状态增删、被击倒、战斗开始/结束、游戏结束、菜单、队伍变化、载具——并可用筛选器收窄（仅限地图、角色、状态、区域、结果、载具），该时刻的数据可通过游戏数据 `hook.*` 读取（[第 5 课](Lesson-5-Cutscenes-and-Common-Events.md)） |
+| 播放动画、更改角色图像、更改名称/昵称、更改等级/经验/技能/装备/职业 | 相同的指令 |
+| 更改透明度、更改地图名称显示、更改图块集、更改远景、更改战斗背景 | 相同的指令 |
+| 更改战斗 BGM、更改胜利 ME、停止 SE、更改窗口皮肤、获取位置信息 | 相同的指令 |
+| 变量操作：游戏数据 / 随机 / 其他：计时器 | 值的模式：**游戏数据**（持有物品数、金钱、步数、游戏时长、队伍人数、角色等级/经验/数值、**计时器**剩余秒数）或 **随机** |
+| 变量操作：负数的 ÷ 和 %；除以零 | 按规则系统对应的 RPG Maker 处理：VX Ace 规则向下取整（−7 ÷ 2 = −4，−7 % 2 = 1），Classic 规则向零截断（−3 和 −1）。除以零设为 0 并继续执行 |
+| 系统页：小船 / 大船 / 飞艇 | 数据库 > 系统 > **载具**（图像、用地图选取设定起始位置、音乐、速度） |
+| 条件分支：载具 | 条件类型 **载具** |
+| 计时器操作（2000/2003） | **计时器操作**：两个计时器；设置（秒数、是否显示、显示在哪个角）、开始、停止，以及它在战斗中的行为（暂停、继续计数，或到 0 时中止——没有奖励，走逃跑分支）。**计时器** 条件（事件页和条件分支）可检查剩余时间，支持任意比较 |
+| 条件分支：角色 HP / MP / 等级 | 条件类型 **角色**：等级、HP 或 SP（SP 即 MP），可用具体值或最大值的百分比，支持任意比较 |
+| 条件分支：脚本（VX Ace/MV/MZ） | 条件类型 **公式**：工具包的公式语言，例如 `v.treasures >= 3`（不支持 Ruby/JavaScript） |
+| 条件分支：事件启动方式 / 碰撞检查 | **启动方式**（决定键、接触、自动执行、并行处理、调用事件）和 **可通行**（某角色能否沿某方向走 N 格），只在分支中可用的条件类型 |
+| 队伍（Troops）：自动命名 | 敌群页的 **自动命名** |
+| 角色说明、状态画面 | 角色的 **描述**；在状态画面上按确定键显示 |
+| 技能伤害类型：HP/MP 伤害、HP/MP 恢复、HP/MP 吸收 | **伤害类型**（*伤害*、*恢复* 或 *吸收*）与 **影响**（HP、MP）。吸收从目标那里拿走相应数值（最多它剩余的量）交给使用者；防御与会心按伤害的规则计算 |
+| 技能或物品属性：*普通攻击*（VX Ace、MV） | **属性**：*普通攻击*。技能或物品会采用使用者的 **攻击属性** 特性（其武器的属性）；有多个时，以目标最弱的那个计算。“攻击”指令同理 |
+| 物品的 *伤害* 与 *使用效果* 部分（VX Ace、MV） | 物品像技能一样拥有 **伤害类型**、**影响**、**属性**、**伤害公式**、**分散度 %**、**可会心**、**命中率 %**（RPG Maker 的 *成功率 %*）和 **命中类型**。选定伤害类型后才会显示伤害相关字段 |
+| 复活道具：范围 *我方单体（死亡）* 加 *恢复 HP*（VX Ace、MV） | VX Ace 规则下相同：目标 *死亡友方单体*（或 *死亡或存活* 类范围）加一个 HP 上的 **恢复** 效果，即可让倒下的同伴带着这些 HP 站起来，效果顺序任意。Classic 规则下要在恢复之前写 **移除状态**：战斗不能 |
+| 敌人行动条件：*HP a% ~ b%*、*MP a% ~ b%*、*队伍等级 ≥ N* | 条件 **自身 HP %** / **自身 MP %** 配 **从 %** 与 **到 %**（两端都含），以及 **队伍等级**（*最高*，默认 ≥；2000/2003 用 *平均*） |
+| 状态 *自动解除时机：行动结束*、增益回合（VX Ace、MV） | 状态 **解除时机**：*该战斗者行动结束时*。VX Ace 规则下回合在该回合结束时递减，状态（或增益）在该战斗者下一次行动结束时消失，与 RPG Maker 一致：施加在使用者身上的 1 回合状态会撑过它下一次行动 |
+| 特性 *装备武器* / *装备防具*（VX Ace、MV） | 角色、职业、状态或装备上的 **可装备武器类型** / **可装备防具类型** 特性，会加到职业的 **可装备** 列表中。给 Ryan 的新职业加上 *可装备武器类型：剑*，他就只能装备剑 |
+| 技能 *所需武器 1* / *2*（VX Ace、MV） | 技能的 **所需武器**：一个武器类型列表，想要几个都行。除非装备了其中某类武器（副手武器也算），否则该技能在战斗和菜单中显示为灰色。敌人忽略此项 |
+| 武器/防具特性 *封印装备*、*装备栏类型：二刀流*、*固定装备*（VX Ace、MV）；VX 角色选项 *双剑流*、*固定装备* | 角色、职业、状态或武器/防具本身的 **封印装备**、**二刀流** 和 **固定装备** 特性。装备一把带 *封印装备：盾* 的剑会把盾退回背包并把盾栏变灰；不带装备栏的 *固定装备* 会固定全部栏位 |
+| 特性 *行动次数+*（VX Ace、MV） | 特性 **行动次数+**（多行动一次的百分比概率）。每次行动都是独立选择：敌人会重新抽取行动列表，角色的指令菜单会再次弹出（*Eric（2/2）*） |
+| 移动速度 *1: x8 更慢* … *6: x4 更快* | 事件页上的 **速度**、移动路线的 *速度* 步骤以及滚动地图，名称完全相同。每一档都是前一档的两倍，节奏随项目的 RPG Maker 版本：*4: 普通* 在 VX / VX Ace / MV 风格下为每秒 3.75 格，2000 / 2003 风格下为 7.5 格，XP 风格下为 5 格。要自定义，把 `"move_speeds"`（六个数字，单位格/秒）写进 `rpg/profile.json` |
+| 职业数值曲线 | 职业：每项数值要么 **每级固定**，要么是 **曲线**（1 级 / 99 级的值与形状），并带图表 |
+| 战斗测试（队伍、等级） | **游戏 > 战斗测试…**（选择敌群、队伍及其等级），或敌群页的战斗测试 |
+| 自动更改 BGM / BGS | 地图属性：音乐与背景音，各自可选“（继续播放）”、“（停止）”或一个文件 |
+| F9 调试、Ctrl 穿墙 | 试玩中相同 |
 
-## Following the official tutorials
+## 跟着官方教程学
 
-The official beginner tutorials at <https://www.rpgmakerweb.com/tutorials> are written for RPG Maker VX and VX Ace, and you can follow them in the kit:
+<https://www.rpgmakerweb.com/tutorials> 上的官方新手教程是为 RPG Maker VX 和 VX Ace 写的，你可以在本工具包里照做：
 
-1. Create the project with the **Style** *RPG Maker VX / VX Ace* (544×416) ([Installation](Installation.md)).
-2. Import the VX Ace RTP you own with *Tools > Resources > Import an RPG Maker project or RTP folder…*
-3. Switch to the *VX Ace style* rule system (*Database > Rule system…*) if the tutorial talks about ATK, MAT and TP.
-4. Check the imported tilesets' passability with **Tiles**: VX/Ace keep it in a database file the kit doesn't read.
+1. 用 **风格** *RPG Maker VX / VX Ace*（544×416）创建项目（[安装](Installation.md)）。
+2. 用 *工具 > 资源 > 导入 RPG Maker 项目或 RTP 文件夹…* 导入你自有的 VX Ace RTP。
+3. 如果教程里讲的是 ATK、MAT 和 TP，切换到 *VX Ace 风格* 规则系统（*数据库 > 规则系统…*）。
+4. 用 **图块** 检查导入图块集的通行性：VX/Ace 把它保存在工具包不读取的数据库文件里。
 
-The menus, messages and battle screen are laid out for 320×240 and scaled up on the larger VX and MV screens.
+菜单、消息和战斗画面是按 320×240 排版的，在更大的 VX 和 MV 画面上会等比放大。
 
-## Things still different
+## 仍有差异的地方
 
-- **Vehicles**: the boat crosses shallow water, the ship any water, and the airship lands only on walkable ground. Water is recognised from the tileset's water autotiles.
-- **Tile graphics for events**: pick *Tile* in the event's graphic picker and click a tile.
-- **MIDI tempo**: a sound's pitch changes speed and pitch together ([MIDI music](MIDI-Music.md)).
-- **Battle**: no weapon sprites in side view, no buffs/debuffs, no *Auto* party command. See [Limitations](Limitations.md).
+- **载具**：小船能过浅水，大船能过任何水面，飞艇只能降落在可通行的地面上。水域由图块集的水面自动图块识别。
+- **事件使用图块图形**：在事件图像选择器里选 *图块*，然后点某个图块。
+- **MIDI 速度**：改变音高会同时改变速度和音高（[MIDI 音乐](MIDI-Music.md)）。
+- **战斗**：侧面视角没有武器精灵图，没有增益/减益，没有 *自动* 队伍指令。见[局限](Limitations.md)。

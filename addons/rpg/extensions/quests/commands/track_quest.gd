@@ -14,13 +14,13 @@ static func descriptor() -> Dictionary:
 
 func summary(args: Dictionary) -> String:
 	var id := str(args.get("quest", ""))
-	return "Track quest: %s" % (id if id != "" else "none")
+	return RPGI18n.TF("Track quest: %s", [(id if id != "" else "none")])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var q: Object = ctx.rpg.extension("quests")
 	if q == null:
-		return RPGResult.error("Track quest: the Quest journal plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Track quest: the Quest journal plugin is not running."))
 	var id := str(args.get("quest", ""))
 	if not q.track(id):
 		return RPGResult.error("Track quest: there is no quest '%s' in the Database." % id)

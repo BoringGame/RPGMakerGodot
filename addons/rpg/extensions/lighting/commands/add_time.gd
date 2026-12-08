@@ -15,12 +15,12 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Advance time: %+d h %+d min" % [int(args.get("hours", 1)), int(args.get("minutes", 0))]
+	return RPGI18n.TF("Advance time: %+d h %+d min", [int(args.get("hours", 1)), int(args.get("minutes", 0))])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var l: Object = ctx.rpg.extension("lighting")
 	if l == null:
-		return RPGResult.error("Advance time: the Lighting plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Advance time: the Lighting plugin is not running."))
 	l.add_minutes(int(args.get("hours", 1)) * 60.0 + int(args.get("minutes", 0)))
 	return RPGResult.ok()

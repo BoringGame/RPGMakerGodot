@@ -17,7 +17,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Tint Screen: (%d, %d, %d), %s s" % [args.red, args.green, args.blue, args.seconds]
+	return "Tint Screen: (%d, %d, %d), %s%s" % [args.red, args.green, args.blue, args.seconds, RPGI18n.T(" s")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

@@ -88,7 +88,7 @@ func reload(keep_unsaved := true) -> void:
 			kept_labels.append(str(t.config.get("label", "")))
 		if system_dirty():
 			kept_system = {"edits": _system_edits, "paths": _system_paths}
-			kept_labels.append("System")
+			kept_labels.append(RPGI18n.T("System"))
 	var selected := {}
 	for t in _record_tabs:
 		if is_instance_valid(t):
@@ -125,10 +125,10 @@ func reload(keep_unsaved := true) -> void:
 		if str(selected.get(type, "")) != "":
 			_select_id(t, selected[type])
 	if not kept_system.is_empty() and _system_status:
-		_system_status.text = "Unsaved changes"
+		_system_status.text = RPGI18n.T("Unsaved changes")
 	_stamps = disk_stamps()
 	if not kept_labels.is_empty() and _status:
-		_status.text = "Reloaded. Unsaved changes kept in: %s." % ", ".join(kept_labels)
+		_status.text = RPGI18n.TF("Reloaded. Unsaved changes kept in: %s.", [", ".join(kept_labels)])
 
 
 ## Puts a dirty tab's unsaved file Dictionary into freshly loaded data.
@@ -151,7 +151,7 @@ func _write_new_defs() -> void:
 	var err := RPGJson.save_file(path, disk)
 	if err != OK:
 		if _status:
-			_status.text = "Could not write state.json (error %d): %s is not saved yet." % [err, ", ".join(names)]
+			_status.text = RPGI18n.TF("Could not write state.json (error %d): %s is not saved yet.", [err, ", ".join(names)])
 		return
 	data.remove_meta("rpg_new_defs")
 	RPGFormBuilder.clear_dirty(data, "state.json")
@@ -160,7 +160,7 @@ func _write_new_defs() -> void:
 		if is_instance_valid(t) and str(t.config.get("type", "")) in ["switches", "variables"]:
 			t.refresh_list()
 	if _status:
-		_status.text = "Added %s to Switches and variables (state.json)." % ", ".join(names)
+		_status.text = RPGI18n.TF("Added %s to Switches and variables (state.json).", [", ".join(names)])
 
 
 func _adopt(path: String, holder: Dictionary) -> void:
@@ -227,12 +227,12 @@ func check_disk_changes() -> bool:
 		reload()
 		if _status:
 			if not had_project and project_exists():
-				_status.text = "Loaded the new project."
+				_status.text = RPGI18n.T("Loaded the new project.")
 			else:
-				_status.text = "Reloaded: project files changed in another tab or outside the editor."
+				_status.text = RPGI18n.T("Reloaded: project files changed in another tab or outside the editor.")
 		return true
 	if _status:
-		_status.text = "Project files changed elsewhere. Save or press Reload to see them."
+		_status.text = RPGI18n.T("Project files changed elsewhere. Save or press Reload to see them.")
 	return false
 
 
@@ -253,10 +253,10 @@ func _build() -> void:
 	vb.add_child(bar)
 	for spec in [["Save all", save_all, "Write every changed tab"], ["Reload", _confirm_reload, "Read the files again (asks first if something is unsaved)"],
 			["Check project", _check_project, "Run the full project check"], ["JSON Schema", _write_schema, "Generate rpg/.schema/events.schema.json for code editors"],
-			["Rule system: %s..." % str(data.project.get("rules", "classic")), _change_rules, "Switch the rule system (stats, formulas, battle maths), with a preview of what changes"]]:
+			[RPGI18n.TF("Rule system: %s...", [_rule_system_name(str(data.project.get("rules", "classic")))]), _change_rules, "Switch the rule system (stats, formulas, battle maths), with a preview of what changes"]]:
 		var b := Button.new()
-		b.text = spec[0]
-		b.tooltip_text = spec[2]
+		b.text = RPGI18n.T(spec[0])
+		b.tooltip_text = RPGI18n.T(spec[2])
 		b.pressed.connect(spec[1])
 		bar.add_child(b)
 	_status = Label.new()
@@ -317,17 +317,17 @@ func _build_no_project() -> void:
 	box.custom_minimum_size = Vector2(460, 0)
 	centre.add_child(box)
 	var title := Label.new()
-	title.text = "No RPG project yet"
+	title.text = RPGI18n.T("No RPG project yet")
 	title.add_theme_font_size_override("font_size", 22)
 	box.add_child(title)
 	var info := Label.new()
-	info.text = NO_PROJECT_TEXT
+	info.text = RPGI18n.T(NO_PROJECT_TEXT)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.custom_minimum_size.x = 460
 	box.add_child(info)
 	var again := Button.new()
-	again.text = "Look again"
-	again.tooltip_text = "Read %s again (this tab also does it each time it is shown)" % root_dir
+	again.text = RPGI18n.T("Look again")
+	again.tooltip_text = RPGI18n.TF("Read %s again (this tab also does it each time it is shown)", [root_dir])
 	again.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	again.pressed.connect(func(): check_disk_changes())
 	box.add_child(again)
@@ -365,7 +365,7 @@ func _add_db_tab(t: Array, fields: Array) -> void:
 	var path := _file_path(type)
 	var ref_kind: String = t[2]
 	var cfg := {
-		"type": type, "label": t[1], "ref_kind": ref_kind, "fields": fields, "new_id_base": ref_kind if ref_kind != "" else type.trim_suffix("s"),
+		"type": type, "label": RPGI18n.T(t[1]), "ref_kind": ref_kind, "fields": fields, "new_id_base": ref_kind if ref_kind != "" else type.trim_suffix("s"),
 		"path": path,
 		"records": func(): return data.db[type].file.records,
 		"holder": func(): return data.db[type].file,
@@ -395,12 +395,14 @@ func _add_db_tab(t: Array, fields: Array) -> void:
 		cfg["extra"] = func(tab: RPGRecordTab, rec: Dictionary) -> Control: return _type_entry_tools(tab, rec)
 	elif type == "terms":
 		cfg["extra"] = func(_tab, rec: Dictionary) -> Control: return _currency_note(str(rec.get("id", "")))
+		# Keep the English key; show the Chinese term text as its description.
+		cfg["list_text"] = func(rec: Dictionary) -> String: return "%s  —  %s" % [rec.get("id", "?"), rec.get("text", "")]
 	if type == "troops":
 		cfg["form_options"] = {"battle_conditions": true}
 		cfg["extra"] = func(_tab, rec: Dictionary) -> Control:
 			var b := Button.new()
-			b.text = "Battle test"
-			b.tooltip_text = "Start this fight at once (save first)" if battle_test.is_valid() else "Battle test is available when the RPG plugin is active"
+			b.text = RPGI18n.T("Battle test")
+			b.tooltip_text = RPGI18n.T("Start this fight at once (save first)") if battle_test.is_valid() else RPGI18n.T("Battle test is available when the RPG plugin is active")
 			b.disabled = not battle_test.is_valid()
 			b.pressed.connect(func(): battle_test.call(str(rec.get("id", ""))))
 			return b
@@ -451,8 +453,8 @@ func _type_entry_tools(tab: RPGRecordTab, rec: Dictionary) -> Control:
 			pick.add_item("%s  —  %s" % [e.id, e.get("name", "")])
 			pick.set_item_metadata(pick.item_count - 1, str(e.id))
 	var b := Button.new()
-	b.text = "Rename entry ID…"
-	b.tooltip_text = "Rename the chosen entry's ID and every record that uses it (skills, weapons, armour, classes, actors, traits)"
+	b.text = RPGI18n.T("Rename entry ID…")
+	b.tooltip_text = RPGI18n.T("Rename the chosen entry's ID and every record that uses it (skills, weapons, armour, classes, actors, traits)")
 	b.disabled = pick.item_count == 0
 	b.pressed.connect(func():
 		if pick.selected >= 0:
@@ -468,14 +470,14 @@ func _rename_type_entry_dialog(list_id: String, old_id: String, from_tab: RPGRec
 		if r.ok:
 			r = _write_transaction(r, "Rename %s entry %s to %s" % [list_id, old_id, new_id])
 		return r
-	return _id_dialog("Rename %s entry '%s'" % [list_id, old_id], old_id, run, from_tab, "types", list_id)
+	return _id_dialog(RPGI18n.TF("Rename %s entry '%s'", [list_id, old_id]), old_id, run, from_tab, "types", list_id)
 
 
 ## Types changed: the type and element dropdowns of the other tabs are rebuilt.
 func _types_saved() -> void:
 	reload()
 	if _status:
-		_status.text = "Saved types.json. The type and element lists in the other tabs are updated."
+		_status.text = RPGI18n.T("Saved types.json. The type and element lists in the other tabs are updated.")
 
 
 ## Terms > gold_unit: System > Currency unit wins while it is set (RPGProjectData.currency()).
@@ -488,9 +490,9 @@ func _currency_note(id: String) -> Control:
 	l.custom_minimum_size.x = 300
 	var unit := str(_system_file.get("system", {}).get("currency", ""))
 	if unit != "":
-		l.text = "Not used: the game shows System > Currency unit ('%s'). Set the currency there, or clear it there to use this term." % unit
+		l.text = RPGI18n.TF("Not used: the game shows System > Currency unit ('%s'). Set the currency there, or clear it there to use this term.", [unit])
 	else:
-		l.text = "Used as the currency unit, because System > Currency unit is empty."
+		l.text = RPGI18n.T("Used as the currency unit, because System > Currency unit is empty.")
 	return l
 
 
@@ -525,7 +527,7 @@ func _add_common_events_tab(t: Array, stats: Array, resources: Array, traits: Ar
 		holder["common_events"] = []
 	var path := root_dir.path_join("common_events.json")
 	var cfg := {
-		"type": "common_events", "label": t[1], "ref_kind": "common_event", "new_id_base": "common_event",
+		"type": "common_events", "label": RPGI18n.T(t[1]), "ref_kind": "common_event", "new_id_base": "common_event",
 		"path": path,
 		"fields": RPGRecordSchemas.fields_for("common_events", stats, resources, traits, custom, slots),
 		"records": func(): return holder.common_events,
@@ -540,7 +542,7 @@ func _add_common_events_tab(t: Array, stats: Array, resources: Array, traits: Ar
 	cfg["extra"] = func(tab: RPGRecordTab, rec: Dictionary) -> Control:
 		var box := VBoxContainer.new()
 		var l := Label.new()
-		l.text = "Commands"
+		l.text = RPGI18n.T("Commands")
 		box.add_child(l)
 		if not (rec.get("commands") is Array):
 			rec["commands"] = []
@@ -556,7 +558,7 @@ func _add_common_events_tab(t: Array, stats: Array, resources: Array, traits: Ar
 
 func _add_state_tab() -> void:
 	var tc := TabContainer.new()
-	tc.name = "Switches and variables"
+	tc.name = RPGI18n.T("Switches and variables")
 	_tabs.add_child(tc)
 	var path := root_dir.path_join("state.json")
 	var st: Dictionary = data.state_defs
@@ -568,7 +570,7 @@ func _add_state_tab() -> void:
 			st[key] = []
 		var kind: String = pair[2]
 		var cfg := {
-			"type": key, "label": pair[1], "ref_kind": kind, "new_id_base": kind,
+			"type": key, "label": RPGI18n.T(pair[1]), "ref_kind": kind, "new_id_base": kind,
 			"path": path,
 			"fields": RPGRecordSchemas.fields_for(key),
 			"records": func(): return st[key],
@@ -590,7 +592,7 @@ func _add_state_tab() -> void:
 			for other in pair_tabs:
 				if other != tab and other.dirty:
 					other.clear_dirty()
-					other._status.text = "[color=#8f8]Saved together with %s (both live in state.json).[/color]" % tab.config.label)
+					other._status.text = "[color=#8f8]%s[/color]" % RPGI18n.TF("Saved together with %s (both live in state.json).", [RPGI18n.T(str(tab.config.label))]))
 		pair_tabs.append(tab)
 
 
@@ -602,7 +604,7 @@ func _used_by_panel(kind: String, id: String) -> Control:
 	list.custom_minimum_size = Vector2(300, 160)
 	box.add_child(list)
 	var uses := RPGValidator.used_by(data, registry, kind, id)
-	l.text = "Used by (%d)" % uses.size()
+	l.text = RPGI18n.TF("Used by (%d)", [uses.size()])
 	for u in uses:
 		var where := str(u.file).get_file()
 		list.add_item("%s  %s  %s  (%s)" % ["SET" if u.access == "set" else "read", where, u.record, u.path])
@@ -618,6 +620,7 @@ func _add_system_tab() -> void:
 	var box := VBoxContainer.new()
 	box.name = "System"
 	_tabs.add_child(box)
+	_tabs.set_tab_title(_tabs.get_tab_count() - 1, RPGI18n.T("System"))
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -643,10 +646,10 @@ func _add_system_tab() -> void:
 	_system_status = status
 	form.value_changed.connect(func(k, v):
 		system_edited(str(k), v)
-		status.text = "Unsaved changes")
+		status.text = RPGI18n.T("Unsaved changes"))
 	var save := Button.new()
-	save.text = "Save"
-	save.tooltip_text = "Write system.json (Ctrl+S)"
+	save.text = RPGI18n.T("Save")
+	save.tooltip_text = RPGI18n.T("Write system.json (Ctrl+S)")
 	save.pressed.connect(func():
 		var err := save_system())
 	var hb := HBoxContainer.new()
@@ -743,12 +746,12 @@ func _apply_system_edits(sys: Dictionary) -> void:
 ## shown again.
 func _pick_on_map(callback: Callable, current: Variant) -> void:
 	if plugin == null:
-		_status.text = "Pick on map works inside the Godot editor."
+		_status.text = RPGI18n.T("Pick on map works inside the Godot editor.")
 		return
 	var back := func(map_id: String, cell: Vector2i) -> void:
 		if callback.is_valid():
 			callback.call(map_id, cell)
-		EditorInterface.set_main_screen_editor("Database")
+		EditorInterface.set_main_screen_editor(RPGI18n.T("Database"))
 	EditorInterface.set_main_screen_editor("RPG")
 	var main: Node = EditorInterface.get_editor_main_screen().get_node_or_null("RPG")
 	if main != null and main.has_method("pick_location"):
@@ -772,7 +775,7 @@ func save_system() -> Error:
 		_system_paths = {}
 		_restamp([path])
 	if _system_status != null and is_instance_valid(_system_status):
-		_system_status.text = _system_saved_text() if err == OK else "Could not save (error %d)." % err
+		_system_status.text = _system_saved_text() if err == OK else RPGI18n.TF("Could not save (error %d).", [err])
 	return err
 
 
@@ -780,11 +783,11 @@ func save_system() -> Error:
 func _system_saved_text() -> String:
 	var probs := _problems_for(root_dir.path_join("database/system.json"))
 	if probs.is_empty():
-		return "Saved. No problems found."
+		return RPGI18n.T("Saved. No problems found.")
 	var lines := PackedStringArray()
 	for p in probs.slice(0, 4):
 		lines.append("%s: %s" % [p.get("severity", ""), p.get("message", "")])
-	return "Saved with %d problem(s): %s" % [probs.size(), " ".join(lines)]
+	return RPGI18n.TF("Saved with %d problem(s): %s", [probs.size(), " ".join(lines)])
 
 
 ## The problems a tab's Save reports: those in its own file, plus references elsewhere to a
@@ -813,7 +816,7 @@ func unsaved_owners(path: String) -> PackedStringArray:
 		if str(t.config.get("path", "")) == path and not out.has(str(t.config.label)):
 			out.append(str(t.config.label))
 	if path == root_dir.path_join("database/system.json") and system_dirty():
-		out.append("System")
+		out.append(RPGI18n.T("System"))
 	return out
 
 
@@ -831,8 +834,8 @@ func save_all() -> void:
 		if save_system() == OK:
 			n += 1
 		else:
-			failed.append("System")
-	_status.text = "Saved %d file(s)." % n + ("" if failed.is_empty() else " Not saved: %s (the tab says why)." % ", ".join(failed))
+			failed.append(RPGI18n.T("System"))
+	_status.text = RPGI18n.TF("Saved %d file(s).", [n]) + ("" if failed.is_empty() else RPGI18n.TF(" Not saved: %s (the tab says why).", [", ".join(failed)]))
 
 
 ## Ctrl+S: saves the sub-tab on show. Returns true when it wrote its file.
@@ -855,7 +858,7 @@ func _confirm_reload() -> void:
 		return
 	var dlg := ConfirmationDialog.new()
 	dlg.dialog_text = reload_prompt()
-	dlg.ok_button_text = "Discard and reload"
+	dlg.ok_button_text = RPGI18n.T("Discard and reload")
 	dlg.confirmed.connect(func(): dlg.queue_free(); reload(false))
 	dlg.canceled.connect(dlg.queue_free)
 	add_child(dlg)
@@ -869,8 +872,8 @@ func reload_prompt() -> String:
 		if not names.has(str(t.config.label)):
 			names.append(str(t.config.label))
 	if system_dirty():
-		names.append("System")
-	return "Unsaved changes in %s. Reload and discard them?" % ", ".join(names)
+		names.append(RPGI18n.T("System"))
+	return RPGI18n.TF("Unsaved changes in %s. Reload and discard them?", [", ".join(names)])
 
 
 func _check_project() -> void:
@@ -878,7 +881,7 @@ func _check_project() -> void:
 	var errs := RPGValidator.count(probs, "error")
 	var warns := RPGValidator.count(probs, "warning")
 	var dlg := AcceptDialog.new()
-	dlg.title = "Project check: %d error(s), %d warning(s)" % [errs, warns]
+	dlg.title = RPGI18n.TF("Project check: %d error(s), %d warning(s)", [errs, warns])
 	var list := ItemList.new()
 	list.custom_minimum_size = Vector2(900, 400)
 	list.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -887,9 +890,9 @@ func _check_project() -> void:
 		list.add_item(text)
 		list.set_item_metadata(list.item_count - 1, p)
 		# Long lines are cut at the edge: the tooltip has all of it.
-		list.set_item_tooltip(list.item_count - 1, "%s\n%s\n%s\n\nDouble-click to open it." % [str(p.file), p.message, p.fix_hint])
+		list.set_item_tooltip(list.item_count - 1, "%s\n%s\n%s\n\n%s" % [str(p.file), p.message, p.fix_hint, RPGI18n.T("Double-click to open it.")])
 	if probs.is_empty():
-		list.add_item("No problems found.")
+		list.add_item(RPGI18n.T("No problems found."))
 	list.item_activated.connect(func(i: int):
 		var p: Variant = list.get_item_metadata(i)
 		if p is Dictionary:
@@ -903,18 +906,36 @@ func _check_project() -> void:
 	dlg.popup_centered()
 
 
+## The name shown for a rule system: its rules.json "name" translated, with the id kept as the
+## data key (rpg/rules/... and project.json are never rewritten).
+func _rule_system_name(id: String) -> String:
+	for s in RPGRuleMigration.available(root_dir):
+		if str(s.id) == id:
+			return RPGI18n.T(str(s.name))
+	return id
+
+
+## The translated label of a record kind (actor, item...), or the kind itself for an
+## extension type that has no tab.
+func _kind_label(kind: String) -> String:
+	for t in RPGRecordSchemas.TABS:
+		if t.size() > 2 and str(t[2]) == kind:
+			return RPGI18n.T(str(t[1]))
+	return kind
+
+
 ## Switching rule systems: pick one, read the migration preview, confirm explicitly.
 func _change_rules() -> void:
 	var dlg := ConfirmationDialog.new()
-	dlg.title = "Change rule system"
-	dlg.ok_button_text = "Switch rule system"
+	dlg.title = RPGI18n.T("Change rule system")
+	dlg.ok_button_text = RPGI18n.T("Switch rule system")
 	var vb := VBoxContainer.new()
 	dlg.add_child(vb)
 	var pick := OptionButton.new()
 	var systems := RPGRuleMigration.available(root_dir)
 	var current := str(data.project.get("rules", "classic"))
 	for i in systems.size():
-		pick.add_item("%s (%s)%s" % [systems[i].name, systems[i].id, "  - current" if systems[i].id == current else ""])
+		pick.add_item("%s (%s)%s" % [RPGI18n.T(str(systems[i].name)), systems[i].id, RPGI18n.T("  - current") if systems[i].id == current else ""])
 		pick.set_item_metadata(i, systems[i].id)
 	vb.add_child(pick)
 	var text := TextEdit.new()
@@ -923,13 +944,13 @@ func _change_rules() -> void:
 	text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	vb.add_child(text)
 	var confirm := CheckBox.new()
-	confirm.text = "I have read the preview and want to switch"
+	confirm.text = RPGI18n.T("I have read the preview and want to switch")
 	vb.add_child(confirm)
 	var refresh := func(_i = 0):
 		var to_id := str(pick.get_item_metadata(pick.selected))
 		confirm.button_pressed = false
 		if to_id == current:
-			text.text = "'%s' is the current rule system." % current
+			text.text = RPGI18n.TF("'%s' is the current rule system.", [_rule_system_name(current)])
 			dlg.get_ok_button().disabled = true
 			return
 		var p := RPGRuleMigration.preview(data, to_id)
@@ -940,7 +961,7 @@ func _change_rules() -> void:
 		dlg.get_ok_button().disabled = not on or str(pick.get_item_metadata(pick.selected)) == current)
 	dlg.confirmed.connect(func():
 		var err := RPGRuleMigration.apply(data, str(pick.get_item_metadata(pick.selected)))
-		_status.text = "Rule system changed. Reloading." if err == OK else "Could not write project.json (error %d)." % err
+		_status.text = RPGI18n.T("Rule system changed. Reloading.") if err == OK else RPGI18n.TF("Could not write project.json (error %d).", [err])
 		dlg.queue_free()
 		if err == OK:
 			reload())
@@ -992,7 +1013,7 @@ func select_record_for_file(file: String, id: String) -> bool:
 
 func _write_schema() -> void:
 	var err := RPGSchema.write(registry, root_dir.path_join(".schema"))
-	_status.text = "Wrote %s/.schema/events.schema.json" % root_dir if err == OK else "Could not write the schema (error %d)." % err
+	_status.text = RPGI18n.TF("Wrote %s/.schema/events.schema.json", [root_dir]) if err == OK else RPGI18n.TF("Could not write the schema (error %d).", [err])
 
 
 ## Why renaming `old_id` cannot run now: the unsaved tabs whose files the rename would rewrite,
@@ -1017,7 +1038,7 @@ func _blocker_text(paths: Array) -> String:
 				owners.append(l)
 	if owners.is_empty():
 		return ""
-	return "Save or reload %s first: renaming rewrites %s, which has unsaved changes there." % [" and ".join(owners), ", ".join(files)]
+	return RPGI18n.TF("Save or reload %s first: renaming rewrites %s, which has unsaved changes there.", [" and ".join(owners), ", ".join(files)])
 
 
 ## Renames an ID everywhere (one transaction): every changed file is written; if any write
@@ -1036,7 +1057,7 @@ func _rename_id(kind: String, old_id: String, from_tab: RPGRecordTab = null) -> 
 	var type := str(from_tab.config.get("type", "")) if from_tab != null and is_instance_valid(from_tab) else ""
 	var run := func(new_id: String) -> Dictionary:
 		return rename_id_transaction(kind, old_id, new_id)
-	return _id_dialog("Rename %s '%s'" % [kind, old_id], old_id, run, from_tab, type, "")
+	return _id_dialog(RPGI18n.TF("Rename %s '%s'", [_kind_label(kind), old_id]), old_id, run, from_tab, type, "")
 
 
 ## The ID dialog of renames: a field, a message line (errors keep the focus in the field), OK.
@@ -1056,7 +1077,7 @@ func _id_dialog(title: String, old_id: String, run: Callable, from_tab: RPGRecor
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# A width for the wrapped text, or the label asks for one word per line (a very tall dialog).
 	msg.custom_minimum_size = Vector2(360, 0)
-	msg.text = "Lowercase letters, digits and _. Enter renames. Edit > Undo (Ctrl+Z) takes the rename back."
+	msg.text = RPGI18n.T("Lowercase letters, digits and _. Enter renames. Edit > Undo (Ctrl+Z) takes the rename back.")
 	vb.add_child(msg)
 	dlg.add_child(vb)
 	dlg.dialog_hide_on_ok = false
@@ -1075,8 +1096,8 @@ func _id_dialog(title: String, old_id: String, run: Callable, from_tab: RPGRecor
 		dlg.queue_free()
 		var warn := ""
 		if not r.get("warnings", []).is_empty():
-			warn = " %d place(s) in scripts or formulas mention it and were not changed." % r.warnings.size()
-		var done := "Renamed '%s' to '%s' (%d reference(s) updated).%s" % [old_id, new_id, int(r.get("references", 0)), warn]
+			warn = RPGI18n.TF(" %d place(s) in scripts or formulas mention it and were not changed.", [r.warnings.size()])
+		var done := RPGI18n.TF("Renamed '%s' to '%s' (%d reference(s) updated).%s", [old_id, new_id, int(r.get("references", 0)), warn])
 		reload()
 		_status.text = done
 		for t in _record_tabs:
@@ -1098,7 +1119,7 @@ func rename_id_transaction(kind: String, old_id: String, new_id: String) -> Dict
 	var r := RPGValidator.rename_id(data, registry, kind, old_id, new_id)
 	if not r.ok:
 		return r
-	return _write_transaction(r, "Rename %s %s to %s" % [kind, old_id, new_id])
+	return _write_transaction(r, RPGI18n.TF("Rename %s %s to %s", [kind, old_id, new_id]))
 
 
 ## Writes a rename's files as one transaction: every file of r.data_by_file is written and every
@@ -1149,7 +1170,7 @@ func write_texts(texts: Dictionary, then_reload := true) -> String:
 	if then_reload:
 		reload()
 		if _status:
-			_status.text = "Files written back: %s." % ", ".join(PackedStringArray(texts.keys().map(func(p): return str(p).get_file())))
+			_status.text = RPGI18n.TF("Files written back: %s.", [", ".join(PackedStringArray(texts.keys().map(func(p): return str(p).get_file())))])
 	return failed
 
 

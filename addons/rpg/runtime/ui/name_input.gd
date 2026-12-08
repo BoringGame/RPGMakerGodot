@@ -42,7 +42,7 @@ func start(args: Dictionary, _context: Variant = null) -> void:
 	if _face != null:
 		_face.queue_free()
 	_face = make_face(get_node("Top"), Vector2(8, 8), actor_id, 48)
-	_title.text = "Name for %s" % actor_name(actor_id) if actor_id != "" else "Enter a name"
+	_title.text = term("name_for", "Name for %s") % actor_name(actor_id) if actor_id != "" else term("name_enter", "Enter a name")
 	_redraw()
 
 
@@ -54,7 +54,7 @@ func _build() -> void:
 	add_child(dim)
 	var top := make_window(Rect2(0, 0, W, 64))
 	top.name = "Top"
-	_title = make_label(top, Vector2(64, 6), "Enter a name", SMALL, system_colour())
+	_title = make_label(top, Vector2(64, 6), term("name_enter", "Enter a name"), SMALL, system_colour())
 	name_box = Control.new()
 	name_box.position = Vector2(64, 24)
 	name_box.size = Vector2(248, 30)
@@ -80,7 +80,7 @@ func hint_text() -> String:
 	if rpg != null and rpg.has_method("button_label"):
 		ok = rpg.button_label("ok")
 		back = rpg.button_label("cancel")
-	return "%s: choose   %s: delete" % [ok, back]
+	return term("name_hint", "%s: choose   %s: delete") % [ok, back]
 
 
 func _update(delta: float) -> void:
@@ -159,8 +159,8 @@ func _draw_grid() -> void:
 			grid.draw_style_box(_cursor_style(), rect2.grow(-1))
 		var cmd: String = COMMANDS[k]
 		var c2 := colour(4) if cmd == page else (colour(C_GOOD) if cmd == "ok" else system_colour())
-		grid.draw_string(f, rect2.position + Vector2(1, 13), COMMAND_LABELS[cmd], HORIZONTAL_ALIGNMENT_CENTER, CELL_W * 2, 11, shadow)
-		grid.draw_string(f, rect2.position + Vector2(0, 12), COMMAND_LABELS[cmd], HORIZONTAL_ALIGNMENT_CENTER, CELL_W * 2, 11, c2)
+		grid.draw_string(f, rect2.position + Vector2(1, 13), COMMAND_LABELS[cmd], HORIZONTAL_ALIGNMENT_CENTER, CELL_W * 2, 9, shadow)
+		grid.draw_string(f, rect2.position + Vector2(0, 12), COMMAND_LABELS[cmd], HORIZONTAL_ALIGNMENT_CENTER, CELL_W * 2, 9, c2)
 
 
 func handle_action(a: String) -> void:

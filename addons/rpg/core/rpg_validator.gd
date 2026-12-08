@@ -382,8 +382,8 @@ static func _battle_only_outside(list: Variant, registry: RPGCommandRegistry, fi
 		var d: Dictionary = registry.descriptor(str(c.get("type", "")))
 		if bool(d.get("battle_only", false)):
 			out.append(problem("warning", file, rec, "type", path + p.replace(".", "/"),
-				"%s only works in a battle event; on a map it stops the event with an error." % d.get("label", c.type),
-				"Move it to an enemy group's battle events (Database > Enemy groups), or to a common event called from one.")))
+				RPGI18n.TF("%s only works in a battle event; on a map it stops the event with an error.", [RPGI18n.T(str(d.get("label", c.type)))]),
+				RPGI18n.T("Move it to an enemy group's battle events (Database > Enemy groups), or to a common event called from one."))))
 
 
 ## Map event pages: the party commands' enemy targets (Change HP/SP, Change State, Recover All
@@ -398,8 +398,8 @@ static func _enemy_targets_outside(list: Variant, registry: RPGCommandRegistry, 
 			return
 		var d: Dictionary = registry.descriptor(str(c.type))
 		out.append(problem("warning", file, rec, "target", path + p.replace(".", "/") + "/target",
-			"%s targets the enemy group, so it only works in a battle event; on a map nothing happens." % d.get("label", c.type),
-			"Move it to an enemy group's battle events (Database > Enemy groups), or target the party instead.")))
+			RPGI18n.TF("%s targets the enemy group, so it only works in a battle event; on a map nothing happens.", [RPGI18n.T(str(d.get("label", c.type)))]),
+			RPGI18n.T("Move it to an enemy group's battle events (Database > Enemy groups), or target the party instead."))))
 
 
 ## Enemy Appear in a troop's battle events: the enemy number must be a member of the group, and
@@ -417,7 +417,7 @@ static func _enemy_appear_checks(tr: Dictionary, list: Variant, registry: RPGCom
 		var n := int(c.get("enemy", 1)) if typeof(c.get("enemy", 1)) in [TYPE_INT, TYPE_FLOAT] else 0
 		var cp := path + p.replace(".", "/") + "/enemy"
 		if n < 1 or n > members.size():
-			out.append(problem("error", file, rec, "enemy", cp, "Enemy Appear: enemy group '%s' has no enemy #%d." % [rec, n], "Pick a number from 1 to %d." % members.size()))
+			out.append(problem("error", file, rec, "enemy", cp, "Enemy Appear: enemy group '%s' has no enemy #%d." % [rec, n], RPGI18n.TF("Pick a number from 1 to %d.", [members.size()])))
 		elif not (members[n - 1] is Dictionary and bool(members[n - 1].get("hidden", false))):
 			out.append(problem("warning", file, rec, "enemy", cp, "Enemy Appear: enemy #%d is not marked \"Appears later\", so it is already in the battle." % n, "Tick \"Appears later\" for that enemy, or pick another number."))
 		)
@@ -468,7 +468,7 @@ static func _enemy_target_checks(tr: Dictionary, list: Variant, registry: RPGCom
 		if n < 1 or n > members.size():
 			var d: Dictionary = registry.descriptor(str(c.type))
 			out.append(problem("error", file, rec, "enemy_index", path + p.replace(".", "/") + "/enemy_index",
-				"%s: enemy group '%s' has no enemy #%d." % [d.get("label", c.type), rec, n],
+				RPGI18n.TF("%s: enemy group '%s' has no enemy #%d.", [RPGI18n.T(str(d.get("label", c.type))), rec, n]),
 				"Pick a number from 1 to %d." % members.size()))
 		)
 
@@ -775,7 +775,7 @@ static func command_structure(c: Dictionary, registry: RPGCommandRegistry, file 
 	if cmd == null:
 		return out
 	for p in cmd.validate(c):
-		out.append(problem(p.get("severity", "error"), file, rec, str(p.get("field", "")), "%s/%s" % [path, p.get("field", "")], "%s: %s" % [cmd.desc.get("label", type), p.message], "Double-click the line to edit it."))
+		out.append(problem(p.get("severity", "error"), file, rec, str(p.get("field", "")), "%s/%s" % [path, p.get("field", "")], RPGI18n.TF("%s: %s", [RPGI18n.T(str(cmd.desc.get("label", type))), p.message]), RPGI18n.T("Double-click the line to edit it.")))
 	var cmd_fields: Array = cmd.desc.get("fields", [])
 	for f in cmd_fields:
 		var k: String = f.get("key", "")
@@ -791,7 +791,7 @@ static func command_structure(c: Dictionary, registry: RPGCommandRegistry, file 
 					out.append(problem("error", file, rec, k, "%s/%s" % [path, k], "Unknown facing '%s'." % c[k], "Use down, left, right, up or keep."))
 			"ref":
 				if typeof(c[k]) != TYPE_STRING:
-					out.append(problem("error", file, rec, k, "%s/%s" % [path, k], "'%s' must be an ID." % f.get("label", k), ""))
+					out.append(problem("error", file, rec, k, "%s/%s" % [path, k], RPGI18n.TF("'%s' must be an ID.", [RPGI18n.T(str(f.get("label", k)))]), ""))
 	# A group named by a variable (#38) can only be checked when the battle starts, so say so
 	# instead of staying quiet about it.
 	if type == "battle" and str(c.get("troop_source", "troop")) == "variable":
@@ -2224,7 +2224,7 @@ static func rename_id(data: RPGProjectData, registry: RPGCommandRegistry, kind: 
 		var text := str(s.holder[s.key])
 		if word.search(text) != null:
 			res.warnings.append({"file": s.file, "path": s.path, "record": s.record,
-				"message": "'%s' appears in free-form text or a formula (\"%s\"). It was not changed; check it by hand." % [old_id, text.left(60)]})
+				"message": RPGI18n.TF("'%s' appears in free-form text or a formula (\"%s\"). It was not changed; check it by hand.", [old_id, text.left(60)])})
 	for p in changed:
 		res.data_by_file[p] = copy[p].data
 	res.ok = true

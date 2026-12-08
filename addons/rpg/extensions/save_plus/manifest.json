@@ -20,7 +20,7 @@
 		{"key": "on_menu", "kind": "bool", "label": "Autosave when the menu opens", "default": false},
 		{"key": "player_option", "kind": "bool", "label": "Players can turn autosave off (Options)", "default": true},
 		{"key": "toast", "kind": "bool", "label": "Show a note after autosaving", "default": true},
-		{"key": "toast_text", "kind": "text", "label": "Note text", "default": "Autosaved", "show_if": {"key": "toast", "equals": true}},
+		{"key": "toast_text", "kind": "text", "label": "Note text", "default": "已自动存档", "show_if": {"key": "toast", "equals": true}},
 		{"key": "toast_seconds", "kind": "float", "label": "Note shown for (seconds)", "default": 1.6, "min": 0.3, "max": 10.0, "show_if": {"key": "toast", "equals": true}},
 		{"key": "max_slots", "kind": "int", "label": "Save slots (the last one is the Auto slot)", "default": 16, "min": 2, "max": 99}
 	]

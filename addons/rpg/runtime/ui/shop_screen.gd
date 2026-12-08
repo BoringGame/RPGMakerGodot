@@ -165,17 +165,17 @@ func _set_mode(m: String) -> void:
 	match m:
 		"command":
 			list.set_items([], false)
-			message.text = "Welcome! What would you like to do?" if bought.is_empty() and sold.is_empty() else "Is there anything else?"
+			message.text = term("shop_welcome", "Welcome! What would you like to do?") if bought.is_empty() and sold.is_empty() else term("shop_anything_else", "Is there anything else?")
 			help.text = ""
 			_show_info({})
 		"buy":
 			list.set_items(_buy_items())
-			message.text = "What would you like to buy?"
+			message.text = term("shop_buy_prompt", "What would you like to buy?")
 		"sell":
 			list.set_items(_sell_items())
-			message.text = "What would you like to sell?"
+			message.text = term("shop_sell_prompt", "What would you like to sell?")
 		"quantity":
-			message.text = "How many?"
+			message.text = term("shop_how_many", "How many?")
 	if m == "buy" or m == "sell":
 		_on_list_moved()
 
@@ -183,7 +183,7 @@ func _set_mode(m: String) -> void:
 func _on_list_moved() -> void:
 	var it: Dictionary = list.current()
 	if it.is_empty():
-		help.text = "You have nothing to sell." if mode == "sell" else ""
+		help.text = term("shop_nothing_sell", "You have nothing to sell.") if mode == "sell" else ""
 		_show_info({})
 		return
 	var d: Dictionary = it.data
@@ -202,11 +202,11 @@ func _show_info(d: Dictionary) -> void:
 			make_label(info_box, Vector2(56, y), "%s %d" % [term("level", "Lv"), b.level], SMALL, system_colour(), 50, HORIZONTAL_ALIGNMENT_RIGHT)
 			y += 13
 		return
-	make_label(info_box, Vector2(0, 0), "Owned", SMALL, system_colour())
+	make_label(info_box, Vector2(0, 0), term("shop_owned", "Owned"), SMALL, system_colour())
 	make_label(info_box, Vector2(56, 0), str(owned(d.kind, d.id)), SMALL, null, 50, HORIZONTAL_ALIGNMENT_RIGHT)
 	if d.kind == "items":
 		return
-	make_label(info_box, Vector2(0, 12), "Equipped", SMALL, system_colour())
+	make_label(info_box, Vector2(0, 12), term("shop_equipped", "Equipped"), SMALL, system_colour())
 	make_label(info_box, Vector2(56, 12), str(equipped_count(d.kind, d.id)), SMALL, null, 50, HORIZONTAL_ALIGNMENT_RIGHT)
 	var y2 := 30.0
 	for b in party():
@@ -425,7 +425,7 @@ func _set_qty(n: int, sound := true) -> void:
 	qty_value.text = "x %02d" % qty
 	var d: Dictionary = list.current().get("data", {})
 	var unit := price_of(d) if qty_for == "buy" else sell_price(str(d.get("kind", "items")), str(d.get("id", "")))
-	qty_total.text = "Total %d %s" % [unit * qty, currency()]
+	qty_total.text = term("shop_total", "Total %d %s") % [unit * qty, currency()]
 
 
 ## Buys `count` of a good. Returns false (and changes nothing) if the party cannot afford it.

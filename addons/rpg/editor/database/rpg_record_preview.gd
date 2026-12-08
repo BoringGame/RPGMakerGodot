@@ -105,9 +105,9 @@ static func animation(_data: RPGProjectData, rec: Dictionary) -> Control:
 	box.add_child(host)
 	var play := Button.new()
 	play.name = "Play"
-	play.text = "▶ Play"
+	play.text = RPGI18n.T("▶ Play")
 	var sheet := str(rec.get("sheet", ""))
-	play.tooltip_text = "Plays it as a battle shows it (sounds are not played here)." if sheet != "" else "No sprite sheet: battles show the built-in '%s' effect for this ID." % RPGBattleEffects.builtin_for(str(rec.get("id", "")))
+	play.tooltip_text = RPGI18n.T("Plays it as a battle shows it (sounds are not played here).") if sheet != "" else RPGI18n.TF("No sprite sheet: battles show the built-in '%s' effect for this ID.", [RPGBattleEffects.builtin_for(str(rec.get("id", "")))])
 	play.pressed.connect(func() -> void:
 		RPGBattleEffects.play(stage, stage.size / 2.0, str(rec.get("id", "")), host))
 	vb.add_child(play)
@@ -155,7 +155,7 @@ static func tileset(_data: RPGProjectData, rec: Dictionary) -> Control:
 		_none(vb)
 		if path != "":
 			var l := Label.new()
-			l.text = "Not found: %s" % path
+			l.text = RPGI18n.TF("Not found: %s", [path])
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = WIDTH
 			l.add_theme_color_override("font_color", Color(1, 0.5, 0.4))
@@ -179,14 +179,14 @@ static func _panel() -> PanelContainer:
 
 static func _caption(vb: VBoxContainer, text: String) -> void:
 	var l := Label.new()
-	l.text = text
+	l.text = RPGI18n.T(text)
 	l.modulate = Color(1, 1, 1, 0.7)
 	vb.add_child(l)
 
 
 static func _none(vb: VBoxContainer) -> void:
 	var l := Label.new()
-	l.text = "(none)"
+	l.text = RPGI18n.T("(none)")
 	l.modulate = Color(1, 1, 1, 0.45)
 	vb.add_child(l)
 

@@ -19,11 +19,11 @@
 		]
 	},
 	"settings_schema": [
-		{"key": "title", "kind": "text", "label": "Results title", "default": "Victory!"},
+		{"key": "title", "kind": "text", "label": "Results title", "default": "胜利！"},
 		{"key": "fill_seconds", "kind": "float", "label": "Seconds the EXP bars take to fill", "default": 1.2, "min": 0.0, "max": 10.0,
 			"help": "OK fills them at once."},
 		{"key": "level_up_screens", "kind": "bool", "label": "A level-up screen for each actor who went up", "default": true},
-		{"key": "level_up_text", "kind": "text", "label": "Level-up tag", "default": "LEVEL UP!"},
+		{"key": "level_up_text", "kind": "text", "label": "Level-up tag", "default": "升级！"},
 		{"key": "music", "kind": "sound", "label": "Music during the results (empty: keep the victory jingle)", "default": {"file": "", "volume": 80, "pitch": 100, "pan": 0}},
 		{"key": "skip_auto", "kind": "bool", "label": "Skip the results in auto battle (the reward messages show instead)", "default": true}
 	]

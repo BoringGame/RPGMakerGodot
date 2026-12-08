@@ -56,7 +56,7 @@ func _refresh_tabs() -> void:
 	_tab_rects.clear()
 	var x := 0.0
 	for i in tabs.size():
-		var label := str(tabs[i].label)
+		var label := RPGI18n.T(str(tabs[i].label))
 		var w := _text_w(label, SMALL) + 10
 		if x + w > _tab_row.size.x:
 			break
@@ -103,13 +103,13 @@ func _refresh_detail() -> void:
 		n.queue_free()
 	var id := current_id()
 	if id == "":
-		make_label(_detail, Vector2(8, 8), "No entries yet.", FONT, Color(1, 1, 1, 0.6), W - LIST_W - 16)
+		make_label(_detail, Vector2(8, 8), RPGI18n.T("No entries yet."), FONT, Color(1, 1, 1, 0.6), W - LIST_W - 16)
 		return
 	var rec := record("enemies", id)
 	var dw: float = _detail.size.x
 	var num := ids.find(id) + 1
 	make_label(_detail, Vector2(8, 4), str(rec.get("name", id)) if plugin.reveals(id, "name") else MASK, FONT, null, dw - 60)
-	make_label(_detail, Vector2(dw - 52, 5), "No.%03d" % num, SMALL, system_colour(), 44, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(_detail, Vector2(dw - 52, 5), RPGI18n.TF("No.%03d", [num]), SMALL, system_colour(), 44, HORIZONTAL_ALIGNMENT_RIGHT)
 	_picture(id, rec, Rect2(8, 20, 72, 64))
 	var b: Object = plugin.enemy_battler(id) if plugin.reveals(id, "stats") else null
 	# Stats beside the picture: the resources' maximums, then the stats, two columns.
@@ -140,7 +140,7 @@ func _refresh_detail() -> void:
 	make_label(_detail, Vector2(30, y2), str(int(rec.get("exp", 0))) if all else "?", SMALL, null, 34)
 	make_label(_detail, Vector2(70, y2), currency(), SMALL, system_colour())
 	make_label(_detail, Vector2(84, y2), str(int(rec.get("gold", 0))) if all else "?", SMALL, null, 40)
-	make_label(_detail, Vector2(dw - 80, y2), "Defeated %d" % int(plugin.defeated_count(id)), SMALL, Color(1, 1, 1, 0.75), 72, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(_detail, Vector2(dw - 80, y2), RPGI18n.TF("Defeated %d", [int(plugin.defeated_count(id))]), SMALL, Color(1, 1, 1, 0.75), 72, HORIZONTAL_ALIGNMENT_RIGHT)
 	# Weaknesses and resistances (element rates).
 	y2 += 13
 	var weak := []
@@ -148,11 +148,11 @@ func _refresh_detail() -> void:
 	if all:
 		for r in plugin.element_rates(id):
 			(weak if float(r.rate) > 1.0 else resist).append(r)
-	_element_row(Vector2(8, y2), "Weak", weak, WEAK_COLOUR, all)
-	_element_row(Vector2(8, y2 + 13), "Resist", resist, RESIST_COLOUR, all)
+	_element_row(Vector2(8, y2), RPGI18n.T("Weak"), weak, WEAK_COLOUR, all)
+	_element_row(Vector2(8, y2 + 13), RPGI18n.T("Resist"), resist, RESIST_COLOUR, all)
 	# Drops.
 	y2 += 28
-	make_label(_detail, Vector2(8, y2), "Drops", SMALL, system_colour())
+	make_label(_detail, Vector2(8, y2), RPGI18n.T("Drops"), SMALL, system_colour())
 	var drops: Array = rec.get("drops", []) if all else []
 	if not all:
 		make_label(_detail, Vector2(44, y2), MASK, SMALL, Color(1, 1, 1, 0.5))

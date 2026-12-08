@@ -15,7 +15,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Change Skills: %s %s %s" % [args.target, args.operation, args.get("skill", "?")]
+	return "Change Skills: %s %s %s" % [RPGI18n.T(str(args.target)), RPGI18n.T(str(args.operation)), args.get("skill", "?")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

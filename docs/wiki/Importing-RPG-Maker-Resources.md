@@ -1,63 +1,62 @@
-# Importing RPG Maker resources
+# 导入 RPG Maker 素材
 
-If you own RPG Maker, you can bring its art and sound into a kit project: from an **RTP** (the art and sound package that comes with RPG Maker) or from an RPG Maker **project** folder. The kit never downloads or bundles RPG Maker files; it copies files from a folder on your own disk into your project.
+如果你拥有 RPG Maker，就可以把它的美术和音效搬进工具包项目：来源可以是 **RTP**（RPG Maker 随附的美术与音效包），也可以是某个 RPG Maker **工程**文件夹。工具包从不下载或捆绑 RPG Maker 文件；它只是把你本机文件夹里的文件复制进你的项目。
 
-> **Licence.** Imported files stay under RPG Maker's licence (EULA). Check it before you publish a game that uses them. The kit's repository contains no RPG Maker files.
+> **许可。**导入的文件仍受 RPG Maker 的许可（EULA）约束。发布使用这些素材的游戏前请先确认条款。工具包仓库不包含任何 RPG Maker 文件。
 
-## Supported makers
+## 支持的版本
 
-| Maker | Detected by | Tilesets made |
+| 版本 | 识别方式 | 生成的图块集 |
 | --- | --- | --- |
-| RPG Maker 2000 / 2003 | `ChipSet`, `CharSet`, `FaceSet` or `Monster` folders at the top | One per ChipSet file (A, B, C and Anim palette tabs) |
-| RPG Maker XP | `Graphics/` with `Autotiles` or `Windowskins`, or 256 px wide tilesets | A project: one per tileset in `Data/Tilesets.rxdata`, with its name, its seven autotiles, and its passability, priorities and terrain tags. An RTP has no database: one per tileset file, with autotiles paired only where the file names make it clear (reported as guesses) |
-| RPG Maker VX / VX Ace | `Graphics/` otherwise | One per name prefix: `Outside_A1` … `Outside_E` become the tileset `outside` |
-| RPG Maker MV / MZ | an `img/` folder | RPG Maker's own tilesets, names and passability from `data/Tilesets.json` |
+| RPG Maker 2000 / 2003 | 根目录下存在 `ChipSet`、`CharSet`、`FaceSet` 或 `Monster` 文件夹 | 每个 ChipSet 文件一个（A、B、C 与 Anim 调色板标签） |
+| RPG Maker XP | 含 `Autotiles` 或 `Windowskins` 的 `Graphics/`，或 256 px 宽的图块集 | 工程：按 `Data/Tilesets.rxdata` 中每个图块集生成一个，包含名称、七个自动图块，以及通行性、优先级和地形标签。RTP 没有数据库：每个图块集文件生成一个，只有在文件名足够明确时才配对自动图块（会标注为推测） |
+| RPG Maker VX / VX Ace | 其他情况下含 `Graphics/` | 按名称前缀生成：`Outside_A1` … `Outside_E` 合成图块集 `outside` |
+| RPG Maker MV / MZ | 存在 `img/` 文件夹 | 使用 RPG Maker 自身的图块集、名称以及 `data/Tilesets.json` 中的通行性 |
 
-The importer has been run on the official 2000, 2003, XP and VX Ace RTPs and on real MV projects. MZ has not been tried on real files.
+导入器已在官方 2000、2003、XP 和 VX Ace 的 RTP 以及真实的 MV 工程上运行过。MZ 尚未在真实文件上测试。
 
-## Importing
+## 导入
 
-![Tools > Resources](images/editor_tools_resources.png)
+![工具 > 资源](images/editor_tools_resources.png)
 
-1. Open **Tools > Resources** and press **Import an RPG Maker project or RTP folder…**
-2. Choose the folder: the RTP's folder, or a project's folder. Choosing its `Graphics` or `img` folder works too; its parent is used, so the audio comes along.
-3. The importer shows a **plan** before it writes anything: what kind of folder it found, the files it will copy (untick any you don't want), the tilesets it will create, what it skips and why, and anything it had to guess. You can change the **Pack name**, the folder the files go into.
+1. 打开 **工具 > 资源**，点 **导入 RPG Maker 项目或 RTP 文件夹…**
+2. 选择文件夹：RTP 的文件夹，或工程的文件夹。直接选它的 `Graphics` 或 `img` 文件夹也可以；会使用其上级目录，这样音频也能一并带上。
+3. 导入器在写入任何东西之前会先给出**计划**：识别到的文件夹类型、将要复制的文件（不想要的可以取消勾选）、将创建的图块集、跳过什么及原因，以及所有只能推测的部分。你可以修改**素材包名称**，也就是文件写入的文件夹。
+4. 点 **导入**。文件会进入 `assets/<素材包>/…`，按工具包的文件夹命名（CharSet、FaceSet、Monster、Music、Sound…），素材包会连同许可信息显示在资源页上。
 
-   ![Import plan](images/tools_agent_rm_import.png)
+   ![导入计划](images/tools_agent_rm_import.png)
 
-4. Press **Import**. Files go to `assets/<pack>/…`, in the kit's folder names (CharSet, FaceSet, Monster, Music, Sound, …), and the pack shows on the Resources page with its licence.
+## 会转换的内容
 
-## What is converted
+- **BMP 和 JPG** 图像会转换为 PNG。
+- **2000/2003 透明色**：RPG Maker 在角色图集、图块集、头像集、怪物、系统图形和图片中把调色板 0 号色画成透明。导入器会把这份透明写进副本，因此不会出现背景方块。
+- **角色图集与头像集**按对应版本的切法切开：2000/2003 的 CharSet、XP 的单角色图、VX/MV 的 8 人图与 `$` 单角色图、96 与 144 px 的头像。
+- **窗口皮肤**：2000/2003 的系统图形、XP 的 Windowskins 以及 VX/MV 的 Window.png。
+- **侧视战斗图**：2003 的 BattleCharSet 与 MV/MZ 的 `sv_actors` 会放到 `BattleCharSet/`，供侧面视角战斗使用。
+- **游戏结束图片**放到 `GameOver/`。
+- **MIDI** 音乐会复制过来，并在 Godot 导入时渲染成音频（见 [MIDI 音乐](MIDI-Music.md)）。无法读取的 MIDI 文件会被跳过并说明原因。
 
-- **BMP and JPG** images are converted to PNG.
-- **2000/2003 transparency**: RPG Maker draws palette colour 0 as transparent in character sets, chip sets, face sets, monsters, system graphics and pictures. The importer writes that transparency into the copies, so they don't show a background box.
-- **Character and face sheets** are cut the way the maker cuts them: 2000/2003 CharSets, XP single-character sheets, VX/MV 8-character sheets and `$` single-character sheets, 96 and 144 px faces.
-- **Window skins**: 2000/2003 System graphics, XP Windowskins and VX/MV Window.png.
-- **Side-view battlers**: 2003 BattleCharSets and MV/MZ `sv_actors` go to `BattleCharSet/`, for the side-view battle.
-- **Game over** pictures go to `GameOver/`.
-- **MIDI** music is copied and rendered to audio when Godot imports it (see [MIDI music](MIDI-Music.md)). A MIDI file that can't be read is skipped, with the reason.
+## 图块
 
-## Tiles
+- **2000/2003**：ChipSet 的自动图块（水面、深水、地面）会被解码，包括动态水面以及深浅水交界处的混合块。
+- **XP**：每个图块集的七个自动图块，加上 8 列图块图。
+- **VX / VX Ace / MV / MZ**：A1（动态水面与装饰）、A2（地面）、A3（建筑）、A4（墙）、A5 与 B–E。深海、A1 装饰以及可透视的 A2 图块（灌木、森林、洞）会绘制在隐藏的底层之上，与 RPG Maker 的层叠方式一致。
+- **通行性**：MV/MZ 读取 `data/Tilesets.json`；XP 工程读取 `Data/Tilesets.rxdata`。VX 与 VX Ace 的图块集设置保存在工具包不读取的二进制数据库里，所以它们的图块初始为推测设置。请在 RPG 标签页用 **图块** 检查（[第 1 课](Lesson-1-Your-First-Map.md)）。你的修改保存在 `rpg/tileset_overrides/`，重新导入后依然保留。
 
-- **2000/2003**: the ChipSet's autotiles (water, deep water, ground) are decoded, including the animated water and the blend pieces where deep and shallow water meet.
-- **XP**: the seven autotiles of each tileset, plus the 8-column tile sheet.
-- **VX / VX Ace / MV / MZ**: A1 (animated water and decorations), A2 (ground), A3 (buildings), A4 (walls), A5 and B–E. Deep sea, A1 decorations and see-through A2 tiles (bushes, forests, holes) are drawn over a hidden base layer, as RPG Maker layers them.
-- **Passability**: MV/MZ read `data/Tilesets.json`; XP projects read `Data/Tilesets.rxdata`. VX and VX Ace keep their tileset settings in a binary database the kit doesn't read, so their tiles start with guessed settings. Check them with **Tiles** on the RPG tab ([Lesson 1](Lesson-1-Your-First-Map.md)). Your changes are kept in `rpg/tileset_overrides/` and survive a re-import.
+## 会跳过的内容
 
-## What is skipped
+工具包没有对应位置的文件夹会被列出并说明原因，例如战斗动画图、侧视敌人图和第二战斗背景。加密文件（MV/MZ 的 `.rpgmvp`、`.rpgmvo`）和 XYZ 图片也会跳过。RPG Maker 的地图、事件和数据库（`.lmu`、`.ldb`、`.rvdata2`…）**不会**被转换；导入器只搬运美术和音效。
 
-Folders the kit has no place for are listed with the reason, for example battle animation sheets, side-view enemies and second battle backgrounds. Encrypted files (MV/MZ `.rpgmvp`, `.rpgmvo`) and XYZ images are skipped too. RPG Maker's maps, events and database (`.lmu`, `.ldb`, `.rvdata2`, …) are **not** converted; the importer brings art and sound only.
+## 使用导入的美术
 
-## Using imported art
+- 图块集出现在 **数据库 > 图块集** 和每张地图的 **属性** 中。
+- 角色、头像、怪物、图片、音乐和音效会出现在所有选择器里。
+- 项目的**风格**（创建时设定）决定画面尺寸。跟着 VX 和 VX Ace 教程做时，请使用 *VX / VX Ace* 风格。
+- 在 *数据库 > 系统 > 图标图集* 里，可以选用一张按 RPG Maker IconSet 布局的图标图集；之后图标编号就会与该图集对应。
 
-- Tilesets appear on **Database > Tilesets** and in each map's **Properties**.
-- Characters, faces, monsters, pictures, music and sounds appear in every picker.
-- The project's **Style** (set when it was created) decides the screen size. For VX and VX Ace tutorials, use the *VX / VX Ace* style.
-- A different icon sheet laid out like RPG Maker's IconSet can be chosen in *Database > System > Icon sheet*; icon numbers then match that sheet.
+## 不导入也能检查文件夹
 
-## Checking a folder without importing
-
-For contributors: `tools/rm_real_import_check.gd` imports a folder you own into `user://rm_real_check` (not into the project), builds every tileset and renders a contact sheet.
+供贡献者使用：`tools/rm_real_import_check.gd` 会把你自有的文件夹导入到 `user://rm_real_check`（不进入项目），构建所有图块集并渲染一张总览图。
 
 ```bash
 godot --headless --path . --script res://tools/rm_real_import_check.gd -- --folder="C:/path/to/RTP"

@@ -1051,9 +1051,9 @@ func test_enemy_appear_command_in_each_system_and_view() -> void:
 				assert_eq(out.r.get("value", {}).get("outcome", ""), "win", "%s: %s" % [what, str(out.r)])
 				assert_false(core.enemies[1].hidden, "%s: the second slime appeared" % what)
 				assert_true(core.enemies[1].is_dead(), "%s: and was defeated" % what)
-				assert_eq(lines.count("Slime A appears!"), 1, "%s: %s" % [what, str(lines)])
-				assert_eq(lines.count("Slime B appears!"), 1, "%s: announced once, when it appears" % what)
-				assert_true(lines.find("Slime B appears!") > lines.find("Slime A appears!"), what)
+				assert_eq(lines.count("史莱姆 A 出现了！"), 1, "%s: %s" % [what, str(lines)])
+				assert_eq(lines.count("史莱姆 B 出现了！"), 1, "%s: announced once, when it appears" % what)
+				assert_true(lines.find("史莱姆 B 出现了！") > lines.find("史莱姆 A 出现了！"), what)
 				assert_eq(int(out.r.value.rewards.exp), 12, "%s: both give EXP" % what)
 				await env.destroy()
 				env = null
@@ -1079,7 +1079,7 @@ func test_enemy_appear_shows_the_enemy_and_its_target() -> void:
 		assert_eq(spr.modulate.a, 1.0, "%s: faded in" % view)
 		await frames(1)
 		assert_true(node.visible, "%s: the battler node follows" % view)
-		assert_eq(scene.log_lines[-1], "Slime B appears!")
+		assert_eq(scene.log_lines[-1], "史莱姆 B 出现了！")
 		scene.handle_action("ok")          # Fight
 		scene.handle_action("ok")          # Attack -> target
 		assert_eq(scene.phase, "target_enemy")

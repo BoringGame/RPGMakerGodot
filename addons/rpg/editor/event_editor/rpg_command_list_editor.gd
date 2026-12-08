@@ -58,21 +58,21 @@ func _init() -> void:
 	_tree.set_drag_forwarding(_get_drag, _can_drop, _drop)
 	add_child(_tree)
 	_menu = PopupMenu.new()
-	_menu.add_item("New…", Menu.NEW, KEY_INSERT)
-	_menu.add_item("Edit…", Menu.EDIT, KEY_ENTER)
+	_menu.add_item(RPGI18n.T("New…"), Menu.NEW, KEY_INSERT)
+	_menu.add_item(RPGI18n.T("Edit…"), Menu.EDIT, KEY_ENTER)
 	_menu.add_separator()
-	_menu.add_item("Cut", Menu.CUT, KEY_MASK_CMD_OR_CTRL | KEY_X)
-	_menu.add_item("Copy", Menu.COPY, KEY_MASK_CMD_OR_CTRL | KEY_C)
-	_menu.add_item("Paste", Menu.PASTE, KEY_MASK_CMD_OR_CTRL | KEY_V)
-	_menu.add_item("Delete", Menu.DELETE, KEY_DELETE)
+	_menu.add_item(RPGI18n.T("Cut"), Menu.CUT, KEY_MASK_CMD_OR_CTRL | KEY_X)
+	_menu.add_item(RPGI18n.T("Copy"), Menu.COPY, KEY_MASK_CMD_OR_CTRL | KEY_C)
+	_menu.add_item(RPGI18n.T("Paste"), Menu.PASTE, KEY_MASK_CMD_OR_CTRL | KEY_V)
+	_menu.add_item(RPGI18n.T("Delete"), Menu.DELETE, KEY_DELETE)
 	_menu.add_separator()
-	_menu.add_item("Select all", Menu.SELECT_ALL, KEY_MASK_CMD_OR_CTRL | KEY_A)
-	_menu.add_item("Copy as text", Menu.COPY_TEXT)
-	_menu.add_item("Test", Menu.TEST)
-	_menu.add_item("Toggle skip", Menu.TOGGLE_SKIP, KEY_MASK_CMD_OR_CTRL | KEY_SLASH)
+	_menu.add_item(RPGI18n.T("Select all"), Menu.SELECT_ALL, KEY_MASK_CMD_OR_CTRL | KEY_A)
+	_menu.add_item(RPGI18n.T("Copy as text"), Menu.COPY_TEXT)
+	_menu.add_item(RPGI18n.T("Test"), Menu.TEST)
+	_menu.add_item(RPGI18n.T("Toggle skip"), Menu.TOGGLE_SKIP, KEY_MASK_CMD_OR_CTRL | KEY_SLASH)
 	_menu.add_separator()
-	_menu.add_item("Undo", Menu.UNDO, KEY_MASK_CMD_OR_CTRL | KEY_Z)
-	_menu.add_item("Redo", Menu.REDO, KEY_MASK_CMD_OR_CTRL | KEY_Y)
+	_menu.add_item(RPGI18n.T("Undo"), Menu.UNDO, KEY_MASK_CMD_OR_CTRL | KEY_Z)
+	_menu.add_item(RPGI18n.T("Redo"), Menu.REDO, KEY_MASK_CMD_OR_CTRL | KEY_Y)
 	_menu.id_pressed.connect(_on_menu)
 	add_child(_menu)
 
@@ -140,7 +140,7 @@ func _add_list(parent: TreeItem, list: Variant, owner: Variant, key: Variant) ->
 	var ins := _tree.create_item(parent)
 	ins.set_text(0, INSERT_TEXT)
 	ins.set_custom_color(0, Color(1, 1, 1, 0.45))
-	ins.set_tooltip_text(0, "Double-click to insert a command here")
+	ins.set_tooltip_text(0, RPGI18n.T("Double-click to insert a command here"))
 	ins.set_metadata(0, {"insert": true, "list": list, "index": list.size() if list is Array else 0, "owner": owner, "key": key})
 
 
@@ -170,7 +170,7 @@ func _add_command(parent: TreeItem, list: Array, i: int) -> void:
 	it.set_text(0, "◆ " + text)
 	for b in branches(c):
 		var h := _tree.create_item(it)
-		h.set_text(0, ": " + str(b.label))
+		h.set_text(0, ": " + RPGI18n.T(str(b.label)))
 		h.set_custom_color(0, Color(0.6, 0.8, 1.0))
 		h.set_selectable(0, false)
 		h.set_metadata(0, {"header": true, "list": b.list, "owner": b.owner, "key": b.key})
@@ -185,7 +185,7 @@ func summary(c: Dictionary) -> String:
 		if registry.unavailable.has(t):
 			return "%s (unavailable: %s) %s" % [t, registry.unavailable[t], _short_json(c)]
 		return "%s (unknown, kept as-is) %s" % [t, _short_json(c)]
-	return registry.summary(c)
+	return RPGI18n.TS(registry.summary(c))
 
 
 static func _short_json(c: Dictionary) -> String:
@@ -231,7 +231,7 @@ func branches(c: Dictionary) -> Array:
 					var item: Variant = c[k][j]
 					if not (item is Dictionary):
 						continue
-					var lbl := "When [%s]" % str(item.get(label_field, j + 1)) if label_field != "" else "%s %d" % [f.get("label", k), j + 1]
+					var lbl := RPGI18n.TF("When [%s]", [str(item.get(label_field, j + 1))]) if label_field != "" else "%s %d" % [RPGI18n.T(str(f.get("label", k))), j + 1]
 					out.append({"label": lbl, "list": item.get(cmd_field) if item.get(cmd_field) is Array else null, "owner": item, "key": cmd_field})
 	return out
 
@@ -440,7 +440,7 @@ func _open_command_dialog(c: Dictionary, on_ok: Callable) -> ConfirmationDialog:
 	var dlg := ConfirmationDialog.new()
 	var type := str(c.get("type", ""))
 	var cmd: RPGCommand = registry.get_command(type) if registry else null
-	dlg.title = str(cmd.desc.get("label", type)) if cmd else "Command (%s)" % type
+	dlg.title = RPGI18n.T(str(cmd.desc.get("label", type))) if cmd else RPGI18n.TF("Command (%s)", [type])
 	dlg.min_size = Vector2i(640, 420)
 	dlg.dialog_hide_on_ok = false
 	var outer := VBoxContainer.new()
@@ -463,7 +463,7 @@ func _open_command_dialog(c: Dictionary, on_ok: Callable) -> ConfirmationDialog:
 		var vb := VBoxContainer.new()
 		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var note := Label.new()
-		note.text = "This command type is not available (%s). It is kept as-is; you can edit its JSON." % (registry.unavailable_reason(type) if registry else "no registry")
+		note.text = RPGI18n.TF("This command type is not available (%s). It is kept as-is; you can edit its JSON.", [registry.unavailable_reason(type) if registry else RPGI18n.T("no registry")])
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.custom_minimum_size.x = 580
 		vb.add_child(note)
@@ -478,7 +478,7 @@ func _open_command_dialog(c: Dictionary, on_ok: Callable) -> ConfirmationDialog:
 		getter = func() -> Variant:
 			var r := RPGJson.parse_text(te.text)
 			if not r.ok or not (r.data is Dictionary) or typeof(r.data.get("type")) != TYPE_STRING:
-				err.text = RPGFormBuilder.json_error_text(r) if not r.ok else "The command must be an object with a \"type\"."
+				err.text = RPGFormBuilder.json_error_text(r) if not r.ok else RPGI18n.T("The command must be an object with a \"type\".")
 				return null
 			return r.data
 	else:
@@ -621,7 +621,7 @@ func _text_lines(list: Array, depth: int, lines: PackedStringArray) -> void:
 			continue
 		lines.append(pad + ("// " if c.get("skip", false) else "") + "◆ " + summary(c))
 		for b in branches(c):
-			lines.append(pad + "  : " + str(b.label))
+			lines.append(pad + "  : " + RPGI18n.T(str(b.label)))
 			if b.list is Array:
 				_text_lines(b.list, depth + 2, lines)
 
@@ -751,7 +751,7 @@ func _get_drag(_pos: Vector2) -> Variant:
 	if s.is_empty() or s.indices.is_empty():
 		return null
 	var l := Label.new()
-	l.text = "%d line(s)" % s.indices.size()
+	l.text = RPGI18n.TF("%d line(s)", [s.indices.size()])
 	_tree.set_drag_preview(l)
 	_tree.drop_mode_flags = Tree.DROP_MODE_INBETWEEN | Tree.DROP_MODE_ON_ITEM
 	return {"rpg_commands": true, "source": self, "list": s.list, "indices": s.indices}

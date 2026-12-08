@@ -1,87 +1,87 @@
-# Lesson 3: Doors, chests, inns and shops
+# 第 3 课：门、宝箱、旅店和商店
 
-Some events are needed in every RPG. **Quick events** build them for you from a few questions. In this lesson you add a house the player can enter, a treasure chest, an inn and a shop. Then you look inside the events they made, so you can build your own.
+有几个事件是每个 RPG 都少不了的。**快捷事件**只需回答几个问题就能把它们建好。这一课我们会加一栋能进去的房子、一个宝箱、一家旅店和一个商店。之后再看看它们生成的事件长什么样，这样你就能自己动手做了。
 
-## 1. A room to go into
+## 1. 做一个可以进去的房间
 
-1. Right-click your village in the map tree and choose **New map…**. Call it `house`, *Name* `House`, size 13 × 10.
-2. Paint a floor and walls with the indoor tiles of tabs **A** and **B**, and furniture from tab **C**.
+1. 在地图树上右键你的村庄，选择 **新建地图…**。命名为 `house`，*名称* 填 `房子`，尺寸 13 × 10。
+2. 用 **A**、**B** 页的室内图块画出地板和墙，用 **C** 页放家具。
 
-## 2. A door
+## 2. 一扇门
 
-1. Go back to the village and switch to **Event** mode (F6).
-2. Right-click the tile where the house's door is and choose **Quick events > Door**. The form asks two questions:
+1. 回到村庄，切换到**事件**模式（F6）。
+2. 右键房子门所在的那一格，选择 **快捷事件 > 门**。表单会问两个问题：
 
-   ![The Door quick event](images/editor_quick_event.png)
+   ![门的快捷事件](images/editor_quick_event.png)
 
-   - **Door image**: the door's graphic on a character sheet (the starter `objects` sheet has doors).
-   - **Where does it lead?**: press **Pick on map…**. The form steps aside, the `house` map opens, and you click the tile inside the doorway. The map you were on comes back.
+   - **门的图像**：门在角色图集上的图形（初始的 `objects` 图集里有门）。
+   - **通向哪里？**：点 **在地图上选取…**。表单会让开，`house` 地图打开，你点一下门内的那一格，然后回到原来那张地图。
 
-3. Press **Create**. The door opens with a sound and moves the player inside.
+3. 点 **创建**。门会带着音效打开，并把玩家移进屋里。
 
-Questions marked `*` must be answered; the form says which are missing.
+带 `*` 的问题必填；表单会提示还缺哪些。
 
-## 3. The way back
+## 3. 回去的路
 
-Inside the house, right-click the tile in front of the door and choose **Quick events > Transfer**. Pick the tile *outside* the village door as **Where to?**, and *Face which way?* `Down`. A Transfer is invisible and starts when the player steps on it.
+在屋里，右键门前的那一格，选择 **快捷事件 > 场所移动**。把村庄门外的那一格选为 **移动到哪里？**，*朝向* 选 `下`。场所移动是不可见的，玩家踩上去就会触发。
 
-Playtest: walk in and out.
+试玩一下：走进去，再走出来。
 
-## 4. A treasure chest
+## 4. 一个宝箱
 
-Right-click a tile inside the house and choose **Quick events > Treasure**:
+右键屋里的一格，选择 **快捷事件 > 宝箱**：
 
-- **Chest image**: the chest on the `objects` sheet.
-- **What is inside?**: Gold, Item, Weapon or Armour.
-- **Which one?** and **How many (or how much gold)?**
+- **宝箱图像**：`objects` 图集里的箱子。
+- **里面是什么？**：金钱、物品、武器或防具。
+- **哪一件？** 以及 **数量（或金额）？**
 
-The chest opens once and stays open, even after saving and loading. How? Open the event (double-click it) and look at its two pages:
+宝箱会打开一次并保持打开状态，存档再读档也一样。怎么做到的？打开这个事件（双击它），看看它的两个事件页：
 
-- **Page 1** has the closed chest. Its commands play a sound, open the lid, give the item, show a message and then turn **self switch A** ON.
-- **Page 2** has the condition *Self switch A is ON* and the open chest graphic, and does nothing.
+- **第 1 页**是关着的箱子。它的指令依次是：播放音效、打开盖子、给予物品、显示消息、然后把**独立开关 A** 打开。
+- **第 2 页**的条件是 *独立开关 A 为 ON*，图像是打开的箱子，指令为空。
 
-A **self switch** is an ON/OFF value that belongs to one event (each event has A, B, C and D). The game always uses the **last page whose conditions are all true**, so once A is ON, page 2 wins. You will use this trick for everything that should happen only once.
+**独立开关**是只属于某个事件的 ON/OFF 值（每个事件都有 A、B、C、D）。游戏总是使用**条件全部为真的最后一页**，所以一旦 A 打开，第 2 页就生效了。凡是“只应该发生一次”的事，都可以用这个套路。
 
-## 5. An inn
+## 5. 一家旅店
 
-Right-click a tile behind a counter and choose **Quick events > Inn**: the innkeeper's image and the **price for one night**. The innkeeper asks whether the party wants to stay, takes the gold, fades the screen and heals everyone.
+右键柜台后面的一格，选择 **快捷事件 > 旅店**：填店主的图像和**住一晚的价格**。店主会问队伍要不要住，收钱，画面淡出，然后治好所有人。
 
-Place it *behind* a counter tile (one with the **Counter** flag in the tile settings): the player can talk to an event across a counter.
+把它放在带**柜台**标记的图块*后面*（柜台标记在图块设置里）：玩家可以隔着柜台与事件对话。
 
-## 6. A shop
+## 6. 一个商店
 
-Right-click a tile and choose **Quick events > Shop**:
+右键某一格，选择 **快捷事件 > 商店**：
 
-- **Shopkeeper image**.
-- **Items for sale**: add rows of goods (an item, a weapon or an armour each).
-- **Buy only**: tick it for a shop that doesn't buy things back.
+- **店主图像**。
+- **出售的商品**：一行一行添加货物（各是一件物品、武器或防具）。
+- **仅购入**：勾选后商店不回收东西。
 
-The shop uses the prices from the Database; the **Shop Processing** command can set a different price per row.
+商店使用数据库里的价格；**商店处理**指令可以给每一行单独设定不同的价格。
 
-## 7. A sign
+## 7. 一块告示牌
 
-**Quick events > Sign** asks **What does it say?**, an optional image, and **How is it read?**: *Examined* (face it and press OK) or *Stepped on*.
+**快捷事件 > 告示牌** 会问 **上面写着什么？**、可选图像，以及**如何阅读？**：*查看*（面向它按确定键）或 *踩上去*。
 
-## 8. Doing it by hand
+## 8. 自己动手做
 
-Quick events only write ordinary events. Everything they do, you can build with the event editor:
+快捷事件写出来的也就是普通事件。它做的任何事，你都能在事件编辑器里做出来：
 
-| Quick event | The commands inside |
+| 快捷事件 | 里面的指令 |
 | --- | --- |
-| Door | Play SE, two **Set Move Route** commands (the door opens, the player steps in), **Transfer Player** |
-| Transfer | Play SE, **Transfer Player** (Destination, Facing, Fade); trigger *Player touch* |
-| Treasure | Play SE, a move route that opens the lid, **Change Items** (or gold), Show Text, **Control Self Switch** A = ON; a second page with the condition *Self switch A* |
-| Inn | Show Text, **Show Choices**, a **Conditional Branch** on gold, then **Change Gold**, **Fade Out Screen**, Play ME, Wait, **Recover All**, **Fade In Screen** and Show Text (else "not enough gold") |
-| Shop | Show Text, **Shop Processing** |
-| Sign | **Show Text** |
+| 门 | 播放 SE、两条 **设置移动路线**（门打开、玩家走进）、**场所移动** |
+| 场所移动 | 播放 SE、**场所移动**（目的地、朝向、淡入淡出）；触发条件 *玩家接触* |
+| 宝箱 | 播放 SE、打开盖子的移动路线、**增减物品**（或金钱）、显示文本、**独立开关操作** A = ON；再加一个条件为 *独立开关 A* 的第 2 页 |
+| 旅店 | 显示文本、**显示选项**、对金钱的**条件分支**，然后是 **增减金钱**、**画面淡出**、播放 ME、等待、**完全恢复**、**画面淡入**、显示文本（否则显示“钱不够”） |
+| 商店 | 显示文本、**商店处理** |
+| 告示牌 | **显示文本** |
 
-**Transfer Player** has one more setting: *If occupied, use the nearest free cell within…* tiles, so a transfer never puts the player inside another character.
+**场所移动**还有一个设置：*若目标格被占用，则在…格内最近的空格*，这样传送永远不会把玩家放进别的角色身上。
 
-A destination can also come from **variables**: pick *From variables* and choose which variables hold the map, x and y. **Memorize Place** (category *movement*) fills those three variables with where the player stands now — pair it with a Transfer Player that reads them for a return portal, a "warp to last save point" item, or a dream sequence that brings the player back. At runtime a variable destination naming no map is an event error that says which map it tried.
+目的地也可以来自**变量**：选 *从变量*，再指定哪个变量存地图、x 和 y。**记忆位置**（分类 *移动*）会把玩家当前所站的位置写进这三个变量——把它和读取这些变量的场所移动搭配起来，就能做返回传送点、一个“跳回上次存档点”的道具，或者一段把玩家送回过去的梦境。运行时若变量指向的地图不存在，会作为事件错误提示，并指出它尝试的地图。
 
-## Try it yourself
+## 自己动手试试
 
-- Lock the house: make the door's first page say "It's locked." and give it a second page with an *Item* condition (the party holds a key) that opens it. The sample game does exactly this with the elder's house key.
-- Put a chest with 100 gold in a corner and a Mimic in another (Lesson 7 shows how to start a battle from an event).
+- 把房子锁上：让门的第一页说“门上锁了。”，再加一个带 *物品* 条件（队伍持有钥匙）的第 2 页来开门。示例游戏里长老家的钥匙就是这么做的。
+- 在一个角落放一个装着 100 金钱的宝箱，另一个角落放一只宝箱怪（第 7 课会讲如何从事件开始战斗）。
 
-Next: [Lesson 4: Switches, variables and story](Lesson-4-Switches-Variables-and-Story.md).
+下一课：[第 4 课：开关、变量与剧情](Lesson-4-Switches-Variables-and-Story.md)。

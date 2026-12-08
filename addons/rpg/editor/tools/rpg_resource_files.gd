@@ -49,19 +49,19 @@ static func target_path(source: String, kind: String, pack := DEFAULT_PACK, asse
 static func import_files(sources: PackedStringArray, kind: String, pack := DEFAULT_PACK, asset_root := "res://assets", overwrite := false) -> Dictionary:
 	var res := {"copied": [], "conflicts": [], "errors": []}
 	if folder_for(kind) == "":
-		res.errors.append("Unknown asset type '%s'." % kind)
+		res.errors.append(RPGI18n.TF("Unknown asset type '%s'.", [kind]))
 		return res
 	if not RPGIds.is_valid(pack):
-		res.errors.append("'%s' is not a valid pack name (lowercase letters, digits and _)." % pack)
+		res.errors.append(RPGI18n.TF("'%s' is not a valid pack name (lowercase letters, digits and _).", [pack]))
 		return res
 	var exts := allowed_extensions(kind)
 	for src in sources:
 		var ext := src.get_extension().to_lower()
 		if not exts.has(ext):
-			res.errors.append("%s: a %s file must be %s." % [src.get_file(), folder_for(kind), ", ".join(PackedStringArray(exts))])
+			res.errors.append(RPGI18n.TF("%s: a %s file must be %s.", [src.get_file(), folder_for(kind), ", ".join(PackedStringArray(exts))]))
 			continue
 		if not FileAccess.file_exists(src):
-			res.errors.append("%s does not exist." % src)
+			res.errors.append(RPGI18n.TF("%s does not exist.", [src]))
 			continue
 		var dst := target_path(src, kind, pack, asset_root)
 		if FileAccess.file_exists(dst) and not overwrite:
@@ -70,7 +70,7 @@ static func import_files(sources: PackedStringArray, kind: String, pack := DEFAU
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dst.get_base_dir()))
 		var err := DirAccess.copy_absolute(ProjectSettings.globalize_path(src), ProjectSettings.globalize_path(dst))
 		if err != OK:
-			res.errors.append("Cannot copy %s (error %d)." % [src.get_file(), err])
+			res.errors.append(RPGI18n.TF("Cannot copy %s (error %d).", [src.get_file(), err]))
 		else:
 			res.copied.append(dst)
 	return res
@@ -81,19 +81,19 @@ static func import_files(sources: PackedStringArray, kind: String, pack := DEFAU
 ## Returns {ok, message, used_by}.
 static func delete_asset(data: RPGProjectData, path: String, asset_root := "res://assets", trash := true) -> Dictionary:
 	if not FileAccess.file_exists(path):
-		return {"ok": false, "message": "%s does not exist." % path, "used_by": []}
+		return {"ok": false, "message": RPGI18n.TF("%s does not exist.", [path]), "used_by": []}
 	var used := Deploy.where_used(data, path, asset_root)
 	if not used.is_empty():
-		return {"ok": false, "message": "%s is used by %s. Remove those uses first." % [path.get_file(), ", ".join(PackedStringArray(used))], "used_by": used}
+		return {"ok": false, "message": RPGI18n.TF("%s is used by %s. Remove those uses first.", [path.get_file(), ", ".join(PackedStringArray(used))]), "used_by": used}
 	var g := ProjectSettings.globalize_path(path)
 	var err: Error = OS.move_to_trash(g) if trash else DirAccess.remove_absolute(g)
 	if err != OK and trash:
 		err = DirAccess.remove_absolute(g)
 	if err != OK:
-		return {"ok": false, "message": "Cannot delete %s (error %d)." % [path.get_file(), err], "used_by": []}
+		return {"ok": false, "message": RPGI18n.TF("Cannot delete %s (error %d).", [path.get_file(), err]), "used_by": []}
 	if FileAccess.file_exists(path + ".import"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path + ".import"))
-	return {"ok": true, "message": "Deleted %s%s." % [path.get_file(), " (moved to the trash)" if trash else ""], "used_by": []}
+	return {"ok": true, "message": RPGI18n.TF("Deleted %s%s.", [path.get_file(), " (moved to the trash)" if trash else ""]), "used_by": []}
 
 
 ## A texture for previewing, also for files the editor has not imported yet.

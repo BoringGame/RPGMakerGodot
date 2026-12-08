@@ -59,8 +59,8 @@ static func _first_tileset(p_data: RPGProjectData) -> String:
 
 
 func _ready() -> void:
-	title = "New map" if is_new else "Map properties: %s" % map_id
-	ok_button_text = "Create" if is_new else "Save"
+	title = RPGI18n.T("New map") if is_new else RPGI18n.TF("Map properties: %s", [map_id])
+	ok_button_text = RPGI18n.T("Create") if is_new else RPGI18n.T("Save")
 	# A bad Map ID keeps the dialog open with the reason shown here (nothing typed is lost).
 	dialog_hide_on_ok = false
 	var outer := VBoxContainer.new()
@@ -81,20 +81,20 @@ func _ready() -> void:
 	var entry: Dictionary = data.map_entry(map_id)
 	if is_new:
 		var kind := OptionButton.new()
-		kind.add_item("Tile map")
-		kind.add_item("Image-backed map")
+		kind.add_item(RPGI18n.T("Tile map"))
+		kind.add_item(RPGI18n.T("Image-backed map"))
 		kind.select(1 if image_map else 0)
-		kind.tooltip_text = "Tile map: paint the map from a tileset.\nImage-backed map: use one picture you drew elsewhere as the map, then paint where characters can walk."
+		kind.tooltip_text = RPGI18n.T("Tile map: paint the map from a tileset.\nImage-backed map: use one picture you drew elsewhere as the map, then paint where characters can walk.")
 		kind.item_selected.connect(func(i): _set_image_map(i == 1))
 		_row(grid, "Map type", kind)
 		_f["kind"] = kind
 		_text(grid, "id", "Map ID", RPGIds.unique("new_map", data.maps))
-		_f.id.tooltip_text = "The map's name in files and event commands: lowercase letters, digits and _ (e.g. town_inn). It can't be changed later."
+		_f.id.tooltip_text = RPGI18n.T("The map's name in files and event commands: lowercase letters, digits and _ (e.g. town_inn). It can't be changed later.")
 		_f.id.text_changed.connect(func(_t): _error.text = _id_problem(_f.id.text.strip_edges()))
 	else:
 		var idl := Label.new()
 		idl.text = map_id
-		idl.tooltip_text = "The map's ID in files and event commands (fixed once the map exists)."
+		idl.tooltip_text = RPGI18n.T("The map's ID in files and event commands (fixed once the map exists).")
 		idl.modulate = Color(1, 1, 1, 0.7)
 		_row(grid, "Map ID", idl)
 		_f["id"] = idl
@@ -102,7 +102,7 @@ func _ready() -> void:
 	_text(grid, "display_name", "Display name", str(props.get("display_name", "")))
 	var ts := OptionButton.new()
 	# Image-backed maps need no tileset (tiles can still be added on top with one).
-	ts.add_item("(none)")
+	ts.add_item(RPGI18n.T("(none)"))
 	ts.set_item_metadata(0, "")
 	for r in data.records("tilesets"):
 		ts.add_item("%s (%s)" % [r.get("name", r.id), r.id])
@@ -120,11 +120,11 @@ func _ready() -> void:
 	_choice(grid, "music", "Music", [KEEP, STOP] + RPGAssets.list("music"), ["(keep playing)", "(stop)"] + RPGAssets.list("music"), _sound_choice(music))
 	var play := Button.new()
 	play.text = "▶"
-	play.tooltip_text = "Preview the music"
+	play.tooltip_text = RPGI18n.T("Preview the music")
 	play.pressed.connect(_preview_music)
 	var stop := Button.new()
 	stop.text = "■"
-	stop.tooltip_text = "Stop the preview"
+	stop.tooltip_text = RPGI18n.T("Stop the preview")
 	stop.pressed.connect(func(): if _preview != null: _preview.stop())
 	var mrow: OptionButton = _f.music
 	var hb := HBoxContainer.new()
@@ -140,7 +140,7 @@ func _ready() -> void:
 	_choice(grid, "battle_background", "Battle background", ["auto"] + RPGAssets.list("backdrop"), ["Automatic"] + RPGAssets.list("backdrop"), str(bb) if bb is String else str(bb.get("image", "auto")))
 	_text(grid, "battle_scene", "Battle scene (blank = default)", str(props.get("battle_scene", "")))
 	_f.battle_scene.placeholder_text = "res://scenes/my_battle.tscn"
-	_f.battle_scene.tooltip_text = "A scene with start(args, context) that emits finished(result) or cancelled(reason)"
+	_f.battle_scene.tooltip_text = RPGI18n.T("A scene with start(args, context) that emits finished(result) or cancelled(reason)")
 	var cb := CheckBox.new()
 	cb.button_pressed = bool(props.get("disable_dash", false))
 	_row(grid, "Disable dashing", cb)
@@ -150,7 +150,7 @@ func _ready() -> void:
 	var enc: Dictionary = props.get("encounters", {"steps": 30, "groups": []})
 	_spin(grid, "enc_steps", "Encounter steps (average)", int(enc.get("steps", 30)), 1, 999)
 	var lab := Label.new()
-	lab.text = "Encounters"
+	lab.text = RPGI18n.T("Encounters")
 	grid.add_child(lab)
 	var box := VBoxContainer.new()
 	grid.add_child(box)
@@ -159,7 +159,7 @@ func _ready() -> void:
 	for g in enc.get("groups", []):
 		_add_enc_row(g)
 	var add := Button.new()
-	add.text = "Add enemy group"
+	add.text = RPGI18n.T("Add enemy group")
 	add.pressed.connect(func(): _add_enc_row({"troop": "", "weight": 10, "regions": []}))
 	box.add_child(add)
 	# RM2003 battle start chances (#39): this map can override the System's odds. The percents
@@ -168,7 +168,7 @@ func _ready() -> void:
 	var odds: Dictionary = enc.get("start_odds", {}) if enc.get("start_odds", {}) is Dictionary else {}
 	var od_cb := CheckBox.new()
 	od_cb.button_pressed = not odds.is_empty()
-	od_cb.text = "Override battle start chances"
+	od_cb.text = RPGI18n.T("Override battle start chances")
 	box.add_child(od_cb)
 	_f["enc_odds_on"] = od_cb
 	var od_row := HBoxContainer.new()
@@ -176,7 +176,7 @@ func _ready() -> void:
 	var od_spins: Array = []
 	for k in ["initiative", "back_attack", "surround", "pincer"]:
 		var sl := Label.new()
-		sl.text = k.capitalize() + " %"
+		sl.text = RPGI18n.TF("%s %%", [RPGI18n.T(k.capitalize())])
 		od_row.add_child(sl)
 		var s := SpinBox.new()
 		s.min_value = 0
@@ -198,8 +198,8 @@ func _ready() -> void:
 	var custom := custom_fields(data)
 	if not custom.is_empty():
 		var head := Label.new()
-		head.text = "Plugin fields"
-		head.tooltip_text = "Fields that plugins (and the project's custom_fields \"maps\") add to maps."
+		head.text = RPGI18n.T("Plugin fields")
+		head.tooltip_text = RPGI18n.T("Fields that plugins (and the project's custom_fields \"maps\") add to maps.")
 		grid.add_child(head)
 		_custom_form = RPGFormBuilder.new()
 		_custom_form.name = "PluginFields"
@@ -218,25 +218,25 @@ func _build_image_rows(grid: GridContainer) -> void:
 	var b := RPGImageMap.block(props)
 	var base := RPGResourcePicker.new("map_image", "")
 	base.store_path = true
-	base.empty_hint = "No map images yet. Add PNGs with Tools > Resources > Import... (asset type \"Map image\"), or choose Other file…"
+	base.empty_hint = RPGI18n.T("No map images yet. Add PNGs with Tools > Resources > Import... (asset type \"Map image\"), or choose Other file…")
 	base.set_value(RPGImageMap.base_path(props))
-	base.tooltip_text = "The picture the map is drawn from. Its width and height must be whole numbers of %d px tiles." % data.tile_size()
+	base.tooltip_text = RPGI18n.TF("The picture the map is drawn from. Its width and height must be whole numbers of %d px tiles.", [data.tile_size()])
 	base.value_changed.connect(func(_v): _check_images())
 	_image_row(grid, "Base image", base)
 	_f["image_base"] = base
 	var fg := RPGResourcePicker.new("map_image", "")
 	fg.store_path = true
 	fg.set_value(RPGImageMap.foreground_path(props))
-	fg.tooltip_text = "Optional. A transparent picture the same size as the base image, drawn over the characters (wall tops, tree crowns, arches)."
+	fg.tooltip_text = RPGI18n.T("Optional. A transparent picture the same size as the base image, drawn over the characters (wall tops, tree crowns, arches).")
 	fg.value_changed.connect(func(_v): _check_images())
 	_image_row(grid, "Foreground image (optional)", fg)
 	_f["image_foreground"] = fg
 	if is_new:
 		var nav := OptionButton.new()
-		nav.add_item("All blocked (paint the floor)")
-		nav.add_item("All walkable (paint the walls)")
+		nav.add_item(RPGI18n.T("All blocked (paint the floor)"))
+		nav.add_item(RPGI18n.T("All walkable (paint the walls)"))
 		nav.select(1 if str(b.get("new_cells", "blocked")) == "walkable" else 0)
-		nav.tooltip_text = "How the navigation starts. All blocked suits rooms with a small floor; all walkable suits open fields. You then paint the rest in Navigation mode."
+		nav.tooltip_text = RPGI18n.T("How the navigation starts. All blocked suits rooms with a small floor; all walkable suits open fields. You then paint the rest in Navigation mode.")
 		_image_row(grid, "Navigation to start with", nav)
 		_f["image_nav"] = nav
 	_image_info = Label.new()
@@ -247,7 +247,7 @@ func _build_image_rows(grid: GridContainer) -> void:
 
 func _image_row(grid: GridContainer, label: String, ctl: Control) -> void:
 	var l := Label.new()
-	l.text = label
+	l.text = RPGI18n.T(label)
 	grid.add_child(l)
 	ctl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(ctl)
@@ -289,17 +289,17 @@ func _check_images() -> void:
 	var fg := str(_f.image_foreground.get_value())
 	var tile := data.tile_size()
 	if base == "":
-		_image_info.text = "Tile size: %d px. Choose a base image." % tile
+		_image_info.text = RPGI18n.TF("Tile size: %d px. Choose a base image.", [tile])
 		_image_info.remove_theme_color_override("font_color")
 		return
 	image_check = RPGImageMap.check_images(base, fg, tile, RPGImageMap.limits(data))
 	if image_check.ok:
 		var c: Vector2i = image_check.cells
 		var px: Vector2i = image_check.pixels
-		var text := "Tile size: %d px. The image is %d×%d px, so the map is %d×%d cells." % [tile, px.x, px.y, c.x, c.y]
+		var text := RPGI18n.TF("Tile size: %d px. The image is %d×%d px, so the map is %d×%d cells.", [tile, px.x, px.y, c.x, c.y])
 		var old := Vector2i(int(props.get("width", c.x)), int(props.get("height", c.y)))
 		if not is_new and c != old:
-			text += "\nThe map is now %d×%d cells: saving asks you to review the size change first." % [old.x, old.y]
+			text += "\n" + RPGI18n.TF("The map is now %d×%d cells: saving asks you to review the size change first.", [old.x, old.y])
 		for w in image_check.warnings:
 			text += "\n⚠ " + str(w)
 		_image_info.text = text
@@ -307,7 +307,7 @@ func _check_images() -> void:
 		_f.width.value = c.x
 		_f.height.value = c.y
 	else:
-		_image_info.text = "Tile size: %d px.\n%s" % [tile, "\n".join(PackedStringArray(image_check.errors))]
+		_image_info.text = RPGI18n.TF("Tile size: %d px.\n%s", [tile, "\n".join(PackedStringArray(image_check.errors))])
 		_image_info.add_theme_color_override("font_color", Color(1, 0.55, 0.5))
 
 
@@ -316,11 +316,11 @@ func _image_problem() -> String:
 	if not image_map:
 		return ""
 	if str(_f.image_base.get_value()) == "":
-		return "Choose a base image for the image-backed map."
+		return RPGI18n.T("Choose a base image for the image-backed map.")
 	if image_check.is_empty():
 		_check_images()
 	if not image_check.get("ok", false):
-		return "The images don't fit the tile grid; see Size above. Nothing has been written."
+		return RPGI18n.T("The images don't fit the tile grid; see Size above. Nothing has been written.")
 	return ""
 
 
@@ -336,7 +336,7 @@ static func custom_fields(p_data: RPGProjectData) -> Array:
 
 func _row(grid: GridContainer, label: String, ctl: Control) -> void:
 	var l := Label.new()
-	l.text = label
+	l.text = RPGI18n.T(label)
 	grid.add_child(l)
 	ctl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(ctl)
@@ -399,7 +399,7 @@ func _preview_music() -> void:
 func _choice(grid: GridContainer, key: String, label: String, values: Array, labels: Array, current: String) -> void:
 	var o := OptionButton.new()
 	for i in values.size():
-		o.add_item(str(labels[i]))
+		o.add_item(RPGI18n.T(str(labels[i])))
 		o.set_item_metadata(i, values[i])
 		if str(values[i]) == current:
 			o.select(i)
@@ -420,12 +420,12 @@ func _add_enc_row(g: Dictionary) -> void:
 	w.min_value = 1
 	w.max_value = 100
 	w.value = int(g.get("weight", 10))
-	w.prefix = "Weight"
-	w.tooltip_text = "How often this group appears compared with the others (RPG Maker's Weight)"
+	w.prefix = RPGI18n.T("Weight")
+	w.tooltip_text = RPGI18n.T("How often this group appears compared with the others (RPG Maker's Weight)")
 	row.add_child(w)
 	var regions := LineEdit.new()
-	regions.placeholder_text = "Regions: e.g. 1, 2 (blank: whole map)"
-	regions.tooltip_text = "Region numbers where this group appears; leave blank for the whole map"
+	regions.placeholder_text = RPGI18n.T("Regions: e.g. 1, 2 (blank: whole map)")
+	regions.tooltip_text = RPGI18n.T("Region numbers where this group appears; leave blank for the whole map")
 	regions.custom_minimum_size.x = 200
 	regions.text = ", ".join(PackedStringArray(g.get("regions", []).map(func(x): return str(x))))
 	regions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -447,11 +447,11 @@ func _id_problem(id: String) -> String:
 	if not is_new:
 		return ""
 	if id == "":
-		return "Type a Map ID (lowercase letters, digits and _, e.g. town_inn)."
+		return RPGI18n.T("Type a Map ID (lowercase letters, digits and _, e.g. town_inn).")
 	if not RPGIds.is_valid(id):
-		return "'%s' can't be a Map ID: use lowercase letters, digits and _, starting with a letter (e.g. %s)." % [id, RPGIds.slug(id) if RPGIds.is_valid(RPGIds.slug(id)) else "town_inn"]
+		return RPGI18n.TF("'%s' can't be a Map ID: use lowercase letters, digits and _, starting with a letter (e.g. %s).", [id, RPGIds.slug(id) if RPGIds.is_valid(RPGIds.slug(id)) else "town_inn"])
 	if data.maps.has(id):
-		return "There is already a map with the ID '%s'." % id
+		return RPGI18n.TF("There is already a map with the ID '%s'.", [id])
 	return ""
 
 

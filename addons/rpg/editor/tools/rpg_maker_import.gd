@@ -102,25 +102,25 @@ static func detect(folder: String) -> Dictionary:
 		base = base.get_base_dir()
 	var out := {"profile": "", "base": base, "evidence": [], "warnings": []}
 	if DirAccess.open(base) == null:
-		out.warnings.append("Cannot open %s." % folder)
+		out.warnings.append(RPGI18n.TF("Cannot open %s.", [folder]))
 		return out
 	for f in ["ChipSet", "CharSet", "FaceSet", "Monster"]:
 		if _dir_ci(base, f) != "":
-			out.evidence.append("%s folder" % f)
+			out.evidence.append(RPGI18n.TF("%s folder", [f]))
 	if not out.evidence.is_empty():
 		out.profile = "rm2k"
 		return out
 	if _dir_ci(base, "img") != "":
 		out.profile = "mv"
-		out.evidence.append("img folder (MV / MZ)")
+		out.evidence.append(RPGI18n.T("img folder (MV / MZ)"))
 		return out
 	var g := _dir_ci(base, "Graphics")
 	if g == "":
-		out.warnings.append("No RPG Maker layout found: expected ChipSet/CharSet folders (2000/2003), Graphics/ (XP, VX, VX Ace) or img/ (MV, MZ).")
+		out.warnings.append(RPGI18n.T("No RPG Maker layout found: expected ChipSet/CharSet folders (2000/2003), Graphics/ (XP, VX, VX Ace) or img/ (MV, MZ)."))
 		return out
 	for f in ["Autotiles", "Windowskins", "Panoramas"]:
 		if _dir_ci(g, f) != "":
-			out.evidence.append("Graphics/%s folder (XP)" % f)
+			out.evidence.append(RPGI18n.TF("Graphics/%s folder (XP)", [f]))
 	var tiles := _dir_ci(g, "Tilesets")
 	var xp_wide := false
 	var vx_named := false
@@ -131,14 +131,14 @@ static func detect(folder: String) -> Dictionary:
 			elif _image_size(f).x == 256:
 				xp_wide = true
 	if xp_wide:
-		out.evidence.append("256 px wide tilesets (XP)")
+		out.evidence.append(RPGI18n.T("256 px wide tilesets (XP)"))
 	if not out.evidence.is_empty() and not vx_named:
 		out.profile = "xp"
 		return out
 	out.profile = "vx"
-	out.evidence.append("Graphics folder" + (" with A1-E tilesets" if vx_named else ""))
+	out.evidence.append(RPGI18n.T("Graphics folder") + (" with A1-E tilesets" if vx_named else ""))
 	if not vx_named and tiles == "":
-		out.warnings.append("No tilesets found; assuming VX / VX Ace.")
+		out.warnings.append(RPGI18n.T("No tilesets found; assuming VX / VX Ace."))
 	return out
 
 
@@ -170,7 +170,7 @@ static func plan(folder: String, pack_id: String, asset_root := "res://assets", 
 	if d.profile == "":
 		return p
 	if not RPGIds.is_valid(pack_id):
-		p.warnings.append("'%s' is not a valid pack name (lowercase letters, digits and _; starts with a letter)." % pack_id)
+		p.warnings.append(RPGI18n.TF("'%s' is not a valid pack name (lowercase letters, digits and _; starts with a letter).", [pack_id]))
 		return p
 	var prof := RPGProfile.load_profile(str(d.profile))
 	var sources := {}
@@ -233,14 +233,14 @@ static func plan(folder: String, pack_id: String, asset_root := "res://assets", 
 				"convert": to_png, "key_index0": d.profile == "rm2k" and KEYED_2K_KINDS.has(file_kind)})
 	_plan_unlisted_folders(p, sources.keys())
 	if p.files.is_empty():
-		p.warnings.append("No images or sounds found in the expected folders.")
+		p.warnings.append(RPGI18n.T("No images or sounds found in the expected folders."))
 	_plan_music_summary(p)
 	_plan_tilesets(p, prof)
 	_plan_window_skin_hint(p, rpg_root)
 	var proj: Dictionary = RPGJson.load_or(rpg_root.path_join("profile.json"), {})
 	var proj_profile := str(proj.get("profile", "rm2k"))
 	if proj_profile != str(d.profile):
-		p.warnings.append("Your project uses the '%s' profile but these files are '%s'. Tilesets keep their own profile; characters, faces and windows are drawn the project's way." % [proj_profile, d.profile])
+		p.warnings.append(RPGI18n.TF("Your project uses the '%s' profile but these files are '%s'. Tilesets keep their own profile; characters, faces and windows are drawn the project's way.", [proj_profile, d.profile]))
 	return p
 
 
@@ -283,16 +283,16 @@ static func _plan_music_summary(p: Dictionary) -> void:
 		if str(s.reason) == MIDI_REASON:
 			broken += 1
 	if midi > 0:
-		p.warnings.append("%d of %d music file(s) are MIDI: Godot renders them to audio when it imports them, with the project's sound bank (%s). To change the bank, use Tools > Resources > MIDI sound bank; the music is then rendered again." % [midi, music, sound_bank_label()])
+		p.warnings.append(RPGI18n.TF("%d of %d music file(s) are MIDI: Godot renders them to audio when it imports them, with the project's sound bank (%s). To change the bank, use Tools > Resources > MIDI sound bank; the music is then rendered again.", [midi, music, sound_bank_label()]))
 	if broken > 0:
-		p.warnings.append("%d MIDI file(s) cannot be read and are skipped (see the skipped list)." % broken)
+		p.warnings.append(RPGI18n.TF("%d MIDI file(s) cannot be read and are skipped (see the skipped list).", [broken]))
 
 
 ## The bank MIDI is rendered with: the project setting, or the default (gm.dls on Windows, else the
 ## built-in instruments).
 static func sound_bank_label() -> String:
 	var path := RPGMidiRenderer.bank_path_for("")
-	return "built-in instruments" if path == "builtin" else path.get_file()
+	return RPGI18n.T("built-in instruments") if path == "builtin" else path.get_file()
 
 
 ## Later makers name their window skin differently from the project's choice ("system").
@@ -313,7 +313,7 @@ static func _plan_window_skin_hint(p: Dictionary, rpg_root: String) -> void:
 	for n in skins:
 		if n.to_lower() == current.to_lower() or ("%s/%s" % [p.pack_id, n]).to_lower() == current.to_lower():
 			return
-	p.warnings.append("Window skin: to use %s, pick it in Database > System (Window style); the project uses '%s'." % [" or ".join(PackedStringArray(skins.slice(0, 3))), current])
+	p.warnings.append(RPGI18n.TF("Window skin: to use %s, pick it in Database > System (Window style); the project uses '%s'.", [" or ".join(PackedStringArray(skins.slice(0, 3))), current]))
 
 
 ## RPG Kit folder for an asset kind.
@@ -349,7 +349,7 @@ static func _plan_tilesets(p: Dictionary, prof: RPGProfile) -> void:
 		elif (profile_id == "vx" or profile_id == "mv") and kind == "tileset":
 			var slot := _sheet_slot(base)
 			if slot == "":
-				p.warnings.append("%s is not named like an A1-A5 or B-E sheet; copied, but in no tileset." % str(f.src).get_file())
+				p.warnings.append(RPGI18n.TF("%s is not named like an A1-A5 or B-E sheet; copied, but in no tileset.", [str(f.src).get_file()]))
 				continue
 			var prefix := base.substr(0, base.length() - slot.length()).trim_suffix("_").trim_suffix("-").strip_edges()
 			if prefix == "":
@@ -367,7 +367,7 @@ static func _plan_tilesets(p: Dictionary, prof: RPGProfile) -> void:
 			var want := RPGTilesheetVX.sheet_size(prof, slot, prof.tile_size if prof != null else 32)
 			var s := _image_size(str(f.src))
 			if s != Vector2i.ZERO and s != want:
-				notes.append("%s is %dx%d, expected %dx%d" % [str(f.src).get_file(), s.x, s.y, want.x, want.y])
+				notes.append(RPGI18n.TF("%s is %dx%d, expected %dx%d", [str(f.src).get_file(), s.x, s.y, want.x, want.y]))
 		_add_record(p, existing, prefix, {"profile": profile_id, "sheets": sheets}, "; ".join(PackedStringArray(notes)))
 	if profile_id == "xp":
 		_guess_xp_autotiles(p, first_new)
@@ -422,10 +422,10 @@ static func _guess_xp_autotiles(p: Dictionary, first: int) -> void:
 		else:
 			rec["autotiles"] = picked
 	if not guessed.is_empty():
-		p.warnings.append("XP autotiles guessed from the RTP file names, since there is no Data/Tilesets.rxdata here: %s. Check them in Database > Tilesets." % "; ".join(PackedStringArray(guessed)))
+		p.warnings.append(RPGI18n.TF("XP autotiles guessed from the RTP file names, since there is no Data/Tilesets.rxdata here: %s. Check them in Database > Tilesets.", ["; ".join(PackedStringArray(guessed))]))
 	if not without.is_empty():
 		var shown := ", ".join(PackedStringArray(without.slice(0, 8))) + ("" if without.size() <= 8 else " and %d more" % (without.size() - 8))
-		p.warnings.append("%d XP tileset(s) are added without autotiles: %s. RPG Maker XP keeps each tileset's autotiles in Data/Tilesets.rxdata, which this folder does not have, and the file names do not say which belong together. Pick up to 7 per tileset in Database > Tilesets (the files are in %s/Autotiles)." % [without.size(), shown, str(p.pack_id)])
+		p.warnings.append(RPGI18n.TF("%d XP tileset(s) are added without autotiles: %s. RPG Maker XP keeps each tileset's autotiles in Data/Tilesets.rxdata, which this folder does not have, and the file names do not say which belong together. Pick up to 7 per tileset in Database > Tilesets (the files are in %s/Autotiles).", [without.size(), shown, str(p.pack_id)]))
 
 
 ## XP project: one record per RPG::Tileset of Data/Tilesets.rxdata (Ruby Marshal), with its name,
@@ -443,7 +443,7 @@ static func _plan_xp_tilesets(p: Dictionary, existing: Dictionary) -> bool:
 		return false
 	var r := RPGMarshal.parse_file(path)
 	if r.error != "" or not (r.value is Array):
-		p.warnings.append("Data/Tilesets.rxdata could not be read (%s); tilesets are made one per file instead." % (r.error if r.error != "" else "not a list of tilesets"))
+		p.warnings.append(RPGI18n.TF("Data/Tilesets.rxdata could not be read (%s); tilesets are made one per file instead.", [(r.error if r.error != "" else "not a list of tilesets")]))
 		return false
 	var sheets := {}
 	var autos := {}
@@ -463,7 +463,7 @@ static func _plan_xp_tilesets(p: Dictionary, existing: Dictionary) -> bool:
 		if label == "":
 			label = file
 		if not sheets.has(file.to_lower()):
-			p.warnings.append("Tileset '%s' uses %s, which is not in Graphics/Tilesets; not added." % [label, file])
+			p.warnings.append(RPGI18n.TF("Tileset '%s' uses %s, which is not in Graphics/Tilesets; not added.", [label, file]))
 			continue
 		var autotiles := []
 		var missing := []
@@ -532,7 +532,7 @@ static func xp_tiles(e: Dictionary) -> Dictionary:
 static func _add_record(p: Dictionary, existing: Dictionary, label: String, fields: Dictionary, warning: String, id_hint := "") -> void:
 	var sig := signature(fields)
 	if existing.has("sig:" + sig):
-		p.warnings.append("Tileset '%s' is already in tilesets.json as '%s'; not added again." % [label, existing["sig:" + sig]])
+		p.warnings.append(RPGI18n.TF("Tileset '%s' is already in tilesets.json as '%s'; not added again.", [label, existing["sig:" + sig]]))
 		return
 	var base_id := _id_from(label)
 	if id_hint != "" and RegEx.create_from_string("[A-Za-z]").search(label) == null:
@@ -544,7 +544,7 @@ static func _add_record(p: Dictionary, existing: Dictionary, label: String, fiel
 	rec.merge(fields)
 	p.tilesets.append({"record": rec, "warning": warning})
 	if warning != "":
-		p.warnings.append("Tileset '%s': %s." % [id, warning])
+		p.warnings.append(RPGI18n.TF("Tileset '%s': %s.", [id, warning]))
 
 
 static func _id_from(label: String) -> String:
@@ -621,7 +621,7 @@ static func _plan_mv_tilesets(p: Dictionary, existing: Dictionary) -> bool:
 		return false
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not (raw is Array):
-		p.warnings.append("data/Tilesets.json could not be read; tilesets are grouped by file name instead.")
+		p.warnings.append(RPGI18n.T("data/Tilesets.json could not be read; tilesets are grouped by file name instead."))
 		return false
 	var by_name := {}
 	for f in p.files:
@@ -694,7 +694,7 @@ static func mv_flags_to_tiles(flags: Array, sheet_slots: Array) -> Dictionary:
 static func apply(p: Dictionary, files: Variant = null, tilesets: Variant = null, overwrite: Array = []) -> Dictionary:
 	var res := {"copied": [], "conflicts": [], "errors": [], "records_added": [], "pack_json": "", "keyed": []}
 	if str(p.get("profile", "")) == "" or not RPGIds.is_valid(str(p.get("pack_id", ""))):
-		res.errors.append("Nothing to import.")
+		res.errors.append(RPGI18n.T("Nothing to import."))
 		return res
 	var pack_dir := str(p.asset_root).path_join(str(p.pack_id))
 	for f in p.files:
@@ -731,7 +731,7 @@ static func apply(p: Dictionary, files: Variant = null, tilesets: Variant = null
 		if keyed and err == OK:
 			res.keyed.append(f.dst)
 		if err != OK:
-			res.errors.append("Cannot copy %s (error %d)." % [str(f.src).get_file(), err])
+			res.errors.append(RPGI18n.TF("Cannot copy %s (error %d).", [str(f.src).get_file(), err]))
 		else:
 			res.copied.append(f.dst)
 	if not res.copied.is_empty() and not FileAccess.file_exists(pack_dir.path_join("pack.json")):
@@ -753,7 +753,7 @@ static func apply(p: Dictionary, files: Variant = null, tilesets: Variant = null
 			if not FileAccess.file_exists(str(path)):
 				missing.append(str(path).get_file())
 		if not missing.is_empty():
-			res.errors.append("Tileset '%s' not added: %s not in the project." % [rec.id, ", ".join(PackedStringArray(missing))])
+			res.errors.append(RPGI18n.TF("Tileset '%s' not added: %s not in the project.", [rec.id, ", ".join(PackedStringArray(missing))]))
 			continue
 		chosen.append(rec)
 	if not chosen.is_empty():
@@ -781,7 +781,7 @@ static func apply(p: Dictionary, files: Variant = null, tilesets: Variant = null
 		file["records"] = recs
 		var err := RPGJson.save_file(path, file)
 		if err != OK:
-			res.errors.append("Cannot write %s (error %d)." % [path, err])
+			res.errors.append(RPGI18n.TF("Cannot write %s (error %d).", [path, err]))
 			res.records_added.clear()
 	return res
 
@@ -789,15 +789,15 @@ static func apply(p: Dictionary, files: Variant = null, tilesets: Variant = null
 ## One-paragraph report of an apply() result.
 static func describe(p: Dictionary, r: Dictionary) -> String:
 	var lines := PackedStringArray()
-	lines.append("Copied %d file(s) into %s/." % [r.copied.size(), str(p.asset_root).path_join(str(p.pack_id)).trim_prefix("res://")])
+	lines.append(RPGI18n.TF("Copied %d file(s) into %s/.", [r.copied.size(), str(p.asset_root).path_join(str(p.pack_id)).trim_prefix("res://")]))
 	if not r.records_added.is_empty():
-		lines.append("Added %d tileset record(s): %s." % [r.records_added.size(), ", ".join(PackedStringArray(r.records_added))])
+		lines.append(RPGI18n.TF("Added %d tileset record(s): %s.", [r.records_added.size(), ", ".join(PackedStringArray(r.records_added))]))
 	if r.pack_json != "":
-		lines.append("Wrote pack.json (licence: check the RPG Maker EULA before distributing).")
+		lines.append(RPGI18n.T("Wrote pack.json (licence: check the RPG Maker EULA before distributing)."))
 	if not (r.get("keyed", []) as Array).is_empty():
-		lines.append("Made palette colour 0 transparent in %d 2000/2003 image(s), as RPG Maker draws them." % r.keyed.size())
+		lines.append(RPGI18n.TF("Made palette colour 0 transparent in %d 2000/2003 image(s), as RPG Maker draws them.", [r.keyed.size()]))
 	if not r.conflicts.is_empty():
-		lines.append("%d existing file(s) left unchanged." % r.conflicts.size())
+		lines.append(RPGI18n.TF("%d existing file(s) left unchanged.", [r.conflicts.size()]))
 	if not p.skipped.is_empty():
 		# Grouped by reason, so a long list of MIDI files reads as one line.
 		var counts := {}
@@ -810,7 +810,7 @@ static func describe(p: Dictionary, r: Dictionary) -> String:
 				counts[why] = 0
 				order.append(why)
 			counts[why] += 1
-		lines.append("%d file(s) skipped:" % p.skipped.size())
+		lines.append(RPGI18n.TF("%d file(s) skipped:", [p.skipped.size()]))
 		for why in order:
 			lines.append("  %d x %s" % [counts[why], why])
 	for e in r.errors:

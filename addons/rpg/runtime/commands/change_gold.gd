@@ -13,7 +13,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Change Gold: %s %s" % [args.operation, RPGCommand.describe_operand(args.amount)]
+	return "Change Gold: %s %s" % [RPGI18n.T(str(args.operation)), RPGCommand.describe_operand(args.amount)]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

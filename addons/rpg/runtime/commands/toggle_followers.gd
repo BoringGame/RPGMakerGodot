@@ -10,7 +10,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Followers: %s" % ("ON" if args.get("visible", true) else "OFF")
+	return "Followers: %s" % RPGI18n.T("ON" if args.get("visible", true) else "OFF")
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

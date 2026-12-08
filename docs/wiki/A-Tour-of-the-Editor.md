@@ -1,74 +1,74 @@
-# A tour of the editor
+# 编辑器导览
 
-The kit adds two tabs to the top of Godot's window: **RPG** (maps and events) and **Database** (everything else). While you are on either one, **Maker view** hides Godot's own docks, so the screen looks like RPG Maker's window. Turn it off in *Project > Maker view* on the RPG tab if you want Godot's docks back.
+工具包在 Godot 窗口顶部加了两处标签页：**RPG**（地图与事件）和 **Database**（其余一切）。停留在其中任一页时，**Maker 视图**会隐藏 Godot 自己的停靠面板，让界面看起来就像 RPG Maker 的窗口。想要回 Godot 的面板，在 RPG 标签页的 *项目 > Maker 视图* 里关掉它即可。
 
-## The RPG tab
+## RPG 标签页
 
-![The RPG tab](images/editor_rpg.png)
+![RPG 标签页](images/editor_rpg.png)
 
-From top to bottom:
+从上到下：
 
-- **Menu bar:** Project, Edit, Mode, Draw, Layer, Scale, Tools, Game, Help.
-- **Toolbar:**
-  - Save, Undo, Redo.
-  - Modes: **Map** (F5) for painting, **Event** (F6) for events, **Region** (F7) for region numbers, and **Navigation** (Shift+F7) for where characters can walk on an [image-backed map](Image-Backed-Maps.md).
-  - Drawing tools: Pencil, Rectangle, Ellipse, Fill, Shadow pen.
-  - **Auto layer** puts each tile on the right layer for you. Choose *Layer 1–4* to edit one layer on its own.
-  - Zoom out, 1:1, zoom in.
-  - **Overlays:** the grid, passability, regions and terrain tags.
-  - On the right: **Tiles** (passability and flags for the map's tileset), **Database**, **Tools**, **▶ Playtest** and **From here** (click it, then the tile to start on).
-- **Left column:** the **tile palette**, and under it the **map tree**.
-  - Palette tabs for 2000/2003 tilesets: A, B, C and Anim. For VX/Ace/MV tilesets: A, A5, B, C, D and E. **R** holds region numbers.
-  - Right-click the map tree for *New map…*, *Properties…*, *Copy*, *Paste*, *Delete*, favourites, *Set as starting map*, *Shift contents…*, *Generate dungeon…* and *Load sample map…*.
-- **The map** fills the rest. The status bar under it shows the map's name and size.
+- **菜单栏**：项目、编辑、模式、绘制、图层、缩放、工具、游戏、帮助。
+- **工具栏**：
+  - 保存、撤销、重做。
+  - 模式：**地图**（F5）用于绘制，**事件**（F6）用于事件，**区域**（F7）用于区域编号，**导航**（Shift+F7）用于设置角色在[图片地图](Image-Backed-Maps.md)上可以行走的范围。
+  - 绘制工具：铅笔、矩形、椭圆、填充、阴影笔。
+  - **自动图层**会替你把每个图块放到正确的图层上。选择 *图层 1–4* 可单独编辑某一图层。
+  - 缩小、1:1、放大。
+  - **叠加显示**：网格、通行性、区域、地形标签。
+  - 右侧：**图块**（当前图块集的通行性与标记）、**数据库**、**工具**、**▶ 试玩**，以及 **从这儿开始**（先点它，再点要作为起始位置的图块）。
+- **左栏**：**图块调色板**，下方是**地图树**。
+  - 2000/2003 图块集的调色板标签为 A、B、C 和 Anim；VX/Ace/MV 图块集为 A、A5、B、C、D、E。**R** 页存放区域编号。
+  - 在地图树上右键可看到 *新建地图…*、*属性…*、*复制*、*粘贴*、*删除*、收藏、*设为起始地图*、*整体平移…*、*生成地牢…*、*载入示例地图…*。
+- **地图**占据其余区域。下方的状态栏显示地图名称与尺寸。
 
-### Keys worth knowing
+### 值得记住的按键
 
-| Key | What it does |
+| 按键 | 作用 |
 | --- | --- |
-| F5 / F6 / F7 | Map / Event / Region mode |
-| Shift+F7 | Navigation mode ([image-backed maps](Image-Backed-Maps.md)) |
-| F8 | Open the Database |
-| F9 or Ctrl+R | Playtest |
-| Ctrl+Z / Ctrl+Y | Undo / redo (Godot's own history, also across map switches) |
-| Ctrl+S | Save the map |
-| Ctrl+= / Ctrl+− / Ctrl+0 | Zoom in / out / 1:1 |
-| Right-click a tile (Map mode) | Pick up that tile (eyedropper) |
-| Double-click (Event mode) | Create or edit an event |
+| F5 / F6 / F7 | 地图 / 事件 / 区域模式 |
+| Shift+F7 | 导航模式（[图片地图](Image-Backed-Maps.md)） |
+| F8 | 打开数据库 |
+| F9 或 Ctrl+R | 试玩 |
+| Ctrl+Z / Ctrl+Y | 撤销 / 重做（使用 Godot 自己的历史记录，切换地图后同样有效） |
+| Ctrl+S | 保存地图 |
+| Ctrl+= / Ctrl+− / Ctrl+0 | 放大 / 缩小 / 1:1 |
+| 右键点图块（地图模式） | 吸取该图块（取色器） |
+| 双击（事件模式） | 新建或编辑事件 |
 
-### The Tools window
+### 工具窗口
 
-*Tools* on the menu bar opens a window with five pages:
+菜单栏的*工具*会打开一个包含五页的窗口：
 
-| Page | What it does |
+| 页面 | 作用 |
 | --- | --- |
-| **Event search** | Finds events by text, command type or the ID they use (a switch, an item…), page conditions included. Double-click a result to open it. |
-| **Sound test** | Plays music and sounds, with volume and pitch. |
-| **Resources** | Asset packs and their licences, which files the project uses, the MIDI sound bank, and **Import an RPG Maker project or RTP folder…** |
-| **Extensions** | Turns extensions and the kit's plugins on or off, edits their settings, and creates new custom commands. |
-| **Deploy** | The export checks. Double-click a problem to jump to it. |
+| **事件搜索** | 按文本、指令类型或所用 ID（某个开关、某件物品…）查找事件，包含事件页条件。双击结果即可打开。 |
+| **音频试听** | 播放音乐与音效，可调音量与音高。 |
+| **资源** | 素材包及其许可、项目用到的文件、MIDI 音源库，以及 **导入 RPG Maker 项目或 RTP 文件夹…** |
+| **扩展** | 开关扩展与工具包插件，编辑其设置，创建新的自定义指令。 |
+| **导出部署** | 导出检查。双击问题即可跳转到对应位置。 |
 
-The *Help* menu has the **Maker guide** (your first game in 15 minutes) and the page on following the RPG Maker tutorials. *Project > Open the rpg/ folder* opens your game's data folder.
+*帮助*菜单里有 **Maker 指南**（15 分钟做出第一个游戏）以及“跟着 RPG Maker 教程学”的说明页。*项目 > 打开 rpg/ 文件夹*会打开你的游戏数据目录。
 
-| Event search | Sound test |
+| 事件搜索 | 音频试听 |
 | --- | --- |
-| ![Tools > Event search](images/editor_tools_event_search.png) | ![Tools > Sound test](images/editor_tools_sound_test.png) |
+| ![工具 > 事件搜索](images/editor_tools_event_search.png) | ![工具 > 音频试听](images/editor_tools_sound_test.png) |
 
-## The Database tab
+## Database 标签页
 
-![The Database tab](images/editor_database.png)
+![Database 标签页](images/editor_database.png)
 
-The tabs along the top are: Actors, Classes, Skills, Items, Weapons, Armour, Enemies, Enemy groups, States, Animations, Tilesets, Common events, Switches and variables, System, Types and Terms. Plugins can add tabs of their own (the quest journal adds *Quests*).
+顶部的标签页有：角色、职业、技能、物品、武器、防具、敌人、敌群、状态、动画、图块集、公共事件、开关与变量、系统、类型与术语。插件可以添加自己的标签页（任务日志插件会加上 *任务*）。
 
-- The list on the left has a search box. **New**, **Duplicate**, **Copy**, **Paste**, **Delete**, the arrows to reorder, and **Rename ID…** sit under it.
-- Records have **IDs that are names**, like `potion` or `bronze_sword`, not numbers. Renaming an ID updates every place that uses it. Deleting a record retires its ID, so it is never reused by accident.
-- On the right are the record's fields, with a preview of its graphics.
-- Across the top: **Save all**, **Reload**, **Check project**, **JSON Schema** (for editing event files in VS Code) and **Rule system…**
+- 左侧列表带搜索框。下方有 **新建**、**复制副本**、**复制**、**粘贴**、**删除**、调整顺序的箭头，以及 **重命名 ID…**。
+- 记录的 **ID 就是名字**，比如 `potion` 或 `bronze_sword`，而不是数字。重命名 ID 会同步更新所有引用它的地方。删除记录会让它的 ID 退役，绝不会被误用。
+- 右侧是记录的字段，并带图形预览。
+- 顶部一行：**全部保存**、**重新载入**、**检查项目**、**JSON Schema**（用于在 VS Code 里编辑事件文件）和 **规则系统…**
 
-## Safety nets
+## 安全网
 
-- Every file is written safely (to a temporary file first). If Godot stops in the middle of a save, the editor offers to recover the next time it starts.
-- If a map's files change outside the editor (git, a text editor), the editor reloads them, or asks which version wins when you have unsaved changes.
-- The RPG and Database tabs each re-read changed files when you switch to them, so they don't overwrite each other.
+- 所有文件都以安全方式写入（先写临时文件）。如果 Godot 在保存中途停止，下次启动时编辑器会提示恢复。
+- 如果地图文件在编辑器之外被改动（git、文本编辑器），编辑器会重新载入，或者在有未保存改动时询问以哪个版本为准。
+- RPG 与 Database 两个标签页在切换时各自重新读取已改动的文件，因此不会互相覆盖。
 
-Next: [Lesson 1: Your first map](Lesson-1-Your-First-Map.md).
+下一站：[第 1 课：你的第一张地图](Lesson-1-Your-First-Map.md)。

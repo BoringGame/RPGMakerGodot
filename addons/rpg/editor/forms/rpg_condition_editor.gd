@@ -54,9 +54,9 @@ func _init(p_data: RPGProjectData = null, p_registry: RPGCommandRegistry = null,
 	_offered = _kinds.duplicate()
 	_kind_opt = OptionButton.new()
 	for k in _kinds:
-		var lbl: String = KIND_LABELS.get(k, str(k).capitalize())
+		var lbl: String = RPGI18n.T(str(KIND_LABELS.get(k, str(k).capitalize())))
 		if _ext_kinds.has(k):
-			lbl = str(_ext_kinds[k].get("label", lbl))
+			lbl = RPGI18n.T(str(_ext_kinds[k].get("label", lbl)))
 		_kind_opt.add_item(lbl)
 	_kind_opt.item_selected.connect(_on_kind)
 	add_child(_kind_opt)
@@ -73,7 +73,7 @@ func _fields_for(kind: String) -> Array:
 		return table[kind]
 	if _ext_kinds.has(kind) and _offered.has(kind) and not (_ext_kinds[kind].get("fields", []) as Array).is_empty():
 		return _ext_kinds[kind].fields
-	return [{"key": "_json", "kind": "json", "label": "Condition (JSON)"}]
+	return [{"key": "_json", "kind": "json", "label": RPGI18n.T("Condition (JSON)")}]
 
 
 func _build(kind: String) -> void:

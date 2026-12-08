@@ -52,7 +52,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Key Input: [%s] (%s)" % [args.get("variable", "?"), "wait" if bool(args.get("wait", true)) else "now"]
+	return "Key Input: [%s] (%s)" % [args.get("variable", "?"), RPGI18n.T("wait" if bool(args.get("wait", true)) else "now")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

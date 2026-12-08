@@ -23,10 +23,10 @@ static func descriptor() -> Dictionary:
 func summary(args: Dictionary) -> String:
 	match str(args.get("result", "abort")):
 		"win":
-			return "End Battle: win%s" % ("" if args.get("award_rewards", true) else " (no rewards)")
+			return "End Battle: %s%s" % [RPGI18n.T("win"), "" if args.get("award_rewards", true) else RPGI18n.T(" (no rewards)")]
 		"lose":
-			return "End Battle: lose"
-	return "End Battle: abort"
+			return "End Battle: %s" % RPGI18n.T("lose")
+	return "End Battle: %s" % RPGI18n.T("abort")
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

@@ -25,7 +25,7 @@ func summary(args: Dictionary) -> String:
 			return "Scroll Map: lock the camera"
 		"unlock":
 			return "Scroll Map: unlock the camera"
-	return "Scroll Map: %s %d" % [args.get("direction", "down"), int(args.get("distance", 3))]
+	return "Scroll Map: %s %d" % [RPGI18n.T(str(args.get("direction", "down"))), int(args.get("distance", 3))]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

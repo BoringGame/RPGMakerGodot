@@ -4,7 +4,7 @@
 	"events": [
 		{
 			"id": "to_field_a",
-			"name": "Transfer",
+			"name": "传送",
 			"position": [9, 14],
 			"notes": "",
 			"pages": [
@@ -46,7 +46,7 @@
 		},
 		{
 			"id": "to_field_b",
-			"name": "Transfer",
+			"name": "传送",
 			"position": [10, 14],
 			"notes": "",
 			"pages": [
@@ -88,7 +88,7 @@
 		},
 		{
 			"id": "gardener",
-			"name": "Gardener",
+			"name": "园丁",
 			"position": [6, 8],
 			"notes": "",
 			"pages": [
@@ -96,21 +96,21 @@
 					"commands": [
 						{
 							"type": "show_text",
-							"name": "Gardener",
+							"name": "园丁",
 							"face": {
 								"index": 3,
 								"sheet": "hero_face"
 							},
-							"text": "Mind the roses! I drew this whole garden as one picture."
+							"text": "小心玫瑰！整座花园是我画成一张图的。"
 						},
 						{
 							"type": "show_text",
-							"name": "Gardener",
+							"name": "园丁",
 							"face": {
 								"index": 3,
 								"sheet": "hero_face"
 							},
-							"text": "Walk under the arch: the beam is in the foreground picture, so it covers you."
+							"text": "从拱门下走过：横梁在前台图片里，所以会遮住你。"
 						}
 					],
 					"conditions": [],

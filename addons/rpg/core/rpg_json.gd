@@ -23,7 +23,7 @@ static func parse_text(text: String) -> Dictionary:
 
 static func parse_file(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
-		return {"ok": false, "data": null, "error": "File not found: %s" % path, "line": -1}
+		return {"ok": false, "data": null, "error": RPGI18n.TF("File not found: %s", [path]), "line": -1}
 	var text := FileAccess.get_file_as_string(path)
 	var result := parse_text(text)
 	if not result.ok:

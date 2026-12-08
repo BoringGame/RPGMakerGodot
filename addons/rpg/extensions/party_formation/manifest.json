@@ -20,7 +20,7 @@
 		{"key": "allow_remove", "kind": "bool", "label": "Members can be moved to the reserve without a swap", "default": true},
 		{"key": "reserve_exp", "kind": "int", "label": "EXP for reserve members (% of the battle's EXP)", "default": 0, "min": 0, "max": 100},
 		{"key": "menu_entry", "kind": "bool", "label": "Formation in the main menu", "default": true},
-		{"key": "menu_label", "kind": "text", "label": "Menu label", "default": "Formation"},
+		{"key": "menu_label", "kind": "text", "label": "Menu label", "default": "编队"},
 		{"key": "menu_icon", "kind": "icon", "label": "Menu icon (the menu's command column is narrow: with icons, long labels are cut)", "default": 0},
 		{"key": "lock_icon", "kind": "icon", "label": "Icon of locked members", "default": 13},
 		{"key": "required_icon", "kind": "icon", "label": "Icon of required members", "default": 4}

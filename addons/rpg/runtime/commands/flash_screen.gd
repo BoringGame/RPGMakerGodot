@@ -14,7 +14,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Flash Screen: %s, %s s" % [str(args.color), args.seconds]
+	return "Flash Screen: %s, %s%s" % [str(args.color), args.seconds, RPGI18n.T(" s")]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

@@ -15,12 +15,12 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Message style: word wrap %s, name box %s" % [args.get("word_wrap", "keep"), args.get("name_box", "keep")]
+	return RPGI18n.TF("Message style: word wrap %s, name box %s", [RPGI18n.T(str(args.get("word_wrap", "keep"))), RPGI18n.T(str(args.get("name_box", "keep")))])
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var mp: Object = ctx.rpg.extension("message_plus")
 	if mp == null:
-		return RPGResult.error("Change message style: the Message codes plus plugin is not running.")
+		return RPGResult.error(RPGI18n.T("Change message style: the Message codes plus plugin is not running."))
 	mp.set_style(str(args.get("word_wrap", "keep")), str(args.get("name_box", "keep")))
 	return RPGResult.ok()

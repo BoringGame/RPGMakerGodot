@@ -601,7 +601,7 @@ func test_battle_player_input() -> void:
 			break
 		await frames(1)
 	assert_eq(out.get("r", {}).get("status", ""), "finished")
-	assert_true(lines.has("Mira casts Fire!"), "fire was cast: %s" % str(lines))
+	assert_true(lines.has("米拉 施放火焰！"), "fire was cast: %s" % str(lines))
 
 
 ## Two choice menus opened in the same frame (a choice whose branch opens another): the first

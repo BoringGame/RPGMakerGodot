@@ -15,7 +15,7 @@ static func descriptor() -> Dictionary:
 
 
 func summary(args: Dictionary) -> String:
-	return "Set Vehicle Location: %s, %s" % [str(args.get("vehicle", "boat")).capitalize(), RPGCommand.describe_location(args.get("to"))]
+	return "Set Vehicle Location: %s, %s" % [RPGI18n.T(str(args.get("vehicle", "boat")).capitalize()), RPGCommand.describe_location(args.get("to"))]
 
 
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:

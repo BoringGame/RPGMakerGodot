@@ -1,213 +1,213 @@
-# Kit plugins
+# 工具包插件
 
-Plugins that ship with RPG Kit. Each is an ordinary extension (a folder with a `manifest.json`), written for the kit from scratch. They are **off by default**:
+随 RPG Kit 一起提供的插件。每个都是普通的扩展（一个带 `manifest.json` 的文件夹），是为本工具包从头写的。它们**默认关闭**：
 
-1. Open *Tools > Extensions*.
-2. Tick a plugin and press *Apply (writes rpg/project.json)*.
-3. Select it to edit its settings, then press *Save settings (writes rpg/extensions.json)*.
+1. 打开 *工具 > 扩展*。
+2. 勾选一个插件，按 *应用（写入 rpg/project.json）*。
+3. 选中它编辑设置，然后按 *保存设置（写入 rpg/extensions.json）*。
 
-A project's own `extensions/<id>/` folder with the same ID takes precedence over a kit plugin. A build made from the Deploy tab with *Leave out unused assets* leaves out the plugins the project does not enable; the game never loads a plugin that is off.
+工程自己 `extensions/<id>/` 目录里同 ID 的扩展优先于工具包插件。在导出标签页里带 *剔除未使用素材* 构建时，工程没有启用的插件不会被带上；游戏永远不会加载处于关闭状态的插件。
 
-Commands are under the categories shown in the command picker. Each command fails with a clear message if its plugin is off.
+命令位于命令选择器里显示的那些分类下。插件关闭时，它的每条命令都会以明确的提示失败。
 
-## Menu & options plus (`menu_plus`)
+## 菜单与选项增强（`menu_plus`）
 
-The main menu's commands and extra option rows.
+主菜单的命令与额外的选项行。
 
-**Settings**
+**设置**
 
-| Setting | Meaning |
+| 设置 | 含义 |
 | --- | --- |
-| Command order | Command IDs shown first, in that order. Built-ins: `item`, `skill`, `equip`, `status`, `options`, `save`, `game_end`. |
-| Hidden commands | Command IDs not shown. |
-| Extra menu entries | ID, label, icon, and a common event (the menu closes, then it runs) or a scene (opened over the menu until it emits `closed`, `finished` or `cancelled`). *Placed after*, *Shown only while switch is ON*, *Usable only while switch is ON*. Without *Placed after* an entry goes before Options. |
-| Party of one: skip choosing the actor | Skills, Equip and Status open for the only member straight away (on by default). |
-| Extra option rows | Key, label, kind (on/off, choice, slider), choices or range, default, help line. A row's value can be copied into a switch (on/off rows) or a variable (a choice stores its position, 0-based). |
+| 命令顺序 | 排在前面的命令 ID，按此顺序显示。内置的：`item`、`skill`、`equip`、`status`、`options`、`save`、`game_end`。 |
+| 隐藏命令 | 不显示的命令 ID。 |
+| 额外菜单项 | ID、标签、图标，以及一个公共事件（菜单先关闭，然后运行它）或一个场景（覆盖在菜单上打开，直到它发出 `closed`、`finished` 或 `cancelled`）。*排在其后*、*仅在开关为 ON 时显示*、*仅在开关为 ON 时可用*。不设 *排在其后* 时，菜单项排在“选项”之前。 |
+| 单人队伍：跳过选择角色 | 技能、装备和状态会直接为唯一的队员打开（默认开启）。 |
+| 额外选项行 | 按键、标签、类型（开关、单选、滑杆）、选项或范围、默认值、帮助文字。某一行的值可以复制进开关（开关类型行）或变量（单选类型存入它的序号，从 0 开始）。 |
 
-**Command** *Change menu entry*: shows, hides, greys out or enables any menu command for the rest of the game ("As set up" undoes it). Saved with the game.
+**命令** *更改菜单项*：在接下来的游戏过程中显示、隐藏、置灰或启用任意菜单命令（“按设置还原”可以撤销）。随存档保存。
 
-The same layout can be written without the plugin in `rpg/project.json`: `"menu": {"order": [...], "hidden": [...], "entries": [...], "skip_single_actor": true}`.
+不用插件也能在 `rpg/project.json` 里写出同样的布局：`"menu": {"order": [...], "hidden": [...], "entries": [...], "skip_single_actor": true}`。
 
-## Message codes plus (`message_plus`)
+## 文本代码增强（`message_plus`）
 
-More control over Show Text.
+对“显示文本”的更多控制。
 
-| Code | Effect |
+| 代码 | 作用 |
 | --- | --- |
-| `<wordwrap>` / `<nowrap>` | Word wrap on or off for this message. With word wrap, typed line breaks become spaces and the text flows to the edge of the box. |
-| `<br>` | A new line (any message). |
-| `\{` `\}` | Text one step bigger / smaller. |
-| `\FS[n]` | Text size n; `\FS[]` is the normal size. |
-| `<b>` `</b>`, `<i>` `</i>` | Bold, italic (made from the message font when the theme has none). |
-| `\M[name]` | A text macro from the settings (it may contain codes). |
-| `\NB[left]`, `\NB[center]`, `\NB[right]` | Where the speaker's name sits, for this message. |
+| `<wordwrap>` / `<nowrap>` | 打开或关闭本条文本的自动换行。开启自动换行时，你手动打的换行会变成空格，文字自动流到文本框边缘。 |
+| `<br>` | 换一行（任意文本）。 |
+| `\{` `\}` | 文字放大 / 缩小一档。 |
+| `\FS[n]` | 字号 n；`\FS[]` 是正常字号。 |
+| `<b>` `</b>`、`<i>` `</i>` | 粗体、斜体（主题没有对应字体时，用文本字体模拟）。 |
+| `\M[name]` | 设置里定义的文本宏（里面可以包含代码）。 |
+| `\NB[left]`、`\NB[center]`、`\NB[right]` | 本条文本中说话人名字的位置。 |
 
-**Settings:** word wrap for every message; keywords with a colour each (whole words, upper or lower case); colour actor names too (and their colour); text macros; name box position; a window behind the name; the size step of `\{` and `\}`.
+**设置：**所有文本的自动换行；带颜色（各自）的关键字（按整词匹配，大小写均可）；角色名是否也上色（及其颜色）；文本宏；名字框位置；名字背后的窗口；`\{` 和 `\}` 的档位大小。
 
-**Command** *Change message style*: word wrap and the name box position for the rest of the game. Saved with the game.
+**命令** *更改文本样式*：在接下来的游戏过程中改变自动换行与名字框位置。随存档保存。
 
-## Letter sounds (`letter_sounds`)
+## 逐字音效（`letter_sounds`）
 
-A short sound every few letters while a message types; its pitch and volume vary a little each time. Spaces and punctuation are silent, and text shown at once (OK pressed) makes no sound.
+文本逐字显示时每隔几个字响一声；每次的pitch和音量会略有变化。空格和标点不发声；一次性显示出来的文字（按了确定）不发声。
 
-**Settings:** the sound (an empty file means a built-in blip), every N letters, pitch and volume variation (%), silent characters, and whether actors' own sounds are used.
+**设置：**音效（文件留空则用内置的短音）、每 N 个字、音高与音量浮动（%）、不发声的字符，以及是否使用角色各自的音效。
 
-**Per actor:** the plugin adds a *Letter sound* custom field to actors in the Database. It is used when a message's face (or name) is that actor's.
+**按角色：**插件会给数据库里的角色增加一个 *逐字音效* 自定义字段。当文本的头像（或名字）是该角色时使用它。
 
-**Codes:** `\LS[off]` and `\LS[on]` silence and resume from that point; `\LS[file]` switches to another sound file; `\LS[pitch:120]` and `\LS[volume:50]` change it; `\LS[]` goes back to the message's own sound.
+**代码：**`\LS[off]` 和 `\LS[on]` 从该处起静音与恢复；`\LS[file]` 换成另一个音效文件；`\LS[pitch:120]` 与 `\LS[volume:50]` 调整音高和音量；`\LS[]` 回到本条文本自己的音效。
 
-**Option row:** *Letter Sounds* ON/OFF for the player.
+**选项行：**供玩家使用的 *逐字音效* 开/关。
 
-**Command** *Change letter sound*: on or off for the game, one sound for every message (over actors' sounds), or the interval. Saved with the game.
+**命令** *更改逐字音效*：为整个游戏打开或关闭、为所有文本统一指定一个音效（覆盖角色音效），或改间隔。随存档保存。
 
-## Gab window (`gab`)
+## 旁白条（`gab`）
 
-Short lines ("Brr, it's cold.") in a strip at the top or bottom of the screen. They slide in, stay a moment and fade, and never stop the player or the event that showed them. Gabs queue up and play in order. With anti-repeat on, a gab equal to the one showing or waiting is skipped. The strip draws above menus, messages and battles.
+屏幕顶部或底部一条窄带里显示的短句（“呼，好冷。”）。它们滑入、停留一会儿再淡出，从不会打断玩家或显示它的事件。旁白会排队依次播放。开启防重复后，与正在显示或正在等待的旁白相同的那条会被跳过。这条窄带绘制在菜单、文本和战斗之上。
 
-**Settings:** position, seconds shown (base plus per letter), fade time, sound, anti-repeat, the most gabs waiting, window opacity.
+**设置：**位置、显示秒数（基础值加上每字增量）、淡出时间、音效、防重复、最多等待几条、窗口不透明度。
 
-**Commands**
+**命令**
 
-- *Show gab*: the text (with codes), a speaker name, a face, a sound, and a switch turned ON when it has faded.
-- *Clear gabs*.
-- *Wait for gabs*: the event waits until the queue is empty.
+- *显示旁白*：文本（可带代码）、说话人名字、头像、音效，以及淡出后打开的开关。
+- *清空旁白*。
+- *等待旁白*：事件等到队列清空后再继续。
 
-**From code** (battle hooks, other plugins): `RPG.extension("gab").show_gab("Ouch!", {"name": "Alex", "face": {"sheet": "hero_face", "index": 0}})`.
+**从代码调用**（战斗钩子、其他插件）：`RPG.extension("gab").show_gab("Ouch!", {"name": "Alex", "face": {"sheet": "hero_face", "index": 0}})`。
 
-## Save & autosave plus (`save_plus`)
+## 存档与自动存档增强（`save_plus`）
 
-**Settings**
+**设置**
 
-- Autosave after a map transfer (not on the first map of a new game or a load).
-- Autosave after a battle won or escaped.
-- Autosave when the menu opens.
-- Players can turn autosave off (an *Autosave* options row).
-- An "Autosaved" note: on or off, its text and how long it shows.
-- The number of save slots. The last slot is the *Auto* slot.
+- 地图传送后自动存档（新游戏的第一次进图和读档不算）。
+- 战斗胜利或逃跑后自动存档。
+- 打开菜单时自动存档。
+- 玩家可以关闭自动存档（一个 *自动存档* 选项行）。
+- “已自动存档”提示：开关、文字内容、显示时长。
+- 存档位数量。最后一个存档位是 *自动* 存档位。
 
-Autosaves wait for a safe point (no event running), as System > *Auto-save* does.
+自动存档会等待安全时机（没有事件在运行），和系统里的 *自动存档* 一样。
 
-**Commands**
+**命令**
 
-- *Set save description*: a line shown on the save screen for later saves, in place of the map name. It is saved with the game; empty text removes it.
-- *Request autosave*: autosaves once the event has finished.
-- *Change autosave*: turns autosaving off or on for the rest of the game, for example during a cutscene.
+- *设置存档说明*：之后存档时，在存档画面上用这一行代替地图名。它随存档保存；内容留空则清除。
+- *请求自动存档*：事件结束后自动存档一次。
+- *更改自动存档*：在接下来的游戏过程中关闭或打开自动存档，比如在过场动画期间。
 
-## Enemy HP gauges and popups (`enemy_gauges`)
+## 敌人血条与伤害数字（`enemy_gauges`）
 
-An HP bar under each enemy in the default battle scene, in both battle views. It slides to the new value when the enemy is hit; the part just lost stays a moment in its own colour, then drains away. The bar fades out when the enemy falls.
+默认战斗场景里每个敌人下方的血条，两种战斗视图都适用。敌人受击时血条滑向新数值；刚扣掉的那一段会用自己的颜色停留片刻再褪去。敌人倒下时血条淡出。
 
-**Settings**
+**设置**
 
-| Setting | Meaning |
+| 设置 | 含义 |
 | --- | --- |
-| Show the gauges | *Always*; *While targeted* (and a moment after a hit); or *Once that enemy type has been defeated* (in any battle of this game, this one included). |
-| Width, height | In pixels of the 320×240 layout. |
-| Numbers | None, HP, HP / max HP, or percent, drawn over the bar. |
-| Colours | Healthy, low (the bar shifts towards it below half), HP being lost, background. |
-| Styled damage popups | Critical hits are bigger, in their own colour, with a tag above (*Critical!*) and a small shake; misses drift sideways; recovery is green with a +; numbers pop in (grow, settle, hop up and fade). Colours and texts can be set. |
+| 显示血条 | *始终*；*被瞄准时*（以及受击后的一小段时间）；或 *该种敌人被击败过之后*（本局游戏的任意一场战斗都算，包括当前这场）。 |
+| 宽度、高度 | 按 320×240 布局的像素。 |
+| 数字 | 不显示、HP、HP / 最大 HP，或百分比，画在血条上。 |
+| 颜色 | 健康、低血量（低于一半时血条向该色过渡）、正在扣除的 HP、背景。 |
+| 美化伤害数字 | 暴击更大、用自己的颜色、上方带标签（*暴击！*）并轻微抖动；未命中向侧边飘；回复是带 + 的绿色；数字弹出（放大、回落、上跳并淡出）。颜色和文字都可以设置。 |
 
-**Per enemy:** the plugin adds *Hide HP gauge* to enemies in the Database (for bosses).
+**按敌人：**插件会给数据库里的敌人增加 *隐藏血条*（用于首领）。
 
-**Saved with the game:** which enemy types were seen and defeated (section `enemy_records`, shared with the bestiary: while the bestiary is on, it keeps the counts).
+**随存档保存：**哪些种类的敌人见过、被击败过（`enemy_records` 段，与敌人图鉴共用：敌人图鉴开启时由它维护计数）。
 
-## Victory aftermath (`victory_aftermath`)
+## 战斗结算（`victory_aftermath`）
 
-After a won battle, one results screen instead of the reward messages: a row per actor with its face, level and an EXP bar that fills from the old to the new amount (*LEVEL UP!* when it crosses a level, with the level-up sound), the gold, and the items found. OK (or a click) fills the bars at once, then goes on. Then, for each actor who went up, a level-up screen: the old and new level, every stat old → new (+change), the skills learned, and a quote.
+战斗胜利后，用一页结算画面代替一堆奖励提示：每个角色一行，带头像、等级和一条从旧值涨到新值的经验条（跨级时显示 *LEVEL UP!* 并播放升级音效），再加上获得的金币和找到的物品。按确定（或点击）可以立刻填满进度条再继续。之后对每个升级的角色显示一页升级画面：新旧等级、每项能力旧 → 新（+变化量）、学会的技能，以及一句台词。
 
-**Settings:** the results title; the seconds the bars take to fill; level-up screens on or off; the level-up tag; music during the results (empty keeps the victory jingle; the map music comes back after the battle as usual); skip the results in auto battle (on by default, so automatic battles stay quick; the reward messages show instead).
+**设置：**结算标题；进度条填充的秒数；升级画面开关；升级标签；结算期间的音乐（留空则保持胜利音效；战斗后照常切回地图音乐）；自动战斗时跳过结算（默认开启，让自动战斗保持快速；改为显示奖励提示）。
 
-**Per actor:** *Level-up quotes* and *New skill quotes* (custom fields, one quote per line). One is picked at random; a new-skill quote is used when the actor learned a skill. Text codes such as `\N[hero]` work.
+**按角色：***升级台词* 和 *新技能台词*（自定义字段，一行一句）。会随机挑一句；角色学会技能时使用新技能台词。`\N[hero]` 这类文本代码可用。
 
-## Party formation (`party_formation`)
+## 队伍编成（`party_formation`）
 
-Battle and reserve members. Only the battle members fight; the party order on the map and in the menu is the battle row, then the reserve, so the leader is the first battle member. A member who joins goes into the battle row while it has room, else into the reserve; when a battle member leaves the party, the first reserve member takes the place.
+战斗成员与待命成员。只有战斗成员参战；地图上和菜单里的队伍顺序是战斗队列在前、待命在后，所以队长就是第一名战斗成员。加入的成员在战斗队列有空位时进队列，否则进待命；战斗成员离队时，由第一名待命成员顶上。
 
-**Formation screen** (a *Formation* main-menu entry, and the *Open formation* command): the battle row on the left, the reserve on the right, details of the chosen member below. Pick a member with OK, then OK on another member to swap them, on an empty battle slot to bring a member into battle, or on the reserve's empty slot to send one out. Locked members (lock icon) cannot be picked or swapped with; required members (star icon) cannot go to the reserve; the battle row always keeps one member. Mouse: hover a slot to move the cursor, click it again for OK.
+**队列画面**（主菜单里的 *队列* 项，以及 *打开队列* 命令）：左边是战斗队列，右边是待命，下方是所选成员的详情。用确定选中一名成员，再在另一名成员上按确定即交换；在空的战斗位上按确定把一名成员拉进战斗；在待命的空位上按确定把一名成员换下去。被锁定的成员（锁图标）不能被选中或交换；必需成员（星标图标）不能进待命；战斗队列始终至少保留一名成员。鼠标：指向某个位置移动光标，再次点击等于确定。
 
-**Settings:** battle members (1–4); whether members can be sent to the reserve without a swap; EXP for reserve members (% of the battle's EXP); the menu entry, its label and icon; the lock and required icons.
+**设置：**战斗成员数（1–4）；成员是否可以不经交换直接进待命；待命成员获得的经验（占战斗经验的 %）；菜单项、其标签和图标；锁定与必需的图标。
 
-**Commands**
+**命令**
 
-- *Open formation*.
-- *Change formation member*: lock or unlock, make required or not, move to the battle row or the reserve (an event may move a locked member; a required member cannot be moved to the reserve).
-- *Change battle members*: 1 to 4, or 0 for the setting again.
+- *打开队列*。
+- *更改编成成员*：锁定或解锁、设为必需或取消、移到战斗队列或待命（事件可以移动被锁定的成员；必需成员不能被移到待命）。
+- *更改战斗成员*：1 到 4，或 0 表示回到设置值。
 
-Saved with the game: the rows, locks, required members and the number of battle members.
+随存档保存：队列、锁定、必需成员和战斗成员数。
 
-## Bestiary (`bestiary`)
+## 敌人图鉴（`bestiary`）
 
-An enemy book (a *Bestiary* main-menu entry, and the *Open bestiary* command). Enemies count as seen when they appear in a battle and as defeated when they fall. Category tabs along the top (left/right), with the completion of the tab (defeated / total and a percentage); the list on the left (a check icon for defeated enemies); and on the right the picture, the stats, EXP and gold, weaknesses and resistances (element rates from the rule system, with element icons), drops with their chance, the number defeated, and the lore.
+一本敌人图册（主菜单里的 *敌人图鉴* 项，以及 *打开敌人图鉴* 命令）。敌人在战斗中登场即记为“见过”，被打倒即记为“已击败”。顶部是分类标签页（左右切换），带该分类的完成度（已击败 / 总数及百分比）；左侧是列表（已击败的带对勾图标）；右侧是图片、能力值、经验与金币、弱点与抗性（按规则系统的属性倍率，带属性图标）、掉落物及其概率、击败次数，以及设定文本。
 
-**Settings**
+**设置**
 
-| Setting | Meaning |
+| 设置 | 含义 |
 | --- | --- |
-| Categories | Tabs after *All*: an ID and a label each. |
-| A seen enemy shows / A defeated enemy shows | Name only; name and picture; name, picture and stats; everything (EXP, gold, weaknesses, drops, lore). Defaults: name and picture when seen, everything when defeated. |
-| Enemies never seen | A dark silhouette and ??????; ?????? only; or not listed until seen (completion still counts them). |
-| Menu entry, label, icon | The main-menu entry. |
+| 分类 | *全部* 之后的标签页：各一个 ID 和一个标签。 |
+| 见过的敌人显示 / 已击败的敌人显示 | 仅名字；名字和图片；名字、图片和能力值；全部（经验、金币、弱点、掉落、设定文本）。默认：见过时显示名字和图片，击败后显示全部。 |
+| 从未见过的敌人 | 黑影加 ??????；只有 ??????；或在见过之前不列出（完成度仍然统计它们）。 |
+| 菜单项、标签、图标 | 主菜单里的那一项。 |
 
-**Per enemy:** *Bestiary category* (a category ID), *Bestiary lore*, *Leave out of the bestiary*.
+**按敌人：***图鉴分类*（一个分类 ID）、*图鉴设定文本*、*不列入图鉴*。
 
-**Commands:** *Open bestiary*; *Reveal enemy* (one enemy or every enemy, as seen or defeated).
+**命令：***打开敌人图鉴*；*揭示敌人*（一个敌人或全部敌人，按“见过”或“已击败”）。
 
-**Saved with the game:** section `enemy_records` `{seen, defeated}`, shared with the HP gauges plugin.
+**随存档保存：**`enemy_records` 段 `{seen, defeated}`，与血条插件共用。
 
-## Quest journal (`quests`)
+## 任务日志（`quests`）
 
-Quests the player can follow, with a journal in the main menu and a tracker on the map. Events decide when a quest starts, finishes or fails; the plugin only keeps and shows the state.
+玩家可以追踪的任务，主菜单里有日志，地图上有追踪条。任务何时开始、完成或失败由事件决定；插件只负责保存和显示状态。
 
-**Database:** the plugin adds a *Quests* tab (`rpg/database/quests.json`). A quest has a name, a category, an icon, who gave it, where, a description, objectives and a rewards text. Each objective has an ID, a text and *Hidden until shown by an event*. Quest IDs are renamed with *Rename ID* like any record; commands and conditions that name the quest follow.
+**数据库：**插件会增加一个 *任务* 标签页（`rpg/database/quests.json`）。一条任务有名称、分类、图标、委托人、地点、描述、目标和奖励文字。每个目标有 ID、文字，以及 *在事件显示之前隐藏*。任务 ID 和其他记录一样可以用 *重命名 ID* 修改；引用该任务的命令和条件会跟着改。
 
-**States:** a quest is *Not started*, *Active*, *Completed* or *Failed*. Each objective is *Hidden*, *Shown* (open), *Completed* or *Failed*. When a quest starts its objectives are shown, except the hidden ones.
+**状态：**任务为 *未开始*、*进行中*、*已完成* 或 *已失败*。每个目标为 *隐藏*、*已显示*（进行中）、*已完成* 或 *已失败*。任务开始时它的目标会显示出来，被隐藏的除外。
 
-**Journal:** *Quests* in the main menu (or *Open quest journal*): Active, Completed and Failed tabs (left/right or a click), the quests of the tab, and the chosen quest's icon, name, category, giver, location, description, objectives (a check mark when completed, a cross when failed, an empty box while open) and rewards. OK on an active quest tracks it; OK again stops tracking. The mouse works as on the other screens.
+**日志：**主菜单里的 *任务*（或 *打开任务日志*）：进行中、已完成、已失败三个标签页（左右切换或点击），该页的任务列表，以及所选任务的图标、名称、分类、委托人、地点、描述、目标（完成打勾、失败打叉、未完成是空框）和奖励。在进行中的任务上按确定即追踪它；再按一次停止追踪。鼠标操作与其他画面一致。
 
-**Tracker:** the tracked quest's name and open objectives in a corner of the map. It hides under menus and messages and fades while the player walks under it. An options row *Quest Tracker* lets players turn it off.
+**追踪条：**在地图一角显示被追踪任务的名称和未完成目标。它在菜单和文本下方隐藏，玩家从它下面走过时淡出。*任务追踪* 选项行可以让玩家关掉它。
 
-**Notes:** "New quest: ...", "Quest completed: ...", "Objective complete: ..." and the like appear at the top of the screen (under the tracker when it sits at the top).
+**提示：**“新任务：……”“任务完成：……”“目标达成：……”之类会在屏幕顶部出现（追踪条在顶部时位于其下方）。
 
-**Settings:** the menu entry (on/off, label), categories in journal order, the tracker (on/off, corner, how many objectives, fade under the player), tracking a quest when it starts, notes (on/off, seconds, sound).
+**设置：**菜单项（开关、标签）、日志中的分类顺序、追踪条（开关、角落、显示几个目标、被玩家遮挡时淡出）、任务开始时自动追踪、提示（开关、秒数、音效）。
 
-**Condition** *Quest* (event pages and Conditional Branch): a quest's status, or an objective's state.
+**条件** *任务*（事件页和条件分支）：某条任务的状态，或某个目标的状态。
 
-**Commands:** *Set quest status*, *Set objective state*, *Track quest* (empty: none), *Open quest journal*.
+**命令：***设置任务状态*、*设置目标状态*、*追踪任务*（留空表示不追踪）、*打开任务日志*。
 
-**Saved with the game:** section `quests` `{quests: {id: {status, objectives: {id: state}}}, tracked}`.
+**随存档保存：**`quests` 段 `{quests: {id: {status, objectives: {id: state}}}, tracked}`。
 
-## Lighting and time of day (`lighting`)
+## 光照与昼夜（`lighting`）
 
-Dark maps with soft lights, and a clock that tints outdoor maps from dawn to dusk to night.
+昏暗的地图配柔和的光源，以及一个让室外地图从清晨、黄昏到夜晚逐渐染色的时钟。
 
-**Darkness:** in *Map properties* > *Plugin fields*, tick *Dark map* and choose a colour and a strength (%). *Set darkness* makes the current map dark, not dark, or as its properties say, for the rest of the game.
+**黑暗：**在 *地图属性* > *插件字段* 里勾选 *暗色地图*，并选择颜色和强度（%）。*设置黑暗度* 可以让当前地图变暗、不变暗，或按它的属性来，在接下来的游戏过程中有效。
 
-**Lights:** an event page's *Plugin fields* > *Gives off light*: radius (tiles), colour, brightness and *Flickers*. The light belongs to the page, so a page change can light a torch. Around the player: a light (radius and colour in the settings) and, if turned on, a flashlight cone in the direction the player faces. Lights show as much as it is dark: fully on a dark map or at night, about half at dusk, not at all in daylight.
+**光源：**事件页的 *插件字段* > *发光*：半径（图块）、颜色、亮度和 *闪烁*。光属于该页，所以换页就能点亮一支火把。玩家周围：一个光源（半径和颜色在设置里），以及（如果打开）朝玩家面向方向的手电筒光锥。光的可见度取决于有多暗：暗色地图或夜晚完全生效，黄昏大约一半，白天完全不显示。
 
-**Flicker:** lights set to flicker only flicker when the player turns *Light Flicker* on in Options (off by default).
+**闪烁：**设置为闪烁的光源，只有在玩家于选项里打开 *灯光闪烁* 时才会闪（默认关闭）。
 
-**Time of day** (turn it on in the settings): a clock with *Real minutes per game hour* and the hour a new game starts. Outdoor maps are tinted by the *Outdoor colour by hour* table (hours in between blend smoothly; white is no tint). Maps whose properties say *Indoor* are not tinted. The clock stops in menus and battles (a setting), can be copied into a variable each hour, and can be shown in a corner of the map.
+**昼夜**（在设置里打开）：一个时钟，可设 *每个游戏小时对应现实分钟数* 和新游戏开始的小时。室外地图按 *各小时的室外颜色* 表染色（中间的小时会平滑过渡；白色表示不染色）。属性标为 *室内* 的地图不染色。时钟在菜单和战斗中会停（可设置），可以每小时把时间写进变量，也可以显示在地图一角。
 
-**Condition** *Time of day*: from an hour until another (not included), across midnight when needed (18 until 6 is the night).
+**条件** *昼夜*：从某个小时到另一个小时（不含后者），需要时跨过午夜（18 点到 6 点表示夜间）。
 
-**Commands:** *Set darkness*, *Set player light* (on/off, radius, flashlight), *Set event light* (on with a radius and colour, off, or as its page says), *Set time of day*, *Advance time* (hours and minutes, also back), *Pause time*.
+**命令：***设置黑暗度*、*设置玩家光源*（开关、半径、手电筒）、*设置事件光源*（按半径和颜色打开、关闭，或按它的页设置）、*设置昼夜时间*、*推进时间*（小时和分钟，也可以回退）、*暂停时间*。
 
-**Drawing:** one rectangle on a canvas layer above the map and its characters (under pictures, weather and every window) that follows the camera, with a shader that multiplies the picture by the darkness and the tint and lights it up around each light (up to 48 at once). It works in map pixels, so it fits 320x240, 544x416 and 816x624 screens and the zoomed 16 px art of 32 and 48 px projects.
+**绘制：**在地图及其角色之上的一层画布图层上有一个矩形（在图片、天气和所有窗口之下），跟随摄像机，用一个着色器把画面乘以黑暗度和色调，并在每个光源周围提亮（最多同时 48 个）。它按地图像素工作，所以适配 320×240、544×416 和 816×624 的画面，也适配 32 像素与 48 像素工程的缩放 16 像素美术。
 
-**Saved with the game:** section `lighting` `{minutes, day, paused, darkness, player, events}`.
+**随存档保存：**`lighting` 段 `{minutes, day, paused, darkness, player, events}`。
 
-## Item crafting (`crafting`)
+## 物品制作（`crafting`）
 
-Make items, weapons and armour from other ones.
+用其他物品制作物品、武器和防具。
 
-**Recipes:** in the Database, an item, weapon or armour's *Custom fields* > *Can be crafted*: the ingredients (items, weapons or armour, each with an amount), how many one craft makes, a crafting category and *Listed only while switch is ON*. Ingredient references are checked and follow renames.
+**配方：**在数据库里，物品、武器或防具的 *自定义字段* > *可制作*：材料（物品、武器或防具，各带数量）、一次制作产出多少、制作分类，以及 *仅在开关为 ON 时列出*。材料引用会被校验，并跟随重命名。
 
-**Screen:** *Crafting* in the main menu, or *Open crafting* with all recipes or only some categories (a forge, a kitchen). The list shows each recipe and how many the party owns; on the right, every ingredient with have/need (red when short) and what one craft makes. Recipes the party cannot make now are greyed out. OK asks how many (up/down 1, left/right 10), OK again makes them with a sound (the setting, else the chest sound). The mouse works as on the other screens.
+**画面：**主菜单里的 *制作*，或 *打开制作* 并指定全部配方或只给某些分类（一个铁匠铺、一间厨房）。列表显示每个配方和队伍持有的数量；右侧列出每种材料的持有/需要（不足时标红）以及一次制作的产出。队伍现在做不了的配方会置灰。按确定询问数量（上下 1，左右 10），再按确定即制作并播放音效（按设置，否则用宝箱音效）。鼠标操作与其他画面一致。
 
-**Unknown recipes:** a recipe is known once the party has held every ingredient (equipment worn counts) or has made it before. Until then it is shown as `??????`, greyed out with its name, left out, or shown like the others (a setting). Ingredients never held show as `??????` too.
+**未知配方：**队伍曾经持有过全部材料（穿着的装备也算）或曾经制作过，该配方就算已知。在那之前，它显示为 `??????`、置灰但显示名称、不列出，或与其他配方一样显示（可设置）。从未持有过的材料也显示为 `??????`。
 
-**Settings:** the menu entry (on/off, label), unknown recipes, the sound, the most made at once.
+**设置：**菜单项（开关、标签）、未知配方、音效、一次最多制作数量。
 
-**Command:** *Open crafting* (categories, empty for all).
+**命令：***打开制作*（分类，留空表示全部）。
 
-**Saved with the game:** section `crafting` `{crafted: {"items:id": count}, seen: {"items:id": true}}`.
+**随存档保存：**`crafting` 段 `{crafted: {"items:id": count}, seen: {"items:id": true}}`。
