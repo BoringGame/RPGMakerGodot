@@ -542,9 +542,28 @@ static func _add_record(p: Dictionary, existing: Dictionary, label: String, fiel
 	var rec := {"id": id, "name": label.replace("_", " ").capitalize() if label == label.to_lower() else label,
 		"notes": "Imported from an RPG Maker folder (pack '%s')." % p.pack_id, "custom": {}}
 	rec.merge(fields)
-	p.tilesets.append({"record": rec, "warning": warning})
-	if warning != "":
-		p.warnings.append(RPGI18n.TF("Tileset '%s': %s.", [id, warning]))
+	# Warnings are built from English templates; translate once at the source so both the
+	# preview tooltip and the warnings list show the maker's language.
+	var warning_zh := _translate_warning(warning)
+	p.tilesets.append({"record": rec, "warning": warning_zh})
+	if warning_zh != "":
+		p.warnings.append(RPGI18n.TF("Tileset '%s': %s.", [id, warning_zh]))
+
+
+## Translates a tileset warning, which may be several templates joined by "; ".
+static func _translate_warning(warning: String) -> String:
+	if warning == "":
+		return ""
+	var parts := warning.split("; ")
+	var out := PackedStringArray()
+	for part in parts:
+		var p := part
+		if p.begins_with("autotile(s) not in Graphics/Autotiles: "):
+			var names := p.substr("autotile(s) not in Graphics/Autotiles: ".length())
+			out.append(RPGI18n.TF("autotile(s) not in Graphics/Autotiles: %s", [names]))
+		else:
+			out.append(RPGI18n.T(p))
+	return "; ".join(out)
 
 
 static func _id_from(label: String) -> String:
@@ -787,6 +806,23 @@ static func apply(p: Dictionary, files: Variant = null, tilesets: Variant = null
 
 
 ## One-paragraph report of an apply() result.
+## Translates a skipped-file reason for display. Reasons are stored as English in the plan;
+## a few are formatted templates, so match those before the plain-table fallback.
+static func display_reason(s: Dictionary) -> String:
+	var why := str(s.get("reason", ""))
+	if why.begins_with("same name as "):
+		return RPGI18n.T("same name as another file in the list")
+	if why.begins_with("not a ") and why.ends_with(" file"):
+		var what := why.substr(6, why.length() - 11)
+		var what_zh := what
+		if what == "PNG, BMP or JPG image":
+			what_zh = RPGI18n.T(what)
+		elif what.begins_with("sound (OGG, WAV, MP3"):
+			what_zh = RPGI18n.TF("sound (OGG, WAV, MP3%s)", [", MIDI" if "MIDI" in what else ""])
+		return RPGI18n.TF("not a %s file", [what_zh])
+	return RPGI18n.T(why)
+
+
 static func describe(p: Dictionary, r: Dictionary) -> String:
 	var lines := PackedStringArray()
 	lines.append(RPGI18n.TF("Copied %d file(s) into %s/.", [r.copied.size(), str(p.asset_root).path_join(str(p.pack_id)).trim_prefix("res://")]))
@@ -803,9 +839,7 @@ static func describe(p: Dictionary, r: Dictionary) -> String:
 		var counts := {}
 		var order := []
 		for s in p.skipped:
-			var why := str(s.reason)
-			if why.begins_with("same name as"):
-				why = "same name as another file in the list"
+			var why := display_reason(s)
 			if not counts.has(why):
 				counts[why] = 0
 				order.append(why)

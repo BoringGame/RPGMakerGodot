@@ -566,7 +566,7 @@ func _bank_picked(file: String) -> void:
 		dlg.queue_free()
 		var r := copy_bank_into_project(file)
 		if r.error != "":
-			_message("Sound bank", r.error)
+			_message(RPGI18n.T("Sound bank"), r.error)
 			return
 		ResourceFiles.rescan()
 		set_sound_bank(r.path))
@@ -696,7 +696,7 @@ func _confirm_delete(path: String) -> void:
 		return
 	var used := Deploy.where_used(data, path)
 	if not used.is_empty():
-		_message("Cannot delete %s" % path.get_file(), "%s is used by:\n  %s\n\nRemove those uses first." % [path.get_file(), "\n  ".join(PackedStringArray(used))])
+		_message(RPGI18n.TF("Cannot delete %s", [path.get_file()]), RPGI18n.TF("%s is used by:\n  %s\n\nRemove those uses first.", [path.get_file(), "\n  ".join(PackedStringArray(used))]))
 		return
 	var dlg := ConfirmationDialog.new()
 	dlg.title = RPGI18n.T("Delete file")
@@ -853,8 +853,8 @@ func open_rm_import(dir: String) -> ConfirmationDialog:
 	t.columns = 2
 	t.hide_root = true
 	t.column_titles_visible = true
-	t.set_column_title(0, "Will be imported (untick to leave out)")
-	t.set_column_title(1, "Into / note")
+	t.set_column_title(0, RPGI18n.T("Will be imported (untick to leave out)"))
+	t.set_column_title(1, RPGI18n.T("Into / note"))
 	t.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	t.custom_minimum_size = Vector2(600, 260)
 	v.add_child(t)
@@ -870,22 +870,22 @@ func open_rm_import(dir: String) -> ConfirmationDialog:
 		t.clear()
 		var root := t.create_item()
 		var ok := str(p.profile) != "" and RPGIds.is_valid(pack.text.strip_edges())
-		head.text = ("Found an RPG Maker %s folder: %s\n(%s)" % [RMImport._profile_name(str(p.profile)), str(p.base), ", ".join(PackedStringArray(p.evidence))]) if str(p.profile) != "" else RPGI18n.T("No RPG Maker folder layout found in %s.") % dir
+		head.text = (RPGI18n.TF("Found an RPG Maker %s folder: %s\n(%s)", [RMImport._profile_name(str(p.profile)), str(p.base), ", ".join(PackedStringArray(p.evidence))])) if str(p.profile) != "" else RPGI18n.TF("No RPG Maker folder layout found in %s.", [dir])
 		dlg.get_ok_button().disabled = not ok or p.files.is_empty()
-		var files_node := _check_item(t, root, "Files to copy (%d)" % p.files.size(), null)
+		var files_node := _check_item(t, root, RPGI18n.TF("Files to copy (%d)", [p.files.size()]), null)
 		var by_folder := {}
 		for f in p.files:
 			if not by_folder.has(f.folder):
 				by_folder[f.folder] = _check_item(t, files_node, str(f.folder), null)
 				by_folder[f.folder].collapsed = true
 			var it := _check_item(t, by_folder[f.folder], str(f.src).get_file(), str(f.dst))
-			it.set_text(1, ("replaces existing file (asks first)" if f.exists else str(f.dst).trim_prefix("res://")) + (" (%s -> PNG)" % str(f.src).get_extension().to_upper() if f.convert else ""))
+			it.set_text(1, (RPGI18n.T("replaces existing file (asks first)") if f.exists else str(f.dst).trim_prefix("res://")) + (RPGI18n.TF(" (%s -> PNG)", [str(f.src).get_extension().to_upper()]) if f.convert else ""))
 			if f.exists:
 				it.set_custom_color(1, Color(1, 0.7, 0.4))
 		for folder in by_folder:
 			by_folder[folder].set_text(1, "%d file(s)" % by_folder[folder].get_child_count())
-		var ts_node := _check_item(t, root, "Tileset records (%d)" % p.tilesets.size(), null)
-		ts_node.set_text(1, "added to database/tilesets.json")
+		var ts_node := _check_item(t, root, RPGI18n.TF("Tileset records (%d)", [p.tilesets.size()]), null)
+		ts_node.set_text(1, RPGI18n.T("added to database/tilesets.json"))
 		for ts in p.tilesets:
 			var rec: Dictionary = ts.record
 			var it := _check_item(t, ts_node, "%s (%s)" % [rec.name, rec.id], str(rec.id))
@@ -894,7 +894,7 @@ func open_rm_import(dir: String) -> ConfirmationDialog:
 			for k in sheets:
 				names.append(str(sheets[k]).get_file())
 			it.set_text(1, "%s: %s" % [RPGI18n.T(rec.profile), ", ".join(names)])
-			it.set_tooltip_text(1, str(ts.warning) if str(ts.warning) != "" else ", ".join(names))
+			it.set_tooltip_text(1, RPGI18n.T(str(ts.warning)) if str(ts.warning) != "" else ", ".join(names))
 		if not p.skipped.is_empty():
 			var sk := t.create_item(root)
 			sk.set_text(0, RPGI18n.TF("Skipped (%d)", [p.skipped.size()]))
@@ -902,9 +902,9 @@ func open_rm_import(dir: String) -> ConfirmationDialog:
 			for s in p.skipped:
 				var it := t.create_item(sk)
 				it.set_text(0, str(s.src).get_file())
-				it.set_text(1, str(s.reason))
+				it.set_text(1, RMImport.display_reason(s))
 				it.set_tooltip_text(0, str(s.src))
-				it.set_tooltip_text(1, str(s.reason))
+				it.set_tooltip_text(1, RMImport.display_reason(s))
 		warn.text = "\n".join(PackedStringArray(p.warnings)) + ("\n" if not p.warnings.is_empty() else "") + RPGI18n.T("These are your own RPG Maker files: check the RPG Maker EULA before you share a game that uses them.")
 	t.item_edited.connect(func():
 		var it := t.get_edited()
@@ -963,7 +963,7 @@ func _rm_import_apply(p: Dictionary, files: Array, ids: Array, overwrite: Array 
 	if not r.records_added.is_empty():
 		extensions_changed.emit()  # the main screen reloads the project, so the new tilesets appear
 	if r.conflicts.is_empty() or not overwrite.is_empty():
-		_message("RPG Maker import", RMImport.describe(p, r))
+		_message(RPGI18n.T("RPG Maker import"), RMImport.describe(p, r))
 		return
 	var names := PackedStringArray()
 	for c in r.conflicts:

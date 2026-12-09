@@ -2775,5 +2775,8 @@
 	"Found": "发现",
 	"To next level:": "距离下一级：",
 	"New skills": "新技能",
-	"+%d more": "另有 %d 件"
+	"+%d more": "另有 %d 件",
+	"Found an RPG Maker %s folder: %s\n(%s)": "找到 RPG Maker %s 文件夹：%s\n（%s）",
+	"added to database/tilesets.json": "已添加到 database/tilesets.json",
+	"%s is used by:\n  %s\n\nRemove those uses first.": "%s 被以下内容使用：\n  %s\n\n请先移除这些引用。"
 }
