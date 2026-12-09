@@ -322,6 +322,7 @@ static func fields_for(type: String, stats: Array = [], resources: Array = [], t
 			return [
 				_t("title", "Game title"),
 				_res("title_image", "title", "Title screen image").merged({"help": "Shown behind the title menu (Title folder). Empty: a gradient with the game title."}),
+				_b("draw_title", "Draw game title", true).merged({"help": "Draws the game's title text on the title screen. Leave it off if you want to use your own logo."}),
 				_t("currency", "Currency unit").merged({"help": "Shown after amounts of gold. While this is set, Terms > gold_unit is not used."}),
 				_i("starting_gold", "Starting gold", 0, 0, 9999999),
 				{"key": "starting_party", "kind": "list", "item_ref": "actor", "default": [], "label": "Starting party"},

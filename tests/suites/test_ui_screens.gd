@@ -74,6 +74,37 @@ func test_title_screen_input() -> void:
 	assert_eq(got, ["new_game"])
 
 
+## System > Draw game title: on, with and without a title image. The switch is set
+## explicitly so the test does not depend on which fields the sample data happens to have.
+func test_title_screen_draws_title_text() -> void:
+	sample_env()
+	env.rpg.data.system.draw_title = true
+	var title: Node = await open("title")
+	assert_true(title._name_label != null, "drawn without a title image")
+	assert_eq(title._name_label.text, str(env.rpg.data.system.title))
+
+
+func test_title_screen_draws_title_over_image() -> void:
+	sample_env()
+	env.rpg.data.system.draw_title = true
+	env.rpg.data.system.title_image = "res://tests/fixtures/title_texture.tres"
+	var title: Node = await open("title")
+	assert_true(title._name_label != null, "drawn over a title image")
+
+
+## Draw game title off: no title label, with or without a title image.
+func test_title_screen_skips_title_when_off() -> void:
+	sample_env()
+	env.rpg.data.system.draw_title = false
+	var title: Node = await open("title")
+	assert_true(title._name_label == null, "not drawn without an image")
+	env.rpg.ui.close_all()
+	await frames(2)
+	env.rpg.data.system.title_image = "res://tests/fixtures/title_texture.tres"
+	title = await open("title")
+	assert_true(title._name_label == null, "not drawn over an image")
+
+
 func test_title_options_inline() -> void:
 	backup(OPTIONS_FILE)
 	sample_env()

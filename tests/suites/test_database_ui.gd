@@ -1228,6 +1228,22 @@ func test_e32_currency_term_names_the_system_setting() -> void:
 	assert_true(str(cur.get("help", "")).contains("gold_unit"), "System's field says it wins")
 
 
+## System > Draw game title: a bool right after the title image, checked by default.
+func test_system_draw_title_field() -> void:
+	var fields := RPGRecordSchemas.fields_for("system")
+	var keys := fields.map(func(f): return str(f.key))
+	var i := keys.find("title_image")
+	assert_true(i >= 0, "the System tab has the title image")
+	if i < 0:
+		return
+	assert_true(i + 1 < keys.size() and keys[i + 1] == "draw_title", "draw_title follows the title image")
+	var f: Dictionary = fields[i + 1]
+	assert_eq(str(f.get("kind", "")), "bool")
+	assert_eq(f.get("default"), true)
+	assert_eq(str(f.get("label", "")), "Draw game title")
+	assert_true(str(f.get("help", "")).contains("own logo"), "the help explains the logo use")
+
+
 ## E33: title image and start facing in System; own saves are not "changed elsewhere"; the
 ## Pitch boxes are wide enough for their label.
 func test_e33_system_fields_and_own_saves() -> void:

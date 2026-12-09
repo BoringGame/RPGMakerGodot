@@ -3,6 +3,7 @@
 	"system": {
 		"currency": "金币",
 		"default_battle_scene": "res://addons/rpg/runtime/ui/battle/battle_scene.gd",
+		"draw_title": true,
 		"music": {
 			"battle": "battle",
 			"defeat": "",
@@ -20,7 +21,7 @@
 		},
 		"starting_party": ["hero"],
 		"title": "RPG KIT",
-		"title_image": "title",
+		"title_image": "",
 		"vehicles": {
 			"airship": {
 				"name": "飞艇"
