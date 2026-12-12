@@ -85,10 +85,10 @@ func _build() -> void:
 	commands.show_inactive_cursor = true
 	_refresh_commands()
 	var gw := make_window(Rect2(0, 190, 88, 50))
-	make_label(gw, Vector2(6, 4), term("time", "Time"), SMALL, system_colour())
-	time_label = make_label(gw, Vector2(6, 4), "", FONT, null, 76, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(gw, Vector2(6, 4), term("time", "Time"), RPGUIConfig.small_font_size, system_colour())
+	time_label = make_label(gw, Vector2(6, 4), "", RPGUIConfig.font_size, null, 76, HORIZONTAL_ALIGNMENT_RIGHT)
 	time_label.position.y = 15
-	gold_label = make_label(gw, Vector2(6, 30), "", FONT, null, 76, HORIZONTAL_ALIGNMENT_RIGHT)
+	gold_label = make_label(gw, Vector2(6, 30), "", RPGUIConfig.font_size, null, 76, HORIZONTAL_ALIGNMENT_RIGHT)
 	party_win = make_window(Rect2(90, 0, 230, 240))
 	party_cursor = _cursor_panel(party_win)
 	party_rows = Control.new()
@@ -206,17 +206,17 @@ func build_party_rows(parent: Control, width: float, row_h: float, face: float, 
 		make_face(row, Vector2(0, (row_h - face) / 2.0 - (2 if not compact else 0)), b.id, face)
 		var x := face + 6
 		var w := width - x
-		make_label(row, Vector2(x, 0), b.name, FONT, status_colour(b), w - 40)
-		make_label(row, Vector2(width - 40, 1), term("level", "Lv"), SMALL, system_colour())
-		make_label(row, Vector2(width - 26, 0), str(b.level), FONT, null, 24, HORIZONTAL_ALIGNMENT_RIGHT)
+		make_label(row, Vector2(x, 0), b.name, RPGUIConfig.font_size, status_colour(b), w - 40)
+		make_label(row, Vector2(width - 40, 1), term("level", "Lv"), RPGUIConfig.small_font_size, system_colour())
+		make_label(row, Vector2(width - 26, 0), str(b.level), RPGUIConfig.font_size, null, 24, HORIZONTAL_ALIGNMENT_RIGHT)
 		var ry := 13.0
 		if not compact:
 			var st := state_names(b)
 			var cls := str(record("classes", b.class_id).get("name", ""))
 			if st != "":
-				make_states(row, Vector2(x, 13), b, w, SMALL, colour(C_BAD))
+				make_states(row, Vector2(x, 13), b, w, RPGUIConfig.small_font_size, colour(C_BAD))
 			else:
-				make_label(row, Vector2(x, 13), cls, SMALL, Color(1, 1, 1, 0.75), w)
+				make_label(row, Vector2(x, 13), cls, RPGUIConfig.small_font_size, Color(1, 1, 1, 0.75), w)
 			ry = 27.0
 		var shown := 0
 		for res in resource_ids():
@@ -224,12 +224,12 @@ func build_party_rows(parent: Control, width: float, row_h: float, face: float, 
 				break
 			var m := max_res(b, res)
 			var v: int = b.get_resource(res)
-			make_label(row, Vector2(x, ry), res_label(res), SMALL, system_colour(), 22)
+			make_label(row, Vector2(x, ry), res_label(res), RPGUIConfig.small_font_size, system_colour(), 22)
 			make_gauge(row, Rect2(x + 22, ry + 6, w - 22 - 62, 4), float(v) / float(maxi(m, 1)), HP_COLOUR if shown == 0 else SP_COLOUR)
 			var vc := colour(0)
 			if shown == 0 and v * 4 <= m:
 				vc = colour(C_CRISIS) if v > 0 else colour(C_BAD)
-			make_label(row, Vector2(width - 60, ry - 1), "%d/%d" % [v, m], SMALL, vc, 60, HORIZONTAL_ALIGNMENT_RIGHT)
+			make_label(row, Vector2(width - 60, ry - 1), "%d/%d" % [v, m], RPGUIConfig.small_font_size, vc, 60, HORIZONTAL_ALIGNMENT_RIGHT)
 			ry += 13.0
 			shown += 1
 		y += row_h
@@ -477,7 +477,7 @@ func show_notice(text: String) -> void:
 	if notice != null and is_instance_valid(notice):
 		notice.queue_free()
 	notice = make_window(Rect2(20, 100, 280, 30))
-	make_label(notice, Vector2(8, 7), text, FONT, null, 264, HORIZONTAL_ALIGNMENT_CENTER)
+	make_label(notice, Vector2(8, 7), text, RPGUIConfig.font_size, null, 264, HORIZONTAL_ALIGNMENT_CENTER)
 	var t := notice.create_tween()
 	t.tween_interval(1.6)
 	t.tween_property(notice, "modulate:a", 0.0, 0.3)
@@ -551,11 +551,11 @@ func _new_view() -> Control:
 func open_items() -> void:
 	var v := _new_view()
 	var hw := make_window(Rect2(0, 0, W, 26), v)
-	help = make_label(hw, Vector2(8, 5), "", FONT, null, W - 16)
+	help = make_label(hw, Vector2(8, 5), "", RPGUIConfig.font_size, null, W - 16)
 	var tw := make_window(Rect2(0, 28, W, 24), v)
 	tab_labels = {
-		"items": make_label(tw, Vector2(0, 5), term("item", "Items"), FONT, null, W / 2.0, HORIZONTAL_ALIGNMENT_CENTER),
-		"key": make_label(tw, Vector2(W / 2.0, 5), term("key_items", "Key Items"), FONT, null, W / 2.0, HORIZONTAL_ALIGNMENT_CENTER),
+		"items": make_label(tw, Vector2(0, 5), term("item", "Items"), RPGUIConfig.font_size, null, W / 2.0, HORIZONTAL_ALIGNMENT_CENTER),
+		"key": make_label(tw, Vector2(W / 2.0, 5), term("key_items", "Key Items"), RPGUIConfig.font_size, null, W / 2.0, HORIZONTAL_ALIGNMENT_CENTER),
 	}
 	var lw := make_window(Rect2(0, 54, W, 186), v)
 	list = make_list(lw, Rect2(6, 8, W - 12, 170), 2)
@@ -813,7 +813,7 @@ func open_skills(b: Object) -> void:
 	skill_header.size = Vector2(W - 12, 38)
 	head.add_child(skill_header)
 	var hw := make_window(Rect2(0, 52, W, 26), v)
-	help = make_label(hw, Vector2(8, 5), "", FONT, null, W - 16)
+	help = make_label(hw, Vector2(8, 5), "", RPGUIConfig.font_size, null, W - 16)
 	var lw := make_window(Rect2(0, 80, W, 160), v)
 	list = make_list(lw, Rect2(6, 8, W - 12, 144), 2)
 	mode = "skills"
@@ -827,12 +827,12 @@ func _refresh_skill_header() -> void:
 		c.queue_free()
 	var b := skill_actor
 	make_face(skill_header, Vector2(0, 0), b.id, 38)
-	make_label(skill_header, Vector2(46, 0), b.name, FONT, status_colour(b))
-	make_label(skill_header, Vector2(46, 16), "%s %d" % [term("level", "Lv"), b.level], SMALL, system_colour())
+	make_label(skill_header, Vector2(46, 0), b.name, RPGUIConfig.font_size, status_colour(b))
+	make_label(skill_header, Vector2(46, 16), "%s %d" % [term("level", "Lv"), b.level], RPGUIConfig.small_font_size, system_colour())
 	var x := 140.0
 	for res in resource_ids().slice(0, 2):
-		make_label(skill_header, Vector2(x, 2), res_label(res), SMALL, system_colour())
-		make_label(skill_header, Vector2(x, 16), "%d/%d" % [b.get_resource(res), max_res(b, res)], FONT, null, 70, HORIZONTAL_ALIGNMENT_RIGHT)
+		make_label(skill_header, Vector2(x, 2), res_label(res), RPGUIConfig.small_font_size, system_colour())
+		make_label(skill_header, Vector2(x, 16), "%d/%d" % [b.get_resource(res), max_res(b, res)], RPGUIConfig.font_size, null, 70, HORIZONTAL_ALIGNMENT_RIGHT)
 		x += 80
 
 
@@ -863,7 +863,7 @@ func open_equip(b: Object) -> void:
 	equip_actor = b
 	var v := _new_view()
 	var hw := make_window(Rect2(0, 0, W, 26), v)
-	help = make_label(hw, Vector2(8, 5), "", FONT, null, W - 16)
+	help = make_label(hw, Vector2(8, 5), "", RPGUIConfig.font_size, null, W - 16)
 	var sw := make_window(Rect2(0, 28, 128, 114), v)
 	stat_box = Control.new()
 	stat_box.position = Vector2(6, 4)
@@ -982,7 +982,7 @@ func _refresh_equip_stats(preview_id: Variant = null) -> void:
 	for c in stat_box.get_children():
 		c.queue_free()
 	var b := equip_actor
-	make_label(stat_box, Vector2(0, 0), b.name, FONT, status_colour(b), 116)
+	make_label(stat_box, Vector2(0, 0), b.name, RPGUIConfig.font_size, status_colour(b), 116)
 	var after := {}
 	if preview_id != null:
 		var slot := current_slot()
@@ -999,8 +999,8 @@ func _refresh_equip_stats(preview_id: Variant = null) -> void:
 	for s in shown:
 		var sid := str(s.id)
 		var cur: Variant = rules().effective_stat(b, sid)
-		make_label(stat_box, Vector2(0, y), stat_label(sid), SMALL, system_colour(), 40)
-		make_label(stat_box, Vector2(36, y), str(cur), SMALL, null, 30, HORIZONTAL_ALIGNMENT_RIGHT)
+		make_label(stat_box, Vector2(0, y), stat_label(sid), RPGUIConfig.small_font_size, system_colour(), 40)
+		make_label(stat_box, Vector2(36, y), str(cur), RPGUIConfig.small_font_size, null, 30, HORIZONTAL_ALIGNMENT_RIGHT)
 		if after.has(sid):
 			var nv: Variant = after[sid]
 			var c := colour(0)
@@ -1008,8 +1008,8 @@ func _refresh_equip_stats(preview_id: Variant = null) -> void:
 				c = colour(C_GOOD)
 			elif nv < cur:
 				c = colour(C_BAD)
-			make_label(stat_box, Vector2(68, y), ">", SMALL, Color(1, 1, 1, 0.6))
-			make_label(stat_box, Vector2(78, y), str(nv), SMALL, c, 30, HORIZONTAL_ALIGNMENT_RIGHT)
+			make_label(stat_box, Vector2(68, y), ">", RPGUIConfig.small_font_size, Color(1, 1, 1, 0.6))
+			make_label(stat_box, Vector2(78, y), str(nv), RPGUIConfig.small_font_size, c, 30, HORIZONTAL_ALIGNMENT_RIGHT)
 		y += step
 
 
@@ -1118,46 +1118,46 @@ func open_status(i: int) -> void:
 	party_cursor.visible = false
 	var top := make_window(Rect2(0, 0, W, 66), v)
 	make_face(top, Vector2(8, 8), b.id, 48)
-	make_label(top, Vector2(64, 6), b.name, FONT, status_colour(b))
-	make_label(top, Vector2(64, 21), str(record("classes", b.class_id).get("name", "")), SMALL, Color(1, 1, 1, 0.8))
-	make_label(top, Vector2(64, 35), term("level", "Lv"), SMALL, system_colour())
-	make_label(top, Vector2(80, 34), str(b.level), FONT)
+	make_label(top, Vector2(64, 6), b.name, RPGUIConfig.font_size, status_colour(b))
+	make_label(top, Vector2(64, 21), str(record("classes", b.class_id).get("name", "")), RPGUIConfig.small_font_size, Color(1, 1, 1, 0.8))
+	make_label(top, Vector2(64, 35), term("level", "Lv"), RPGUIConfig.small_font_size, system_colour())
+	make_label(top, Vector2(80, 34), str(b.level), RPGUIConfig.font_size)
 	var st := state_names(b)
 	if st != "":
-		make_states(top, Vector2(64, 48), b, 108, SMALL, colour(C_BAD))
+		make_states(top, Vector2(64, 48), b, 108, RPGUIConfig.small_font_size, colour(C_BAD))
 	else:
-		make_label(top, Vector2(64, 48), term("status_normal", "Normal"), SMALL, colour(0))
+		make_label(top, Vector2(64, 48), term("status_normal", "Normal"), RPGUIConfig.small_font_size, colour(0))
 	var y := 8.0
 	var shown := 0
 	for res in resource_ids():
 		if shown >= 2:
 			break
 		var m := max_res(b, res)
-		make_label(top, Vector2(176, y), res_label(res), SMALL, system_colour())
-		make_label(top, Vector2(236, y - 1), "%d/%d" % [b.get_resource(res), m], FONT, null, 76, HORIZONTAL_ALIGNMENT_RIGHT)
+		make_label(top, Vector2(176, y), res_label(res), RPGUIConfig.small_font_size, system_colour())
+		make_label(top, Vector2(236, y - 1), "%d/%d" % [b.get_resource(res), m], RPGUIConfig.font_size, null, 76, HORIZONTAL_ALIGNMENT_RIGHT)
 		make_gauge(top, Rect2(176, y + 14, 136, 4), float(b.get_resource(res)) / float(maxi(m, 1)), HP_COLOUR if shown == 0 else SP_COLOUR)
 		y += 26
 		shown += 1
 	var sw := make_window(Rect2(0, 68, 150, 172), v)
 	var sy := 6.0
-	make_label(sw, Vector2(8, sy), term("parameters", "Parameters"), SMALL, system_colour())
+	make_label(sw, Vector2(8, sy), term("parameters", "Parameters"), RPGUIConfig.small_font_size, system_colour())
 	sy += 14
 	for s in rules().stats():
-		make_label(sw, Vector2(12, sy), T(str(s.get("label", s.id))), SMALL, null, 90)
-		make_label(sw, Vector2(96, sy), str(rules().effective_stat(b, str(s.id))), SMALL, null, 44, HORIZONTAL_ALIGNMENT_RIGHT)
+		make_label(sw, Vector2(12, sy), T(str(s.get("label", s.id))), RPGUIConfig.small_font_size, null, 90)
+		make_label(sw, Vector2(96, sy), str(rules().effective_stat(b, str(s.id))), RPGUIConfig.small_font_size, null, 44, HORIZONTAL_ALIGNMENT_RIGHT)
 		sy += 14
 	var ew := make_window(Rect2(152, 68, 168, 66), v)
 	var next_total: int = rules().exp_for_level(b.class_id, b.level + 1)
 	var at_max: bool = b.level >= rules().max_level(b)
-	make_label(ew, Vector2(8, 6), term("exp", "EXP"), SMALL, system_colour())
-	make_label(ew, Vector2(60, 5), str(b.exp), FONT, null, 100, HORIZONTAL_ALIGNMENT_RIGHT)
-	make_label(ew, Vector2(8, 22), term("next_level", "Next level"), SMALL, system_colour())
-	make_label(ew, Vector2(60, 21), "-" if at_max else str(maxi(0, next_total - b.exp)), FONT, null, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(ew, Vector2(8, 6), term("exp", "EXP"), RPGUIConfig.small_font_size, system_colour())
+	make_label(ew, Vector2(60, 5), str(b.exp), RPGUIConfig.font_size, null, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(ew, Vector2(8, 22), term("next_level", "Next level"), RPGUIConfig.small_font_size, system_colour())
+	make_label(ew, Vector2(60, 21), "-" if at_max else str(maxi(0, next_total - b.exp)), RPGUIConfig.font_size, null, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 	var prev_total: int = rules().exp_for_level(b.class_id, b.level)
 	var ratio := 1.0 if at_max else float(b.exp - prev_total) / float(maxi(1, next_total - prev_total))
 	make_gauge(ew, Rect2(8, 42, 152, 5), ratio, Color(0.7, 0.55, 1.0))
 	var qw := make_window(Rect2(152, 136, 168, 104), v)
-	make_label(qw, Vector2(8, 6), term("equipment", "Equipment"), SMALL, system_colour())
+	make_label(qw, Vector2(8, 6), term("equipment", "Equipment"), RPGUIConfig.small_font_size, system_colour())
 	var qy := 20.0
 	var slots := []
 	for e in record("types", "equip_slots").get("entries", []):
@@ -1167,22 +1167,22 @@ func open_status(i: int) -> void:
 			slots.append(str(s))
 	for s in slots:
 		var id := str(b.equips.get(s, ""))
-		make_label(qw, Vector2(8, qy), _slot_name(str(s)), SMALL, Color(1, 1, 1, 0.7), 56)
-		make_label(qw, Vector2(64, qy), str(record(_slot_kind(str(s)), id).get("name", "-")) if id != "" else "-", SMALL, null, 96)
+		make_label(qw, Vector2(8, qy), _slot_name(str(s)), RPGUIConfig.small_font_size, Color(1, 1, 1, 0.7), 56)
+		make_label(qw, Vector2(64, qy), str(record(_slot_kind(str(s)), id).get("name", "-")) if id != "" else "-", RPGUIConfig.small_font_size, null, 96)
 		qy += 14
 	if party().size() > 1:
-		make_label(v, Vector2(0, 226), "< >", SMALL, Color(1, 1, 1, 0.5), 150, HORIZONTAL_ALIGNMENT_CENTER)
+		make_label(v, Vector2(0, 226), "< >", RPGUIConfig.small_font_size, Color(1, 1, 1, 0.5), 150, HORIZONTAL_ALIGNMENT_CENTER)
 	# The actor's profile (Database > Actors > Description), shown over the lower windows with OK.
 	var desc := str(record("actors", b.id).get("description", "")).strip_edges()
 	profile_win = null
 	if desc != "":
 		profile_win = make_window(Rect2(0, 68, W, 172), v)
-		make_label(profile_win, Vector2(8, 6), term("profile", "Profile"), SMALL, system_colour())
-		var lab := make_label(profile_win, Vector2(8, 22), desc, SMALL, null, W - 16)
+		make_label(profile_win, Vector2(8, 6), term("profile", "Profile"), RPGUIConfig.small_font_size, system_colour())
+		var lab := make_label(profile_win, Vector2(8, 22), desc, RPGUIConfig.small_font_size, null, W - 16)
 		lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lab.size.y = 140
 		profile_win.visible = false
-		make_label(v, Vector2(170, 226), term("profile_ok", "OK: profile"), SMALL, Color(1, 1, 1, 0.5), 150, HORIZONTAL_ALIGNMENT_CENTER)
+		make_label(v, Vector2(170, 226), term("profile_ok", "OK: profile"), RPGUIConfig.small_font_size, Color(1, 1, 1, 0.5), 150, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## The status screen's profile window (null when the actor has no description).

@@ -51,7 +51,7 @@ func _build() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
 	var hw := make_window(Rect2(0, 0, W, 26))
-	help = make_label(hw, Vector2(8, 5), "", FONT, null, W - 16)
+	help = make_label(hw, Vector2(8, 5), "", RPGUIConfig.font_size, null, W - 16)
 	var lw := make_window(Rect2(0, 28, LIST_W, H - 28))
 	list = make_list(lw, Rect2(6, 7, LIST_W - 12, H - 42))
 	list.show_inactive_cursor = true
@@ -62,13 +62,13 @@ func _build() -> void:
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	iw.add_child(info)
 	var ow := make_window(Rect2(LIST_W + 2, 196, W - LIST_W - 2, 44))
-	owned_label = make_label(ow, Vector2(7, 6), "", SMALL, null, W - LIST_W - 16)
+	owned_label = make_label(ow, Vector2(7, 6), "", RPGUIConfig.small_font_size, null, W - LIST_W - 16)
 	owned_label.size.y = 32
 	owned_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	owned_label.clip_text = false
 	qty_win = make_window(Rect2(24, 96, 140, 48))
-	qty_name = make_label(qty_win, Vector2(8, 6), "", FONT, null, 124)
-	qty_value = make_label(qty_win, Vector2(8, 24), "", FONT, colour(4), 124, HORIZONTAL_ALIGNMENT_RIGHT)
+	qty_name = make_label(qty_win, Vector2(8, 6), "", RPGUIConfig.font_size, null, 124)
+	qty_value = make_label(qty_win, Vector2(8, 24), "", RPGUIConfig.font_size, colour(4), 124, HORIZONTAL_ALIGNMENT_RIGHT)
 	qty_win.visible = false
 	refresh(false)
 
@@ -114,7 +114,7 @@ func _show_current() -> void:
 	var p := plugin()
 	var r: Dictionary = p.recipe(d.kind, d.id)
 	help.text = RPGI18n.T("You don't know how to make this yet.") if not d.known else str(record(d.kind, d.id).get("description", ""))
-	make_label(info, Vector2(0, 0), RPGI18n.T("Ingredients"), SMALL, system_colour(), w)
+	make_label(info, Vector2(0, 0), RPGI18n.T("Ingredients"), RPGUIConfig.small_font_size, system_colour(), w)
 	var y := 13.0
 	for ing in r.get("ingredients", []):
 		var have: int = rpg.state.item_count(ing.id, ing.kind)
@@ -133,16 +133,16 @@ func _show_current() -> void:
 			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			info.add_child(tr)
 			x = 12.0
-		var nl := make_label(info, Vector2(x, y), str(rec.get("name", ing.id)) if ing_seen else MASK, SMALL, null, w - x - 34)
+		var nl := make_label(info, Vector2(x, y), str(rec.get("name", ing.id)) if ing_seen else MASK, RPGUIConfig.small_font_size, null, w - x - 34)
 		nl.name = "Ingredient_%s" % ing.id
-		var cl := make_label(info, Vector2(w - 34, y), "%d/%d" % [have, need], SMALL, colour(C_NORMAL) if have >= need else SHORT_COLOUR, 34, HORIZONTAL_ALIGNMENT_RIGHT)
+		var cl := make_label(info, Vector2(w - 34, y), "%d/%d" % [have, need], RPGUIConfig.small_font_size, colour(C_NORMAL) if have >= need else SHORT_COLOUR, 34, HORIZONTAL_ALIGNMENT_RIGHT)
 		cl.name = "Count_%s" % ing.id
 		y += 12.0
 		if y > info.size.y - 26:
 			break
 	var made_each := int(r.get("yield", 1))
 	var line := RPGI18n.TF("Makes %d", [made_each]) if d.masked else RPGI18n.TF("Makes %d %s", [made_each, _shown_name(d.kind, d.id)])
-	make_label(info, Vector2(0, info.size.y - 12), line, SMALL, Color(1, 1, 1, 0.7), w)
+	make_label(info, Vector2(0, info.size.y - 12), line, RPGUIConfig.small_font_size, Color(1, 1, 1, 0.7), w)
 	owned_label.text = RPGI18n.TF("Owned %d   Made %d", [rpg.state.item_count(d.id, d.kind), p.crafted_count(d.kind, d.id)])
 
 

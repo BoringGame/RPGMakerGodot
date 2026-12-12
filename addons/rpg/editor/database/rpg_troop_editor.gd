@@ -1,11 +1,11 @@
 @tool
 extends VBoxContainer
-## Enemy groups: a visual troop editor, like RPG Maker's. The battle screen is drawn as the
-## default battle scene draws it (addons/rpg/runtime/ui/battle/battle_scene.gd: 320x240, the
-## enemy field is the top 160 pixels, each enemy's battler is centred on its position and kept
-## above the party windows, hue applied). Click an enemy to select it, drag to move it (positions
-## snap to whole pixels), Delete removes it, arrow keys nudge it. "Add enemy" and "Auto-arrange"
-## work on the same members array as the list below, which stays in sync.
+## Enemy groups: a visual troop editor, like RPG Maker's. The battle screen uses the edited
+## project's viewport (display/window/size/viewport_width/height); the battle scene configured
+## for that project supplies the enemy-field height. Each enemy's battler is centred on its
+## stored position and kept above the party windows, with hue applied. Click to select, drag to
+## move (positions snap to whole pixels), Delete removes it, arrow keys nudge it. "Add enemy" and
+## "Auto-arrange" work on the same members array as the list below, which stays in sync.
 ##
 ## Used by RPGFormBuilder for the field kind "troop_members" (loaded by path, no class_name):
 ##   var te = load(".../rpg_troop_editor.gd").new()
@@ -16,13 +16,18 @@ signal value_changed(value: Variant)
 ## "Autoname" was pressed: the host sets the group's name (RPGFormBuilder sets the "name" field).
 signal autoname_requested(group_name: String)
 
-const BATTLE_W := 320
-const BATTLE_H := 240
-## battle_scene.gd FIELD_H: enemies stand above the party windows.
-const FIELD_H := 160
-const SCALE := 2
+## The troop canvas uses the edited project's viewport, not a shared 320x240 authoring space.
+## Preview scale keeps the editor canvas around 640 px wide on any project resolution.
+static var SCALE := 2.0
+const BASE_BATTLE_SCENE := "res://addons/rpg/runtime/ui/battle/battle_scene.gd"
+const DEFAULT_SPACING := 64.0
 ## Placeholder size when an enemy has no battler image (battle_scene.gd _silhouette).
 const SILHOUETTE := Vector2(40, 32)
+
+var battle_w := 320
+var battle_h := 240
+var field_h := 160
+var preview_scale := 2.0
 
 ## Backdrop shown behind the enemies (editor preview only, never saved). "" = the default
 ## gradient the battle scene uses when no backdrop is set. Kept while the editor runs.
@@ -51,6 +56,11 @@ func setup(p_field: Dictionary, p_data: RPGProjectData, p_registry: RPGCommandRe
 	data = p_data
 	registry = p_registry
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	battle_w = int(ProjectSettings.get_setting("display/window/size/viewport_width"))
+	battle_h = int(ProjectSettings.get_setting("display/window/size/viewport_height"))
+	field_h = int(_battle_constant(["HD_FIELD_H", "FIELD_H"]))
+	SCALE = 640.0 / float(battle_w)
+	preview_scale = SCALE
 	for c in get_children():
 		c.queue_free()
 	if preview_backdrop == null:
@@ -108,7 +118,7 @@ func setup(p_field: Dictionary, p_data: RPGProjectData, p_registry: RPGCommandRe
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	add_child(frame)
 	canvas = Control.new()
-	canvas.custom_minimum_size = Vector2(BATTLE_W * SCALE, BATTLE_H * SCALE)
+	canvas.custom_minimum_size = Vector2(battle_w * SCALE, battle_h * SCALE)
 	canvas.clip_contents = true
 	canvas.focus_mode = Control.FOCUS_ALL
 	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -183,22 +193,23 @@ func move_member(i: int, pos: Vector2) -> void:
 func add_enemy(enemy_id: String) -> void:
 	if enemy_id == "":
 		return
-	var m := {"enemy": enemy_id, "position": [BATTLE_W / 2, 120], "hidden": false}
+	var m := {"enemy": enemy_id, "position": [battle_w / 2, field_h / 2], "hidden": false}
 	members.append(m)
 	var i := members.size() - 1
 	var h := _sprite_size(i).y
-	var y := roundi(FIELD_H - 12 - h / 2.0)
+	var y := roundi(field_h - 12 - h / 2.0)
 	# First free spot from the centre outwards.
-	var x := BATTLE_W / 2
+	var spacing := _spacing()
+	var x := battle_w / 2
 	for step in range(0, 9):
-		var cand: int = BATTLE_W / 2 + (step + 1) / 2 * 48 * (1 if step % 2 == 1 else -1)
+		var cand: int = battle_w / 2 + roundi((step + 1) / 2.0 * spacing * 0.75) * (1 if step % 2 == 1 else -1)
 		var free := true
 		for j in members.size() - 1:
-			if absf(_center(j).x - cand) < 32.0:
+			if absf(_center(j).x - cand) < spacing * 0.5:
 				free = false
 				break
 		if free:
-			x = clampi(cand, 16, BATTLE_W - 16)
+			x = clampi(cand, spacing * 0.25, battle_w - spacing * 0.25)
 			break
 	m.position = [x, y]
 	selected = i
@@ -226,8 +237,8 @@ func auto_arrange() -> void:
 		var back := i >= front
 		var k := i - front if back else i
 		var count := n - front if back else front
-		var x := roundi(BATTLE_W * (k + 1) / float(count + 1))
-		var bottom := FIELD_H - 40 if back else FIELD_H - 12
+		var x := roundi(battle_w * (k + 1) / float(count + 1))
+		var bottom := field_h - 40 if back else field_h - 12
 		var y := roundi(bottom - _sprite_size(i).y / 2.0)
 		members[i]["position"] = [x, y]
 	_commit()
@@ -237,7 +248,7 @@ func auto_arrange() -> void:
 func member_rect(i: int) -> Rect2:
 	var s := _sprite_size(i)
 	var c := _center(i)
-	return Rect2(roundf(c.x - s.x / 2.0), roundf(minf(c.y - s.y / 2.0, FIELD_H - 4 - s.y)), s.x, s.y)
+	return Rect2(roundf(c.x - s.x / 2.0), roundf(minf(c.y - s.y / 2.0, field_h - 4 - s.y)), s.x, s.y)
 
 
 ## Index of the topmost enemy at a point in battle pixels, or -1.
@@ -271,9 +282,9 @@ func _place(i: int, pos: Vector2) -> bool:
 	if i < 0 or i >= members.size() or not (members[i] is Dictionary):
 		return false
 	var s := _sprite_size(i)
-	var x := clampi(roundi(pos.x), 0, BATTLE_W)
+	var x := clampi(roundi(pos.x), 0, battle_w)
 	# Below this the battle scene clamps the sprite anyway; keep the data where it is drawn.
-	var y := clampi(roundi(pos.y), 0, maxi(0, roundi(FIELD_H - 4 - s.y / 2.0)))
+	var y := clampi(roundi(pos.y), 0, maxi(0, roundi(field_h - 4 - s.y / 2.0)))
 	var old: Variant = members[i].get("position")
 	if old is Array and old.size() >= 2 and typeof(old[0]) in [TYPE_INT, TYPE_FLOAT] and typeof(old[1]) in [TYPE_INT, TYPE_FLOAT] and int(old[0]) == x and int(old[1]) == y:
 		return false
@@ -288,8 +299,10 @@ func _center(i: int) -> Vector2:
 	if p is Array and p.size() >= 2 and typeof(p[0]) in [TYPE_INT, TYPE_FLOAT] and typeof(p[1]) in [TYPE_INT, TYPE_FLOAT]:
 		c = Vector2(float(p[0]), float(p[1]))
 	if c == Vector2.ZERO:
-		# battle_scene.gd: no position = spread around the middle.
-		c = Vector2(BATTLE_W / 2.0 + (i - (members.size() - 1) / 2.0) * 64, 100)
+		# Battle scene: no position = spread around the middle.
+		var enemy_y: Variant = _battle_constant(["HD_ENEMY_Y"])
+		var y := float(enemy_y) if enemy_y != null else field_h * 0.625
+		c = Vector2(battle_w / 2.0 + (i - (members.size() - 1) / 2.0) * _spacing(), y)
 	return c
 
 
@@ -321,6 +334,33 @@ func _backdrop() -> Texture2D:
 	if not _tex_cache.has("bg:" + n):
 		_tex_cache["bg:" + n] = RPGResourcePicker.texture("backdrop", n)
 	return _tex_cache["bg:" + n]
+
+
+## Layout constants live in the battle scene that the project actually runs. The editor reads
+## them so the preview and the stored positions use the same resolution as that scene.
+func _battle_constant(names: Array) -> Variant:
+	var path := ""
+	if data != null:
+		path = str(data.system.get("default_battle_scene", ""))
+		if path == "":
+			path = data.scene_setting("battle", "")
+	var script: Script = load(BASE_BATTLE_SCENE) as Script
+	if path != "" and ResourceLoader.exists(path):
+		var configured: Script = load(path) as Script
+		if configured != null:
+			script = configured
+	if script == null:
+		return null
+	var constants := script.get_script_constant_map()
+	for name in names:
+		if constants.has(name):
+			return constants[name]
+	return null
+
+
+func _spacing() -> float:
+	var v: Variant = _battle_constant(["HD_ENEMY_SPACING"])
+	return float(v) if v != null else DEFAULT_SPACING
 
 
 static func _gradient(top: Color, bottom: Color, mid: Variant = null) -> GradientTexture2D:
@@ -356,24 +396,28 @@ func _update_info() -> void:
 			later = RPGI18n.TF(" (%d%% chance)", [int(clampf(float(m.appear_chance), 0.0, 100.0))])
 		_info.text = RPGI18n.TF("#%d %s at %d, %d%s. Drag to move, arrow keys nudge, Delete removes.", [selected + 1, str(_enemy(selected).get("name", m.get("enemy", "?") if m is Dictionary else "?")), int(c.x), int(c.y), later])
 	else:
-		_info.text = RPGI18n.T("Click an enemy to select it, drag to move it. Positions are the enemy's centre on the 320x240 battle screen.")
+		_info.text = RPGI18n.TF("Click an enemy to select it, drag to move it. Positions are the enemy's centre on the %dx%d battle screen.", [battle_w, battle_h])
 
 
 func _draw_canvas() -> void:
 	var font := canvas.get_theme_default_font()
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2(SCALE, SCALE))
-	canvas.draw_rect(Rect2(0, 0, BATTLE_W, BATTLE_H), Color.BLACK)
+	canvas.draw_rect(Rect2(0, 0, battle_w, battle_h), Color.BLACK)
 	var bg := _backdrop()
 	if bg != null:
-		var rect := Rect2(0, 0, BATTLE_W, BATTLE_H) if bg.get_height() > FIELD_H else Rect2(0, 0, BATTLE_W, FIELD_H)
+		var rect := Rect2(0, 0, battle_w, battle_h) if bg.get_height() > field_h else Rect2(0, 0, battle_w, field_h)
 		canvas.draw_texture_rect(bg, rect, false)
 	else:
-		canvas.draw_texture_rect(_sky, Rect2(0, 0, BATTLE_W, FIELD_H), false)
-		canvas.draw_texture_rect(_ground, Rect2(0, 96, BATTLE_W, FIELD_H - 96), false)
+		var ground_top: Variant = _battle_constant(["HD_GROUND_TOP"])
+		var top := float(ground_top) if ground_top != null else field_h * 0.6
+		canvas.draw_texture_rect(_sky, Rect2(0, 0, battle_w, field_h), false)
+		canvas.draw_texture_rect(_ground, Rect2(0, top, battle_w, field_h - top), false)
 	# Where the party windows go.
-	canvas.draw_rect(Rect2(0, FIELD_H, BATTLE_W, BATTLE_H - FIELD_H), Color(0.05, 0.07, 0.12, 0.85))
-	canvas.draw_rect(Rect2(0.5, FIELD_H + 0.5, 79, BATTLE_H - FIELD_H - 1), Color(1, 1, 1, 0.25), false, 1.0)
-	canvas.draw_rect(Rect2(80.5, FIELD_H + 0.5, 239, BATTLE_H - FIELD_H - 1), Color(1, 1, 1, 0.25), false, 1.0)
+	canvas.draw_rect(Rect2(0, field_h, battle_w, battle_h - field_h), Color(0.05, 0.07, 0.12, 0.85))
+	var cmd_w: Variant = _battle_constant(["HD_CMD_W"])
+	var cmd := float(cmd_w) if cmd_w != null else battle_w * 0.25
+	canvas.draw_rect(Rect2(0.5, field_h + 0.5, cmd - 1, battle_h - field_h - 1), Color(1, 1, 1, 0.25), false, 1.0)
+	canvas.draw_rect(Rect2(cmd + 0.5, field_h + 0.5, battle_w - cmd - 1, battle_h - field_h - 1), Color(1, 1, 1, 0.25), false, 1.0)
 	for i in members.size():
 		var r := member_rect(i)
 		var m: Variant = members[i]
@@ -406,7 +450,7 @@ func _draw_canvas() -> void:
 		var p := Vector2(r.position.x * SCALE + 2, (r.position.y + r.size.y) * SCALE + 13)
 		canvas.draw_string_outline(font, p, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(0, 0, 0, 0.8))
 		canvas.draw_string(font, p, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.9, 0.2) if i == selected else Color.WHITE)
-	canvas.draw_string(font, Vector2(8, FIELD_H * SCALE + 20), RPGI18n.T("Party windows"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.4))
+	canvas.draw_string(font, Vector2(8, field_h * SCALE + 20), RPGI18n.T("Party windows"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.4))
 
 
 func _canvas_input(ev: InputEvent) -> void:

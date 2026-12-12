@@ -6,6 +6,7 @@ extends Node2D
 ## If any step fails, the transfer returns an error and the previous map stays playable.
 
 const PLAYTEST_FILE := "user://rpg_playtest.json"
+const RPGUIConfig := preload("res://addons/rpg/runtime/ui/rpg_ui_config.gd")
 
 var rpg: Node
 var world: Node2D
@@ -562,7 +563,7 @@ func overlay_layer(space := "map") -> Node:
 			var c := Control.new()
 			c.name = "Root"
 			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			c.size = Vector2(320, 240)
+			c.size = Vector2(RPGUIConfig.area_width, RPGUIConfig.area_height)
 			hl.add_child(c)
 			_sync_hud(hl)
 			_overlays["hud_layer"] = hl
@@ -644,11 +645,12 @@ func _show_map_name(props: Dictionary) -> void:
 		return
 	var lab := Label.new()
 	lab.text = dn
-	lab.add_theme_font_size_override("font_size", 9)
+	lab.add_theme_font_size_override("font_size", RPGUIConfig.font_size)
 	var pc := PanelContainer.new()
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE  # a click there still reaches the map
 	pc.add_child(lab)
-	pc.position = Vector2(8, 8)
+	var margin := maxf(8.0, RPGUIConfig.area_width * 0.02)
+	pc.position = Vector2(margin, margin)
 	rpg.ui.root.add_child(pc)
 	var t := pc.create_tween()
 	t.tween_interval(2.0)
@@ -742,7 +744,7 @@ func apply_display(opts: Variant = null) -> void:
 		win.mode = Window.MODE_FULLSCREEN if want_full else Window.MODE_WINDOWED
 	var base := Vector2(win.content_scale_size)
 	if base.x <= 0 or base.y <= 0:
-		base = Vector2(ProjectSettings.get_setting("display/window/size/viewport_width", 320), ProjectSettings.get_setting("display/window/size/viewport_height", 240))
+		base = Vector2(RPGUIConfig.area_width, RPGUIConfig.area_height)
 	var small := win.size.x < base.x or win.size.y < base.y
 	var pixel := str(o.get("scale", "fit")) == "pixel" and not small
 	var stretch := Window.CONTENT_SCALE_STRETCH_INTEGER if pixel else Window.CONTENT_SCALE_STRETCH_FRACTIONAL

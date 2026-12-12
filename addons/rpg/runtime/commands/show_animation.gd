@@ -5,6 +5,7 @@ extends RPGCommand
 ## player as battle animations (RPGBattleEffects), drawn over the map at the character.
 
 const BUILTIN := ["hit", "slash", "fire", "ice", "thunder", "heal"]
+const RPGUIConfig := preload("res://addons/rpg/runtime/ui/rpg_ui_config.gd")
 
 
 static func descriptor() -> Dictionary:
@@ -56,7 +57,7 @@ static func _host(ctx: RPGContext) -> Control:
 		root.add_child(host)
 		root.move_child(host, 0)
 	if host.size == Vector2.ZERO:
-		host.size = root.size if root.size != Vector2.ZERO else Vector2(320, 240)
+		host.size = root.size if root.size != Vector2.ZERO else Vector2(RPGUIConfig.area_width, RPGUIConfig.area_height)
 	return host
 
 

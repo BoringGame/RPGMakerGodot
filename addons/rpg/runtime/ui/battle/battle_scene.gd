@@ -154,7 +154,7 @@ func _build() -> void:
 	popups.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	popups.z_index = 5
 	log_win = make_window(Rect2(0, 0, W, 24))
-	log_label = make_label(log_win, Vector2(8, 4), "", FONT, null, W - 16)
+	log_label = make_label(log_win, Vector2(8, 4), "", RPGUIConfig.font_size, null, W - 16)
 	log_win.visible = false
 	cmd_win = make_window(Rect2(0, FIELD_H, 80, 80))
 	cmd_list = make_list(cmd_win, Rect2(5, 8, 70, 4 * ROW))
@@ -517,14 +517,16 @@ static func side_enemy_position(c: Vector2) -> Vector2:
 ## The 2003 battle starts move the enemies (#39): a back attack mirrors them to the far side of
 ## the stage (they came from behind), a surround packs them around the middle (160 ± 16, as RPG
 ## Maker spaces them), a pincer mirrors every other one so the group splits half and half.
-static func condition_enemy_position(c: Vector2, index: int, advantage: String) -> Vector2:
+## `canvas_width` is the logical stage width: W for the default 320x240 UI, the viewport width
+## for the native HD battle scene (which passes it in).
+static func condition_enemy_position(c: Vector2, index: int, advantage: String, canvas_width := float(W)) -> Vector2:
 	match advantage:
 		"back_attack":
-			return Vector2(W - c.x, c.y)
+			return Vector2(canvas_width - c.x, c.y)
 		"surround":
-			return Vector2(W / 2.0 + (16.0 if index % 2 == 1 else -16.0), c.y)
+			return Vector2(canvas_width / 2.0 + (16.0 if index % 2 == 1 else -16.0), c.y)
 		"pincer":
-			return Vector2(W - c.x, c.y) if index % 2 == 0 else c
+			return Vector2(canvas_width - c.x, c.y) if index % 2 == 0 else c
 	return c
 
 
@@ -601,6 +603,12 @@ static func _side_span(heights: Array, feet: Array) -> float:
 ## Side view: the actor sprites, in party order. A party mixing sources (an MV sheet, a 2003
 ## BattleCharSet, a walk sprite) is evened out to the tallest figure's height, so nobody looks
 ## half-size next to the others; one source keeps its maker's own proportions.
+## Logical stage width handed to actor sprites; the HD battle scene overrides this with the
+## viewport width so MV-sized actor sheets keep their native scale.
+func stage_width() -> float:
+	return float(W)
+
+
 func _make_party() -> void:
 	_sync_actor_nodes()
 
@@ -622,7 +630,7 @@ func _sync_actor_nodes() -> void:
 		if not actor_nodes.has(b):
 			var fresh: Control = ActorSprite.new()
 			fresh.actor_id = b.id
-			fresh.setup(ActorSprite.resolve(actor_battle_look(b.id), prof), W)
+			fresh.setup(ActorSprite.resolve(actor_battle_look(b.id), prof), stage_width())
 			fresh.name = "Actor_%s" % b.id
 			field.add_child(fresh)
 			actor_nodes[b] = fresh
@@ -752,7 +760,7 @@ func _set_inputting(b: RPGBattler, step_back := true) -> void:
 
 
 ## Screen width each maker paints battlers for, by profile.
-const BATTLER_SCREEN := {"rm2k": 320.0, "xp": 640.0, "vx": 544.0, "mv": 816.0}
+const BATTLER_SCREEN := {"rm2k": 320.0, "xp": 640.0, "vx": 544.0, "mv": 816.0, "godot": 816.0}
 
 
 ## Scale for a battler image: the stage width over its pack's screen width (1.0 for 2k art).
@@ -802,7 +810,7 @@ func _refresh_status() -> void:
 		row.size = Vector2(228, 17)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		status_rows.add_child(row)
-		make_label(row, Vector2(0, 0), b.name, FONT, status_colour(b), STATUS_NAME_W - 2)
+		make_label(row, Vector2(0, 0), b.name, RPGUIConfig.font_size, status_colour(b), STATUS_NAME_W - 2)
 		if battle_system == "atb":
 			# The time gauge sits under the name, so the HP/SP columns keep their places.
 			_atb_fills[b] = make_gauge(row, Rect2(0, 13, STATUS_NAME_W - 6, 3), core.gauge(b), ATB_COLOUR)
@@ -812,17 +820,17 @@ func _refresh_status() -> void:
 			var m := max_res(b, res)
 			var v: int = b.get_resource(res)
 			var w: float = STATUS_RES_W[k]
-			make_label(row, Vector2(x, 1), res_label(res), SMALL, system_colour())
+			make_label(row, Vector2(x, 1), res_label(res), RPGUIConfig.small_font_size, system_colour())
 			var vc := colour(0)
 			if k == 0 and v * 4 <= m:
 				vc = colour(C_CRISIS) if v > 0 else colour(C_BAD)
-			make_label(row, Vector2(x + 12, 0), str(v) if k > 0 else "%d/%d" % [v, m], SMALL if k == 0 else FONT, vc, w - 14, HORIZONTAL_ALIGNMENT_RIGHT)
+			make_label(row, Vector2(x + 12, 0), str(v) if k > 0 else "%d/%d" % [v, m], RPGUIConfig.small_font_size if k == 0 else RPGUIConfig.font_size, vc, w - 14, HORIZONTAL_ALIGNMENT_RIGHT)
 			make_gauge(row, Rect2(x, 13, w - 4, 3), float(v) / float(maxi(m, 1)), HP_COLOUR if k == 0 else SP_COLOUR)
 			x += w + 4
 			k += 1
 		if not b.states.is_empty():
 			# Icons when there is room for them; a long name ("Knocked out") shrinks to fit.
-			make_states(row, Vector2(x, 2), b, STATUS_ROW_W - x, SMALL, colour(C_BAD))
+			make_states(row, Vector2(x, 2), b, STATUS_ROW_W - x, RPGUIConfig.small_font_size, colour(C_BAD))
 		y += 17
 	_refresh_actor_motions()
 	_refresh_order_strip()
@@ -859,7 +867,7 @@ func _refresh_order_strip() -> void:
 			tag.color = tag.color.lightened(0.25)
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_order_strip.add_child(tag)
-		make_label(tag, Vector2(2, -1), b.name, SMALL, Color.WHITE, w - 4)
+		make_label(tag, Vector2(2, -1), b.name, RPGUIConfig.small_font_size, Color.WHITE, w - 4)
 		_shown_count += 1
 		x += w + 3
 		if x + 34.0 > _order_strip.size.x:

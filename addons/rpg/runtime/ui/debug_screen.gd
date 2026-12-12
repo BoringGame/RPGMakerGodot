@@ -34,20 +34,20 @@ func _build() -> void:
 		items.append({"text": term("debug_" + p, PAGE_LABELS[p])})
 	page_list.set_items(items)
 	var tw := make_window(Rect2(0, 16 + PAGES.size() * ROW + 2, 80, 40))
-	make_label(tw, Vector2(6, 4), term("debug", "DEBUG"), FONT, colour(C_BAD))
-	make_label(tw, Vector2(6, 18), term("debug_playtest", "playtest"), SMALL, Color(1, 1, 1, 0.6))
+	make_label(tw, Vector2(6, 4), term("debug", "DEBUG"), RPGUIConfig.font_size, colour(C_BAD))
+	make_label(tw, Vector2(6, 18), term("debug_playtest", "playtest"), RPGUIConfig.small_font_size, Color(1, 1, 1, 0.6))
 	var lw := make_window(Rect2(82, 0, W - 82, 200))
 	list = make_list(lw, Rect2(4, 6, W - 82 - 8, 188))
 	list.font_size = 10
 	list.row_h = 13
 	list.active = false
-	info = make_label(lw, Vector2(8, 6), "", SMALL, null, W - 82 - 16)
+	info = make_label(lw, Vector2(8, 6), "", RPGUIConfig.small_font_size, null, W - 82 - 16)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.size.y = 188
 	info.clip_text = true
 	info.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	var hw := make_window(Rect2(0, 202, W, 38))
-	help = make_label(hw, Vector2(8, 4), "", SMALL, null, W - 16)
+	help = make_label(hw, Vector2(8, 4), "", RPGUIConfig.small_font_size, null, W - 16)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.size.y = 30
 	_show_page()

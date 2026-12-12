@@ -39,7 +39,7 @@ func _build() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
 	var hw := make_window(Rect2(0, 0, W, 26))
-	help = make_label(hw, Vector2(8, 5), "", FONT, null, W - 16)
+	help = make_label(hw, Vector2(8, 5), "", RPGUIConfig.font_size, null, W - 16)
 	slot_root = Control.new()
 	slot_root.position = Vector2(0, 28)
 	slot_root.size = Vector2(W, SLOT_H * VISIBLE)
@@ -124,12 +124,12 @@ func _slot_panel(slot: int, rect: Rect2) -> Panel:
 		cur.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		p.add_child(cur)
 	var is_auto: bool = rpg != null and rpg.saves.has_method("is_autosave_slot") and rpg.saves.is_autosave_slot(slot)
-	make_label(p, Vector2(8, 4), term("save_auto", "Auto") if is_auto else term("save_file", "File %02d") % slot, FONT, system_colour())
+	make_label(p, Vector2(8, 4), term("save_auto", "Auto") if is_auto else term("save_file", "File %02d") % slot, RPGUIConfig.font_size, system_colour())
 	if not info.get("exists", false):
-		make_label(p, Vector2(8, 26), term("save_empty", "Empty"), FONT, Color(1, 1, 1, 0.5))
+		make_label(p, Vector2(8, 26), term("save_empty", "Empty"), RPGUIConfig.font_size, Color(1, 1, 1, 0.5))
 		return p
 	if info.has("error"):
-		make_label(p, Vector2(8, 26), str(info.error), FONT, colour(C_BAD))
+		make_label(p, Vector2(8, 26), str(info.error), RPGUIConfig.font_size, colour(C_BAD))
 		return p
 	var members: Array = info.get("party", [])
 	var saved: Array = info.get("members", [])
@@ -143,15 +143,15 @@ func _slot_panel(slot: int, rect: Rect2) -> Panel:
 		leader = str(saved[0].name)
 	elif not members.is_empty():
 		leader = actor_name(str(members[0]))
-	make_label(p, Vector2(8, 22), leader, SMALL)
+	make_label(p, Vector2(8, 22), leader, RPGUIConfig.small_font_size)
 	var desc := str(info.get("header", {}).get("description", "")) if info.get("header") is Dictionary else ""
-	make_label(p, Vector2(8, 34), desc if desc != "" else str(info.get("map_name", "")), SMALL, null, 68)
-	make_label(p, Vector2(W - 112, 48), term("save_time", "Time %s") % format_time(float(info.get("play_time", 0))), SMALL, null, 104, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(p, Vector2(8, 34), desc if desc != "" else str(info.get("map_name", "")), RPGUIConfig.small_font_size, null, 68)
+	make_label(p, Vector2(W - 112, 48), term("save_time", "Time %s") % format_time(float(info.get("play_time", 0))), RPGUIConfig.small_font_size, null, 104, HORIZONTAL_ALIGNMENT_RIGHT)
 	# Local time (the file keeps UTC for sorting).
 	var ts := str(info.get("local_time", ""))
 	if ts == "":
 		ts = str(info.get("timestamp", "")).replace("T", " ").substr(0, 16)
-	make_label(p, Vector2(8, 48), ts, SMALL, Color(1, 1, 1, 0.75))
+	make_label(p, Vector2(8, 48), ts, RPGUIConfig.small_font_size, Color(1, 1, 1, 0.75))
 	return p
 
 

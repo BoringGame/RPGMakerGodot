@@ -7,6 +7,7 @@ const FakeDB := preload("res://tests/fixtures/rpg_fake_db.gd")
 const Env := preload("res://tests/rpg_test_env.gd")
 const ActorSprite := preload("res://addons/rpg/runtime/ui/battle/rpg_battle_actor_sprite.gd")
 const Scene := preload("res://addons/rpg/runtime/ui/battle/battle_scene.gd")
+const RPGUIConfig := preload("res://addons/rpg/runtime/ui/rpg_ui_config.gd")
 const ASSET_ROOT := "user://test_battle_styles_assets"
 
 var db

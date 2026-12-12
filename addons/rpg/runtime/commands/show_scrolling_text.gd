@@ -1,6 +1,8 @@
 @tool
 extends RPGCommand
 
+const RPGUIConfig := preload("res://addons/rpg/runtime/ui/rpg_ui_config.gd")
+
 
 static func descriptor() -> Dictionary:
 	return {
@@ -20,14 +22,15 @@ func summary(args: Dictionary) -> String:
 func run(ctx: RPGContext, args: Dictionary) -> RPGResult:
 	var bg := ColorRect.new()
 	bg.color = Color(0, 0, 0, 0.6)
-	bg.size = Vector2(320, 240)
+	bg.size = Vector2(RPGUIConfig.area_width, RPGUIConfig.area_height)
+	var margin := 16.0
 	var lab := RichTextLabel.new()
 	lab.bbcode_enabled = true
 	lab.fit_content = true
 	lab.scroll_active = false
-	lab.size = Vector2(300, 10)
-	lab.position = Vector2(10, 240)
-	lab.add_theme_font_size_override("normal_font_size", 9)
+	lab.size = Vector2(maxf(10.0, RPGUIConfig.area_width - margin * 2.0), 10)
+	lab.position = Vector2(margin, RPGUIConfig.area_height)
+	lab.add_theme_font_size_override("normal_font_size", RPGUIConfig.font_size)
 	var parsed := RPGText.expand(str(args.text), ctx.rpg, {"params": {"_event_map": ctx.map_id(), "_event_id": ctx.event_id()}})
 	lab.text = "[center]" + parsed.bbcode + "[/center]"
 	ctx.ui.root.add_child(bg)

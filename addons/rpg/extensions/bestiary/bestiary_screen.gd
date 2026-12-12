@@ -37,7 +37,7 @@ func _build() -> void:
 	_tab_row.size = Vector2(W - 110, 16)
 	_tab_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(_tab_row)
-	_completion = make_label(top, Vector2(W - 106, 4), "", SMALL, null, 100, HORIZONTAL_ALIGNMENT_RIGHT)
+	_completion = make_label(top, Vector2(W - 106, 4), "", RPGUIConfig.small_font_size, null, 100, HORIZONTAL_ALIGNMENT_RIGHT)
 	var lw := make_window(Rect2(0, TOP_H, LIST_W, H - TOP_H))
 	list = make_list(lw, Rect2(4, 6, LIST_W - 8, H - TOP_H - 12))
 	_detail = make_window(Rect2(LIST_W, TOP_H, W - LIST_W, H - TOP_H))
@@ -57,7 +57,7 @@ func _refresh_tabs() -> void:
 	var x := 0.0
 	for i in tabs.size():
 		var label := RPGI18n.T(str(tabs[i].label))
-		var w := _text_w(label, SMALL) + 10
+		var w := _text_w(label, RPGUIConfig.small_font_size) + 10
 		if x + w > _tab_row.size.x:
 			break
 		var bg := ColorRect.new()
@@ -66,7 +66,7 @@ func _refresh_tabs() -> void:
 		bg.color = Color(1, 1, 1, 0.18) if i == tab else Color(0, 0, 0, 0)
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_tab_row.add_child(bg)
-		make_label(_tab_row, Vector2(x + 5, 1), label, SMALL, colour(0) if i == tab else Color(1, 1, 1, 0.6))
+		make_label(_tab_row, Vector2(x + 5, 1), label, RPGUIConfig.small_font_size, colour(0) if i == tab else Color(1, 1, 1, 0.6))
 		_tab_rects.append(Rect2(_tab_row.position + Vector2(x, 0), Vector2(w, 15)))
 		x += w + 2
 	var c: Dictionary = plugin.completion(str(tabs[tab].id))
@@ -103,13 +103,13 @@ func _refresh_detail() -> void:
 		n.queue_free()
 	var id := current_id()
 	if id == "":
-		make_label(_detail, Vector2(8, 8), RPGI18n.T("No entries yet."), FONT, Color(1, 1, 1, 0.6), W - LIST_W - 16)
+		make_label(_detail, Vector2(8, 8), RPGI18n.T("No entries yet."), RPGUIConfig.font_size, Color(1, 1, 1, 0.6), W - LIST_W - 16)
 		return
 	var rec := record("enemies", id)
 	var dw: float = _detail.size.x
 	var num := ids.find(id) + 1
-	make_label(_detail, Vector2(8, 4), str(rec.get("name", id)) if plugin.reveals(id, "name") else MASK, FONT, null, dw - 60)
-	make_label(_detail, Vector2(dw - 52, 5), RPGI18n.TF("No.%03d", [num]), SMALL, system_colour(), 44, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(_detail, Vector2(8, 4), str(rec.get("name", id)) if plugin.reveals(id, "name") else MASK, RPGUIConfig.font_size, null, dw - 60)
+	make_label(_detail, Vector2(dw - 52, 5), RPGI18n.TF("No.%03d", [num]), RPGUIConfig.small_font_size, system_colour(), 44, HORIZONTAL_ALIGNMENT_RIGHT)
 	_picture(id, rec, Rect2(8, 20, 72, 64))
 	var b: Object = plugin.enemy_battler(id) if plugin.reveals(id, "stats") else null
 	# Stats beside the picture: the resources' maximums, then the stats, two columns.
@@ -130,17 +130,17 @@ func _refresh_detail() -> void:
 		var e: Array = entries[i]
 		var x := x0 + (i % 2) * cw
 		var y := 20.0 + (i / 2) * 11.0
-		make_label(_detail, Vector2(x, y), str(e[0]), SMALL, system_colour(), 34)
-		make_label(_detail, Vector2(x + 30, y), str(e[1]), SMALL, null, cw - 34, HORIZONTAL_ALIGNMENT_RIGHT)
+		make_label(_detail, Vector2(x, y), str(e[0]), RPGUIConfig.small_font_size, system_colour(), 34)
+		make_label(_detail, Vector2(x + 30, y), str(e[1]), RPGUIConfig.small_font_size, null, cw - 34, HORIZONTAL_ALIGNMENT_RIGHT)
 	if b == null:
-		make_label(_detail, Vector2(x0, 20), MASK, SMALL, Color(1, 1, 1, 0.5))
+		make_label(_detail, Vector2(x0, 20), MASK, RPGUIConfig.small_font_size, Color(1, 1, 1, 0.5))
 	var y2 := 88.0
 	var all: bool = plugin.reveals(id, "all")
-	make_label(_detail, Vector2(8, y2), term("exp", "EXP"), SMALL, system_colour())
-	make_label(_detail, Vector2(30, y2), str(int(rec.get("exp", 0))) if all else "?", SMALL, null, 34)
-	make_label(_detail, Vector2(70, y2), currency(), SMALL, system_colour())
-	make_label(_detail, Vector2(84, y2), str(int(rec.get("gold", 0))) if all else "?", SMALL, null, 40)
-	make_label(_detail, Vector2(dw - 80, y2), RPGI18n.TF("Defeated %d", [int(plugin.defeated_count(id))]), SMALL, Color(1, 1, 1, 0.75), 72, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(_detail, Vector2(8, y2), term("exp", "EXP"), RPGUIConfig.small_font_size, system_colour())
+	make_label(_detail, Vector2(30, y2), str(int(rec.get("exp", 0))) if all else "?", RPGUIConfig.small_font_size, null, 34)
+	make_label(_detail, Vector2(70, y2), currency(), RPGUIConfig.small_font_size, system_colour())
+	make_label(_detail, Vector2(84, y2), str(int(rec.get("gold", 0))) if all else "?", RPGUIConfig.small_font_size, null, 40)
+	make_label(_detail, Vector2(dw - 80, y2), RPGI18n.TF("Defeated %d", [int(plugin.defeated_count(id))]), RPGUIConfig.small_font_size, Color(1, 1, 1, 0.75), 72, HORIZONTAL_ALIGNMENT_RIGHT)
 	# Weaknesses and resistances (element rates).
 	y2 += 13
 	var weak := []
@@ -152,12 +152,12 @@ func _refresh_detail() -> void:
 	_element_row(Vector2(8, y2 + 13), RPGI18n.T("Resist"), resist, RESIST_COLOUR, all)
 	# Drops.
 	y2 += 28
-	make_label(_detail, Vector2(8, y2), RPGI18n.T("Drops"), SMALL, system_colour())
+	make_label(_detail, Vector2(8, y2), RPGI18n.T("Drops"), RPGUIConfig.small_font_size, system_colour())
 	var drops: Array = rec.get("drops", []) if all else []
 	if not all:
-		make_label(_detail, Vector2(44, y2), MASK, SMALL, Color(1, 1, 1, 0.5))
+		make_label(_detail, Vector2(44, y2), MASK, RPGUIConfig.small_font_size, Color(1, 1, 1, 0.5))
 	elif drops.is_empty():
-		make_label(_detail, Vector2(44, y2), "—", SMALL, Color(1, 1, 1, 0.5))
+		make_label(_detail, Vector2(44, y2), "—", RPGUIConfig.small_font_size, Color(1, 1, 1, 0.5))
 	for i in mini(drops.size(), 3):
 		var d: Dictionary = drops[i]
 		var kind := RPGGameState.kind_for(str(d.get("kind", "item")))
@@ -167,15 +167,15 @@ func _refresh_detail() -> void:
 		if ic != null:
 			_icon_rect(Vector2(xx, y2 + 1), ic)
 			xx += 13
-		make_label(_detail, Vector2(xx, y2), str(drec.get("name", d.get("id", ""))), SMALL, null, dw - xx - 44)
-		make_label(_detail, Vector2(dw - 40, y2), "%d%%" % int(d.get("chance", 100)), SMALL, Color(1, 1, 1, 0.7), 32, HORIZONTAL_ALIGNMENT_RIGHT)
+		make_label(_detail, Vector2(xx, y2), str(drec.get("name", d.get("id", ""))), RPGUIConfig.small_font_size, null, dw - xx - 44)
+		make_label(_detail, Vector2(dw - 40, y2), "%d%%" % int(d.get("chance", 100)), RPGUIConfig.small_font_size, Color(1, 1, 1, 0.7), 32, HORIZONTAL_ALIGNMENT_RIGHT)
 		y2 += 12
 	if drops.size() <= 1:
 		y2 += 12
 	# Lore.
 	var lore := str(plugin.custom(id, "lore", ""))
 	if lore != "" and all:
-		var l := make_label(_detail, Vector2(8, y2 + 2), RPGText.expand_plain(lore, plugin.rpg), SMALL, Color(1, 1, 1, 0.9))
+		var l := make_label(_detail, Vector2(8, y2 + 2), RPGText.expand_plain(lore, plugin.rpg), RPGUIConfig.small_font_size, Color(1, 1, 1, 0.9))
 		# Wrapping first: without it the label's minimum width is the whole line.
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.clip_text = true
@@ -183,13 +183,13 @@ func _refresh_detail() -> void:
 
 
 func _element_row(pos: Vector2, label: String, rates: Array, col: Color, known: bool) -> void:
-	make_label(_detail, pos, label, SMALL, system_colour())
+	make_label(_detail, pos, label, RPGUIConfig.small_font_size, system_colour())
 	var x := pos.x + 36
 	if not known:
-		make_label(_detail, Vector2(x, pos.y), MASK, SMALL, Color(1, 1, 1, 0.5))
+		make_label(_detail, Vector2(x, pos.y), MASK, RPGUIConfig.small_font_size, Color(1, 1, 1, 0.5))
 		return
 	if rates.is_empty():
-		make_label(_detail, Vector2(x, pos.y), "—", SMALL, Color(1, 1, 1, 0.5))
+		make_label(_detail, Vector2(x, pos.y), "—", RPGUIConfig.small_font_size, Color(1, 1, 1, 0.5))
 		return
 	for r in rates:
 		var ic := _element_icon(r)
@@ -197,8 +197,8 @@ func _element_row(pos: Vector2, label: String, rates: Array, col: Color, known: 
 			_icon_rect(Vector2(x, pos.y + 1), ic)
 			x += 13
 		var txt := "%s %d%%" % [str(r.name) if ic == null else "", roundi(float(r.rate) * 100.0)]
-		var w := _text_w(txt.strip_edges(), SMALL) + 6
-		make_label(_detail, Vector2(x, pos.y), txt.strip_edges(), SMALL, col)
+		var w := _text_w(txt.strip_edges(), RPGUIConfig.small_font_size) + 6
+		make_label(_detail, Vector2(x, pos.y), txt.strip_edges(), RPGUIConfig.small_font_size, col)
 		x += w
 		if x > _detail.size.x - 30:
 			break

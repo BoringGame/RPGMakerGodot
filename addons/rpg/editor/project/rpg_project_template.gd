@@ -13,7 +13,10 @@ const STYLES := {
 	"rm2k": {"name": "RPG Maker 2000 / 2003", "tile_size": 16, "screen": Vector2i(320, 240)},
 	"vx": {"name": "RPG Maker VX / VX Ace", "tile_size": 32, "screen": Vector2i(544, 416)},
 	"mv": {"name": "RPG Maker MV", "tile_size": 48, "screen": Vector2i(816, 624)},
+	"godot": {"name": "RPG Maker Godot", "tile_size": 48, "screen": Vector2i(1280, 720)},
 }
+## UI defaults baked into new godot-style projects; the native HD UI needs larger text and rows.
+const GODOT_UI_DEFAULTS := {"font_size": 26, "row": 44}
 
 
 ## Creates the project. Refuses (ERR_ALREADY_EXISTS) when `root`/project.json exists.
@@ -32,10 +35,23 @@ static func create(root := "res://rpg", game_name := "My Game", extensions_root 
 	var pid := RPGIds.slug(game_name)
 	if not RPGIds.is_valid(pid):
 		pid = "my_game"
+	# The godot style ships 1280x720-native UI scripts; other styles keep the default 320x240 UI.
+	var scenes := {}
+	if style == "godot":
+		scenes["title"] = "res://addons/rpg/runtime/ui/godot/title_screen.gd"
+		scenes["options"] = "res://addons/rpg/runtime/ui/godot/options_screen.gd"
+		scenes["game_over"] = "res://addons/rpg/runtime/ui/godot/game_over.gd"
+		scenes["debug"] = "res://addons/rpg/runtime/ui/godot/debug_screen.gd"
+		scenes["save"] = "res://addons/rpg/runtime/ui/godot/save_screen.gd"
+		scenes["shop"] = "res://addons/rpg/runtime/ui/godot/shop_screen.gd"
+		scenes["name_input"] = "res://addons/rpg/runtime/ui/godot/name_input.gd"
+		scenes["menu"] = "res://addons/rpg/runtime/ui/godot/main_menu.gd"
+		scenes["battle"] = "res://addons/rpg/runtime/ui/battle/godot_battle_scene.gd"
+		scenes["message_box"] = "res://addons/rpg/runtime/ui/godot/rpg_message_box.gd"
 	var files := {
 		"project.json": {"schema_version": 1, "project_id": pid, "name": game_name, "ui_locale": "zh_CN",
 			"extensions": ["project"], "disabled_extensions": [],
-			"rules": "classic", "scenes": {}, "sound_roles": {}, "custom_fields": {}},
+			"rules": "classic", "scenes": scenes, "sound_roles": {}, "custom_fields": {}},
 		"profile.json": {"schema_version": 1, "profile": style, "tile_size": STYLES[style].tile_size},
 		"state.json": {"schema_version": 1, "switches": [], "variables": []},
 		"common_events.json": {"schema_version": 1, "common_events": []},
@@ -59,6 +75,10 @@ static func create(root := "res://rpg", game_name := "My Game", extensions_root 
 	var sys: Dictionary = RPGJson.load_or(sys_path, {"schema_version": 1, "system": {}})
 	if sys.get("system") is Dictionary:
 		sys.system["title"] = game_name
+		if style == "godot":
+			sys.system["ui"] = GODOT_UI_DEFAULTS.duplicate()
+			# This overrides scenes.battle in the battle command, so point it at the HD scene too.
+			sys.system["default_battle_scene"] = "res://addons/rpg/runtime/ui/battle/godot_battle_scene.gd"
 		RPGJson.save_file(sys_path, sys)
 	if not FileAccess.file_exists(STARTER_CHIPSET):
 		out.messages.append(RPGI18n.T("The starter asset pack is not installed: import a ChipSet and set it in Database > Tilesets."))

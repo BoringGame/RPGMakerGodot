@@ -71,6 +71,48 @@ func test_generated_project_has_portable_paths_and_its_own_settings() -> void:
 	assert_eq(FileAccess.get_file_as_string("res://project.godot"), original, "current settings are untouched")
 
 
+func test_godot_style_matches_mv_profile_with_a_1280x720_screen() -> void:
+	assert_true(RPGProjectTemplate.STYLES.has("godot"), "godot is a project style")
+	var st: Dictionary = RPGProjectTemplate.STYLES["godot"]
+	assert_eq(st.screen, Vector2i(1280, 720), "godot screen")
+	assert_eq(st.tile_size, 48, "godot tile size")
+	var p := RPGProfile.load_profile("godot")
+	assert_true(p != null, "godot profile descriptor exists")
+	assert_eq(p.status, "supported")
+	assert_eq(p.tile_size, 48)
+	assert_eq(p.sheet("faceset").cell, [144, 144], "MV sheet sizes")
+	var result := NewProject.create(ROOT, "Godot Quest", "godot")
+	assert_eq(result.error, OK, str(result.messages))
+	var config := ConfigFile.new()
+	assert_eq(config.load(ROOT + "/project.godot"), OK)
+	assert_eq(config.get_value("display", "window/size/viewport_width"), 1280)
+	assert_eq(config.get_value("display", "window/size/viewport_height"), 720)
+	var data := RPGProjectData.open(ROOT + "/rpg")
+	assert_eq(data.profile.profile, "godot")
+	assert_eq(data.tile_size(), 48)
+	assert_eq(RPGIcons.default_sheet("godot"), RPGIcons.default_sheet("mv"), "same icon sheet as MV")
+	assert_eq(str(data.project.get("scenes", {}).get("title", "")), "res://addons/rpg/runtime/ui/godot/title_screen.gd", "godot uses the native HD title screen")
+	assert_eq(str(data.project.get("scenes", {}).get("options", "")), "res://addons/rpg/runtime/ui/godot/options_screen.gd", "godot uses the native HD options screen")
+	var hd_scenes := {
+		"title": "res://addons/rpg/runtime/ui/godot/title_screen.gd",
+		"options": "res://addons/rpg/runtime/ui/godot/options_screen.gd",
+		"game_over": "res://addons/rpg/runtime/ui/godot/game_over.gd",
+		"debug": "res://addons/rpg/runtime/ui/godot/debug_screen.gd",
+		"save": "res://addons/rpg/runtime/ui/godot/save_screen.gd",
+		"shop": "res://addons/rpg/runtime/ui/godot/shop_screen.gd",
+		"name_input": "res://addons/rpg/runtime/ui/godot/name_input.gd",
+		"menu": "res://addons/rpg/runtime/ui/godot/main_menu.gd",
+		"battle": "res://addons/rpg/runtime/ui/battle/godot_battle_scene.gd",
+		"message_box": "res://addons/rpg/runtime/ui/godot/rpg_message_box.gd",
+	}
+	for key in hd_scenes:
+		assert_eq(str(data.project.get("scenes", {}).get(key, "")), hd_scenes[key], "godot uses the native HD %s screen" % key)
+	var ui: Dictionary = data.system.get("ui", {})
+	assert_eq(ui.get("font_size"), 26, "godot default font size")
+	assert_eq(ui.get("row"), 44, "godot default row height")
+	assert_eq(str(data.system.get("default_battle_scene", "")), "res://addons/rpg/runtime/ui/battle/godot_battle_scene.gd", "godot default battle scene is the HD one (it overrides scenes.battle)")
+
+
 func test_nonempty_destinations_and_invalid_inputs_are_refused() -> void:
 	assert_true(NewProject.destination_error(ROOT, "  ") != "")
 	assert_true(NewProject.destination_error("", "Quest") != "")

@@ -40,11 +40,11 @@ func _build() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
 	var top := make_window(Rect2(0, 0, W, LIST_Y))
-	help = make_label(top, Vector2(8, 3), "", FONT, null, W - 16)
+	help = make_label(top, Vector2(8, 3), "", RPGUIConfig.font_size, null, W - 16)
 	for i in 2:
 		var p := make_window(Rect2(i * W / 2.0, LIST_Y, W / 2.0, LIST_H))
 		_cols.append(p)
-		var title := make_label(p, Vector2(8, 3), "", SMALL, system_colour(), W / 2.0 - 16)
+		var title := make_label(p, Vector2(8, 3), "", RPGUIConfig.small_font_size, system_colour(), W / 2.0 - 16)
 		title.name = "Title"
 		var r := Control.new()
 		r.position = Vector2(4, 14)
@@ -129,14 +129,14 @@ func _make_row(parent: Control, pos: Vector2, id: String, c: int, i: int) -> voi
 		r.add_child(hl)
 	if id == "":
 		var txt := "— %s —" % (term("empty", "empty") if c == 0 else term("to_reserve", "to reserve"))
-		make_label(r, Vector2(30, 8), txt, SMALL, Color(1, 1, 1, 0.45), r.size.x - 34)
+		make_label(r, Vector2(30, 8), txt, RPGUIConfig.small_font_size, Color(1, 1, 1, 0.45), r.size.x - 34)
 		return
 	var b: Variant = plugin.rpg.state.actor(id)
 	make_face(r, Vector2(2, 3), id, 24)
 	var nm := actor_name(id)
-	make_label(r, Vector2(30, 1), nm, FONT, status_colour(b) if b is Object else null, r.size.x - 56)
+	make_label(r, Vector2(30, 1), nm, RPGUIConfig.font_size, status_colour(b) if b is Object else null, r.size.x - 56)
 	if b is Object:
-		make_label(r, Vector2(30, 15), "%s %d" % [term("level", "Lv"), int(b.level)], SMALL, system_colour(), 40)
+		make_label(r, Vector2(30, 15), "%s %d" % [term("level", "Lv"), int(b.level)], RPGUIConfig.small_font_size, system_colour(), 40)
 		var m := max_res(b, life_res())
 		make_gauge(r, Rect2(70, 20, r.size.x - 100, 3), float(b.get_resource(life_res())) / float(maxi(m, 1)), Color(1.0, 0.62, 0.25))
 	var x := r.size.x - 15
@@ -154,7 +154,7 @@ func _make_row(parent: Control, pos: Vector2, id: String, c: int, i: int) -> voi
 			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			r.add_child(tr)
 		else:
-			make_label(r, Vector2(x, 1), "*" if mark[0] == "required_icon" else "#", SMALL, Color(1, 0.9, 0.4))
+			make_label(r, Vector2(x, 1), "*" if mark[0] == "required_icon" else "#", RPGUIConfig.small_font_size, Color(1, 0.9, 0.4))
 		x -= 13
 
 
@@ -191,11 +191,11 @@ func _refresh_detail() -> void:
 		return
 	var b: Variant = plugin.rpg.state.actor(id)
 	make_face(_detail, Vector2(8, 10), id, 48)
-	make_label(_detail, Vector2(64, 6), actor_name(id), FONT, null, 120)
+	make_label(_detail, Vector2(64, 6), actor_name(id), RPGUIConfig.font_size, null, 120)
 	if not (b is Object):
 		return
-	make_label(_detail, Vector2(190, 7), "%s %d" % [term("level", "Lv"), int(b.level)], FONT, null, 60)
-	make_label(_detail, Vector2(64, 20), str(record("classes", str(b.class_id)).get("name", "")), SMALL, Color(1, 1, 1, 0.75), 120)
+	make_label(_detail, Vector2(190, 7), "%s %d" % [term("level", "Lv"), int(b.level)], RPGUIConfig.font_size, null, 60)
+	make_label(_detail, Vector2(64, 20), str(record("classes", str(b.class_id)).get("name", "")), RPGUIConfig.small_font_size, Color(1, 1, 1, 0.75), 120)
 	var y := 34.0
 	var shown := 0
 	for res in resource_ids():
@@ -203,9 +203,9 @@ func _refresh_detail() -> void:
 			break
 		var m := max_res(b, res)
 		var v: int = b.get_resource(res)
-		make_label(_detail, Vector2(64, y), res_label(res), SMALL, system_colour(), 22)
+		make_label(_detail, Vector2(64, y), res_label(res), RPGUIConfig.small_font_size, system_colour(), 22)
 		make_gauge(_detail, Rect2(86, y + 6, 120, 4), float(v) / float(maxi(m, 1)), Color(1.0, 0.62, 0.25) if shown == 0 else Color(0.38, 0.68, 1.0))
-		make_label(_detail, Vector2(210, y - 1), "%d/%d" % [v, m], SMALL, null, 60, HORIZONTAL_ALIGNMENT_RIGHT)
+		make_label(_detail, Vector2(210, y - 1), "%d/%d" % [v, m], RPGUIConfig.small_font_size, null, 60, HORIZONTAL_ALIGNMENT_RIGHT)
 		y += 13
 		shown += 1
 	var notes := []
@@ -214,9 +214,9 @@ func _refresh_detail() -> void:
 	if plugin.is_locked(id):
 		notes.append(term("locked", "Locked"))
 	if not notes.is_empty():
-		make_label(_detail, Vector2(8, 62), ", ".join(PackedStringArray(notes)), SMALL, Color(1, 0.9, 0.4), 120)
+		make_label(_detail, Vector2(8, 62), ", ".join(PackedStringArray(notes)), RPGUIConfig.small_font_size, Color(1, 0.9, 0.4), 120)
 	if not b.states.is_empty():
-		make_states(_detail, Vector2(64, y + 1), b, W - 72, SMALL, colour(C_BAD))
+		make_states(_detail, Vector2(64, y + 1), b, W - 72, RPGUIConfig.small_font_size, colour(C_BAD))
 
 
 func _refresh_help() -> void:

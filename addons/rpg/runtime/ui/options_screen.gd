@@ -119,7 +119,7 @@ func _build() -> void:
 	var shown := mini(rows.size(), MAX_VISIBLE_ROWS)
 	var top := 12 if shown <= ROWS.size() else 4
 	var head := make_window(Rect2(40, top, 240, 26))
-	make_label(head, Vector2(0, 5), term("options", "Options"), FONT, system_colour(), 240, HORIZONTAL_ALIGNMENT_CENTER)
+	make_label(head, Vector2(0, 5), term("options", "Options"), RPGUIConfig.font_size, system_colour(), 240, HORIZONTAL_ALIGNMENT_CENTER)
 	var win := make_window(Rect2(40, top + 28, 240, 16 + shown * ROW))
 	list = make_list(win, Rect2(8, 8, 224, shown * ROW))
 	_row_y = 8
@@ -127,7 +127,7 @@ func _build() -> void:
 		var g := make_gauge(win, Rect2(104, 8 + i * ROW + 4, 72, 6), 1.0, Color(0.45, 0.8, 1.0) if i == 0 else Color(0.55, 1.0, 0.6))
 		gauges[ROWS[i]] = g
 	var hw := make_window(Rect2(40, top + 30 + 16 + shown * ROW, 240, 40))
-	help = make_label(hw, Vector2(8, 6), "", SMALL, null, 224)
+	help = make_label(hw, Vector2(8, 6), "", RPGUIConfig.small_font_size, null, 224)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.size.y = 28
 	_refresh()

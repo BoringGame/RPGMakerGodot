@@ -44,7 +44,7 @@ func _build() -> void:
 	var tw := make_window(Rect2(0, 0, W, 24))
 	for i in TABS.size():
 		var key: String = TABS[i]
-		tab_labels[key] = make_label(tw, Vector2(i * W / 3.0, 5), "", FONT, null, W / 3.0, HORIZONTAL_ALIGNMENT_CENTER)
+		tab_labels[key] = make_label(tw, Vector2(i * W / 3.0, 5), "", RPGUIConfig.font_size, null, W / 3.0, HORIZONTAL_ALIGNMENT_CENTER)
 	var lw := make_window(Rect2(0, 26, LIST_W, H - 26))
 	list = make_list(lw, Rect2(5, 6, LIST_W - 10, H - 38))
 	list.font_size = 10
@@ -92,7 +92,7 @@ func show_detail() -> void:
 	var qid := current_quest()
 	var w := detail.size.x
 	if qid == "":
-		var none := make_label(detail, Vector2(0, 2), RPGI18n.TF("No %s quests.", [RPGI18n.T(str(TAB_LABELS[tab]))]), FONT, Color(1, 1, 1, 0.6), w)
+		var none := make_label(detail, Vector2(0, 2), RPGI18n.TF("No %s quests.", [RPGI18n.T(str(TAB_LABELS[tab]))]), RPGUIConfig.font_size, Color(1, 1, 1, 0.6), w)
 		none.name = "Empty"
 		return
 	var rec: Dictionary = p.quest(qid)
@@ -108,7 +108,7 @@ func show_detail() -> void:
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		detail.add_child(tr)
 		x = 15.0
-	var title := make_label(detail, Vector2(x, 0), p.quest_name(qid), FONT, colour(4) if qid == p.tracked() and tab == "active" else null, w - x)
+	var title := make_label(detail, Vector2(x, 0), p.quest_name(qid), RPGUIConfig.font_size, colour(4) if qid == p.tracked() and tab == "active" else null, w - x)
 	title.name = "Title"
 	var info := PackedStringArray()
 	for k in ["category", "giver", "location"]:
@@ -117,7 +117,7 @@ func show_detail() -> void:
 			info.append(v)
 	var y := 16.0
 	if not info.is_empty():
-		make_label(detail, Vector2(0, y), " · ".join(info), SMALL, system_colour(), w)
+		make_label(detail, Vector2(0, y), " · ".join(info), RPGUIConfig.small_font_size, system_colour(), w)
 		y += 12.0
 	var text := RPGText.expand_plain(str(rec.get("description", "")), rpg).strip_edges()
 	if text != "":
@@ -128,7 +128,7 @@ func show_detail() -> void:
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc.position = Vector2(0, y)
 		desc.size = Vector2(w, 10)
-		desc.add_theme_font_size_override("font_size", SMALL)
+		desc.add_theme_font_size_override("font_size", RPGUIConfig.small_font_size)
 		desc.add_theme_constant_override("line_spacing", 0)
 		desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		desc.max_lines_visible = 6
@@ -141,13 +141,13 @@ func show_detail() -> void:
 		if o.state != "hidden":
 			shown.append(o)
 	if not shown.is_empty():
-		make_label(detail, Vector2(0, y), RPGI18n.T("Objectives"), SMALL, system_colour(), w)
+		make_label(detail, Vector2(0, y), RPGI18n.T("Objectives"), RPGUIConfig.small_font_size, system_colour(), w)
 		y += 12.0
 	var rewards := RPGText.expand_plain(str(rec.get("rewards", "")), rpg).strip_edges()
 	var bottom := detail.size.y - (24.0 if rewards != "" else 12.0)
 	for o in shown:
 		if y + 11.0 > bottom:
-			make_label(detail, Vector2(12, y), "...", SMALL, null, w - 12)
+			make_label(detail, Vector2(12, y), "...", RPGUIConfig.small_font_size, null, w - 12)
 			break
 		var m: Control = MARK.new()
 		m.name = "Mark_%s" % o.id
@@ -155,16 +155,16 @@ func show_detail() -> void:
 		m.position = Vector2(1, y + 2)
 		m.size = Vector2(7, 7)
 		detail.add_child(m)
-		var ol := make_label(detail, Vector2(12, y), str(o.text), SMALL, Color(1, 1, 1, 0.55) if o.state == "completed" else null, w - 12)
+		var ol := make_label(detail, Vector2(12, y), str(o.text), RPGUIConfig.small_font_size, Color(1, 1, 1, 0.55) if o.state == "completed" else null, w - 12)
 		ol.name = "Objective_%s" % o.id
 		y += 11.0
 	if rewards != "":
-		make_label(detail, Vector2(0, detail.size.y - 24), RPGI18n.TF("Rewards: %s", [rewards.replace("\n", ", ")]), SMALL, system_colour(), w).name = "Rewards"
+		make_label(detail, Vector2(0, detail.size.y - 24), RPGI18n.TF("Rewards: %s", [rewards.replace("\n", ", ")]), RPGUIConfig.small_font_size, system_colour(), w).name = "Rewards"
 	var hint := ""
 	if tab == "active":
 		hint = RPGI18n.T("Tracking  (OK: stop)") if qid == p.tracked() else RPGI18n.T("OK: track this quest")
 	if hint != "":
-		var hl := make_label(detail, Vector2(0, detail.size.y - 12), hint, SMALL, Color(1, 1, 1, 0.55), w, HORIZONTAL_ALIGNMENT_RIGHT)
+		var hl := make_label(detail, Vector2(0, detail.size.y - 12), hint, RPGUIConfig.small_font_size, Color(1, 1, 1, 0.55), w, HORIZONTAL_ALIGNMENT_RIGHT)
 		hl.name = "Hint"
 
 

@@ -80,9 +80,9 @@ func _show_results() -> void:
 	pages_shown.append("results")
 	var root := _new_page()
 	var top := make_window(Rect2(0, 0, W, 24), root)
-	make_label(top, Vector2(8, 4), str(plugin.setting("title", "胜利！")), FONT, TAG_COLOUR, W - 16, HORIZONTAL_ALIGNMENT_CENTER)
+	make_label(top, Vector2(8, 4), str(plugin.setting("title", "胜利！")), RPGUIConfig.font_size, TAG_COLOUR, W - 16, HORIZONTAL_ALIGNMENT_CENTER)
 	var gained := int(info.get("exp", 0))
-	make_label(top, Vector2(W - 112, 5), "+%d %s" % [gained, term("exp", "EXP")], SMALL, EXP_COLOUR, 104, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(top, Vector2(W - 112, 5), "+%d %s" % [gained, term("exp", "EXP")], RPGUIConfig.small_font_size, EXP_COLOUR, 104, HORIZONTAL_ALIGNMENT_RIGHT)
 	var actors: Array = info.get("actors", [])
 	var aw := make_window(Rect2(0, 24, W, 152), root)
 	rows.clear()
@@ -94,14 +94,14 @@ func _show_results() -> void:
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		aw.add_child(row)
 		make_face(row, Vector2(0, 1), str(a.id), 32)
-		make_label(row, Vector2(38, 0), str(a.name), FONT, null, 100)
-		make_label(row, Vector2(142, 2), term("level", "Lv"), SMALL, system_colour())
-		var lv := make_label(row, Vector2(156, 0), str(a.old_level), FONT, null, 22, HORIZONTAL_ALIGNMENT_RIGHT)
-		var tag := make_label(row, Vector2(184, 0), str(plugin.setting("level_up_text", "升级！")), FONT, TAG_COLOUR, 120)
+		make_label(row, Vector2(38, 0), str(a.name), RPGUIConfig.font_size, null, 100)
+		make_label(row, Vector2(142, 2), term("level", "Lv"), RPGUIConfig.small_font_size, system_colour())
+		var lv := make_label(row, Vector2(156, 0), str(a.old_level), RPGUIConfig.font_size, null, 22, HORIZONTAL_ALIGNMENT_RIGHT)
+		var tag := make_label(row, Vector2(184, 0), str(plugin.setting("level_up_text", "升级！")), RPGUIConfig.font_size, TAG_COLOUR, 120)
 		tag.visible = false
 		var bar := make_gauge(row, Rect2(38, 17, 200, 6), 0.0, EXP_COLOUR)
-		make_label(row, Vector2(244, 12), "+%d" % (int(a.new_exp) - int(a.old_exp)), SMALL, EXP_COLOUR, 52, HORIZONTAL_ALIGNMENT_RIGHT)
-		var next := make_label(row, Vector2(38, 23), "", SMALL, Color(1, 1, 1, 0.75), 200)
+		make_label(row, Vector2(244, 12), "+%d" % (int(a.new_exp) - int(a.old_exp)), RPGUIConfig.small_font_size, EXP_COLOUR, 52, HORIZONTAL_ALIGNMENT_RIGHT)
+		var next := make_label(row, Vector2(38, 23), "", RPGUIConfig.small_font_size, Color(1, 1, 1, 0.75), 200)
 		rows.append({"data": a, "bar": bar, "level_label": lv, "tag": tag, "next_label": next, "shown_level": int(a.old_level), "sounded": false})
 	var bw := make_window(Rect2(0, 176, W, 64), root)
 	var coin: Texture2D = _icon("coin_gold")
@@ -109,14 +109,14 @@ func _show_results() -> void:
 	if coin != null:
 		_icon_rect(bw, coin, Vector2(8, 7))
 		gx = 24.0
-	make_label(bw, Vector2(gx, 5), "+%d %s" % [int(info.get("gold", 0)), currency()], FONT, null, 90)
+	make_label(bw, Vector2(gx, 5), "+%d %s" % [int(info.get("gold", 0)), currency()], RPGUIConfig.font_size, null, 90)
 	var items: Array = info.get("items", [])
-	make_label(bw, Vector2(112, 4), term("found", "Found") if not items.is_empty() else "", SMALL, system_colour())
+	make_label(bw, Vector2(112, 4), term("found", "Found") if not items.is_empty() else "", RPGUIConfig.small_font_size, system_colour())
 	var y := 4.0
 	var shown := 0
 	for it in items:
 		if shown >= 3:
-			make_label(bw, Vector2(150, y), RPGI18n.TF("+%d more", [items.size() - shown]), SMALL, Color(1, 1, 1, 0.75), 160)
+			make_label(bw, Vector2(150, y), RPGI18n.TF("+%d more", [items.size() - shown]), RPGUIConfig.small_font_size, Color(1, 1, 1, 0.75), 160)
 			break
 		var kind := RPGGameState.kind_for(str(it.get("kind", "item")))
 		var rec := record(kind, str(it.get("id", "")))
@@ -126,7 +126,7 @@ func _show_results() -> void:
 			_icon_rect(bw, ic, Vector2(x, y + 1))
 			x += 14
 		var n := int(it.get("count", 1))
-		make_label(bw, Vector2(x, y), str(rec.get("name", it.get("id", ""))) + ("" if n <= 1 else " x%d" % n), FONT, null, W - x - 10)
+		make_label(bw, Vector2(x, y), str(rec.get("name", it.get("id", ""))) + ("" if n <= 1 else " x%d" % n), RPGUIConfig.font_size, null, W - x - 10)
 		y += 14
 		shown += 1
 	set_fill(0.0 if fill_seconds > 0.0 else 1.0)
@@ -173,13 +173,13 @@ func _show_level(a: Dictionary) -> void:
 	var root := _new_page()
 	var win := make_window(Rect2(8, 6, W - 16, H - 12), root)
 	make_face(win, Vector2(10, 10), str(a.id), 48)
-	make_label(win, Vector2(66, 8), str(a.name), FONT + 2, null, 140)
-	make_label(win, Vector2(200, 9), str(plugin.setting("level_up_text", "升级！")), FONT, TAG_COLOUR, 94, HORIZONTAL_ALIGNMENT_RIGHT)
-	make_label(win, Vector2(66, 28), term("level", "Lv"), SMALL, system_colour())
-	make_label(win, Vector2(80, 26), "%d  →  %d" % [int(a.old_level), int(a.new_level)], FONT, UP_COLOUR, 120)
+	make_label(win, Vector2(66, 8), str(a.name), RPGUIConfig.font_size + 2, null, 140)
+	make_label(win, Vector2(200, 9), str(plugin.setting("level_up_text", "升级！")), RPGUIConfig.font_size, TAG_COLOUR, 94, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(win, Vector2(66, 28), term("level", "Lv"), RPGUIConfig.small_font_size, system_colour())
+	make_label(win, Vector2(80, 26), "%d  →  %d" % [int(a.old_level), int(a.new_level)], RPGUIConfig.font_size, UP_COLOUR, 120)
 	var b: Object = a.actor
 	if b != null:
-		make_label(win, Vector2(66, 42), str(record("classes", str(b.class_id)).get("name", "")), SMALL, Color(1, 1, 1, 0.75), 200)
+		make_label(win, Vector2(66, 42), str(record("classes", str(b.class_id)).get("name", "")), RPGUIConfig.small_font_size, Color(1, 1, 1, 0.75), 200)
 	# Stats in two columns.
 	var old_stats: Dictionary = a.get("old_stats", {})
 	var new_stats: Dictionary = a.get("new_stats", {})
@@ -195,27 +195,27 @@ func _show_level(a: Dictionary) -> void:
 		var y := 64.0 + (i % per_col) * 13.0 if per_col > 0 else 64.0
 		var o := int(old_stats.get(sid, new_stats[sid]))
 		var n := int(new_stats[sid])
-		make_label(win, Vector2(x, y + 1), stat_label(sid), SMALL, system_colour(), 40)
-		make_label(win, Vector2(x + 38, y), str(o), FONT, null, 28, HORIZONTAL_ALIGNMENT_RIGHT)
-		make_label(win, Vector2(x + 70, y), "→", SMALL, Color(1, 1, 1, 0.6))
-		make_label(win, Vector2(x + 80, y), str(n), FONT, UP_COLOUR if n > o else null, 28, HORIZONTAL_ALIGNMENT_RIGHT)
+		make_label(win, Vector2(x, y + 1), stat_label(sid), RPGUIConfig.small_font_size, system_colour(), 40)
+		make_label(win, Vector2(x + 38, y), str(o), RPGUIConfig.font_size, null, 28, HORIZONTAL_ALIGNMENT_RIGHT)
+		make_label(win, Vector2(x + 70, y), "→", RPGUIConfig.small_font_size, Color(1, 1, 1, 0.6))
+		make_label(win, Vector2(x + 80, y), str(n), RPGUIConfig.font_size, UP_COLOUR if n > o else null, 28, HORIZONTAL_ALIGNMENT_RIGHT)
 		if n != o:
-			make_label(win, Vector2(x + 110, y + 1), ("+%d" if n > o else "%d") % (n - o), SMALL, UP_COLOUR if n > o else colour(C_BAD), 30)
+			make_label(win, Vector2(x + 110, y + 1), ("+%d" if n > o else "%d") % (n - o), RPGUIConfig.small_font_size, UP_COLOUR if n > o else colour(C_BAD), 30)
 	var y2 := 64.0 + per_col * 13.0 + 4.0
 	var learned: Array = a.get("learned", [])
 	if not learned.is_empty():
-		make_label(win, Vector2(10, y2), term("new_skills", "New skills"), SMALL, system_colour())
+		make_label(win, Vector2(10, y2), term("new_skills", "New skills"), RPGUIConfig.small_font_size, system_colour())
 		var x2 := 70.0
 		for sk in learned:
 			var rec := record("skills", str(sk))
 			var nm := str(rec.get("name", sk))
-			var w := _text_w(nm, FONT) + 22
+			var w := _text_w(nm, RPGUIConfig.font_size) + 22
 			if x2 + w > W - 26:
 				break
 			var ic := record_icon(rec)
 			if ic != null:
 				_icon_rect(win, ic, Vector2(x2, y2 + 1))
-			make_label(win, Vector2(x2 + (14 if ic != null else 0), y2 - 1), nm, FONT, TAG_COLOUR)
+			make_label(win, Vector2(x2 + (14 if ic != null else 0), y2 - 1), nm, RPGUIConfig.font_size, TAG_COLOUR)
 			x2 += w
 	# The quote, in a box at the bottom.
 	var q: String = plugin.quote_for(str(a.id), not learned.is_empty())
@@ -226,7 +226,7 @@ func _show_level(a: Dictionary) -> void:
 		box.size = Vector2(W - 32, 50)
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		win.add_child(box)
-		var l := make_label(box, Vector2(6, 4), "“%s”" % RPGText.expand_plain(q, plugin.rpg), FONT, null)
+		var l := make_label(box, Vector2(6, 4), "“%s”" % RPGText.expand_plain(q, plugin.rpg), RPGUIConfig.font_size, null)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.clip_text = true
 		l.size = Vector2(box.size.x - 12, box.size.y - 8)

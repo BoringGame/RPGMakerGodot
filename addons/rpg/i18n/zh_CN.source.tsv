@@ -396,7 +396,7 @@ Classes	职业
 Classic	经典
 Clear gabs	清除气泡
 Click a tile.	点击一个图块。
-Click an enemy to select it, drag to move it. Positions are the enemy's centre on the 320x240 battle screen.	点击敌人可选中，拖动可移动。位置是敌人在 320x240 战斗画面上的中心点。
+Click an enemy to select it, drag to move it. Positions are the enemy's centre on the %dx%d battle screen.	点击敌人可选中，拖动可移动。位置是敌人在 %dx%d 战斗画面上的中心点。
 Click on the map...	在地图上点击...
 Click the tile for this location on '%s'. Esc or right click cancels.	请在地图 '%s' 上点击此位置对应的图块。Esc 或右键取消。
 Click the tile to start the playtest on. Esc or right click cancels.	请点击要开始试玩的图块。Esc 或右键取消。
@@ -1521,6 +1521,18 @@ Switches	开关
 switch	开关
 Variables	变量
 System	系统
+System 1	系统 1
+System 2	系统 2
+UI layout	界面布局
+Font file	字体文件
+Path to the UI font resource (res://...). Blank: the bundled Noto Sans SC.	UI 字体资源的路径（res://...）。留空使用内置的 Noto Sans SC。
+Font size	字体大小
+Small font size	小字号
+Normal text size on built-in UI screens. Default 9.	内置界面的正文字号。默认 9。
+Small text size on built-in UI screens. Default 7.	内置界面的小字号。默认 7。
+Row height	行高
+Height of a list row on built-in UI screens. Default 14.	内置界面中列表行的高度。默认 14。
+Fonts and row height used by the menus, battle and message box. The UI area size is set by Project > Project Settings > Display > Window > Viewport Width/Height. Restart the game to apply changes.	菜单、战斗和对话框使用的字体与行高。界面区域大小由「项目 > 项目设置 > 显示 > 窗口 > 视口宽度/高度」设置。修改后需重启游戏生效。
 TP	技力
 TP gain	TP 获取
 Tab	页签

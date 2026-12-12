@@ -1,6 +1,9 @@
 @tool
 class_name RPGTimerDisplay
 extends Control
+
+const RPGUIConfig := preload("res://addons/rpg/runtime/ui/rpg_ui_config.gd")
+
 ## The on-screen countdown of the game's timers (RPG Maker 2003 style): digits cut from the
 ## System graphic (theme class "RPGWindow", icons timer_0 .. timer_11, 10 is the colon) or, for
 ## windowskins without that strip, plain text. One of these lives with the map HUD and one in the
@@ -57,42 +60,48 @@ static func format_seconds(seconds: int) -> String:
 	return "%d:%02d" % [s / 60, s % 60]
 
 
-## One timer's readout at a corner of the 320x240 screen.
+## One timer's readout at a corner of the logical screen.
 func _draw_strip(text: String, position: String) -> void:
 	var size := get_parent_area_size()
-	if size.x <= 0.0:
-		size = Vector2(320, 240)
+	if size.x <= 0.0 or size.y <= 0.0:
+		size = Vector2(RPGUIConfig.area_width, RPGUIConfig.area_height)
 	if _digit_icons():
 		var icons := []
 		for ch in text:
 			icons.append(get_theme_icon("timer_10" if ch == ":" else "timer_%s" % ch, "RPGWindow"))
-		var w := icons.size() * 8.0
-		var at := _corner(size, position, Vector2(w, 16))
+		var k := maxf(1.0, float(RPGUIConfig.font_size) / 12.0)
+		var dw := 8.0 * k
+		var dh := 16.0 * k
+		var w := icons.size() * dw
+		var at := _corner(size, position, Vector2(w, dh))
 		for icon in icons:
 			if icon != null:
-				draw_texture_rect(icon, Rect2(at, Vector2(8, 16)), false)
-			at.x += 8.0
+				draw_texture_rect(icon, Rect2(at, Vector2(dw, dh)), false)
+			at.x += dw
 		return
 	var font: Font = get_theme_font("font")
-	var fs := font.get_height(12)
-	var pos := _corner(size, position, Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, fs))
+	var fs := maxi(12, RPGUIConfig.font_size)
+	var fs_h := font.get_height(fs)
+	var text_w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var pos := _corner(size, position, Vector2(text_w, fs_h))
 	var shadow := get_theme_color("shadow", "RPGWindow") if has_theme_color("shadow", "RPGWindow") else Color.BLACK
-	draw_string(font, pos + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, shadow)
-	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
+	draw_string(font, pos + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, shadow)
+	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs,
 		get_theme_color("text_0", "RPGWindow") if has_theme_color("text_0", "RPGWindow") else Color.WHITE)
 
 
 func _corner(area: Vector2, position: String, item: Vector2) -> Vector2:
-	var at := Vector2(4, 4)
+	var m := maxf(4.0, RPGUIConfig.area_width * 0.01)
+	var at := Vector2(m, m)
 	match position:
 		"top_left":
-			at = Vector2(4, 4)
+			at = Vector2(m, m)
 		"bottom_left":
-			at = Vector2(4, maxf(4.0, area.y - 4.0 - item.y))
+			at = Vector2(m, maxf(m, area.y - m - item.y))
 		"bottom_right":
-			at = Vector2(maxf(4.0, area.x - 4.0 - item.x), maxf(4.0, area.y - 4.0 - item.y))
+			at = Vector2(maxf(m, area.x - m - item.x), maxf(m, area.y - m - item.y))
 		_:
-			at = Vector2(maxf(4.0, area.x - 4.0 - item.x), 4)
+			at = Vector2(maxf(m, area.x - m - item.x), m)
 	return at
 
 

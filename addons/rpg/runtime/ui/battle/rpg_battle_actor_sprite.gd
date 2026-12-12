@@ -47,7 +47,7 @@ const PATTERN := [0, 1, 2, 1]
 const FRAME_SECONDS := 0.15
 const ONE_SHOT_FRAME_SECONDS := 0.12
 ## Screen width each maker paints battle graphics for (as the battle scene's BATTLER_SCREEN).
-const SCREEN_WIDTH := {"rm2k": 320.0, "xp": 640.0, "vx": 544.0, "mv": 816.0}
+const SCREEN_WIDTH := {"rm2k": 320.0, "xp": 640.0, "vx": 544.0, "mv": 816.0, "godot": 816.0}
 
 ## "mv", "2k3", "charset" or "none".
 var kind := "none"

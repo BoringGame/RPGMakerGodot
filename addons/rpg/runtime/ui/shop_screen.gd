@@ -57,7 +57,7 @@ func _build() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
 	var hw := make_window(Rect2(0, 0, W, 26))
-	help = make_label(hw, Vector2(8, 5), "", FONT, null, W - 16)
+	help = make_label(hw, Vector2(8, 5), "", RPGUIConfig.font_size, null, W - 16)
 	var lw := make_window(Rect2(0, 28, 200, 146))
 	list = make_list(lw, Rect2(6, 8, 188, 130))
 	info_win = make_window(Rect2(202, 28, 118, 118))
@@ -67,18 +67,18 @@ func _build() -> void:
 	info_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info_win.add_child(info_box)
 	var gw := make_window(Rect2(202, 148, 118, 26))
-	gold_label = make_label(gw, Vector2(6, 5), "", FONT, null, 106, HORIZONTAL_ALIGNMENT_RIGHT)
+	gold_label = make_label(gw, Vector2(6, 5), "", RPGUIConfig.font_size, null, 106, HORIZONTAL_ALIGNMENT_RIGHT)
 	var mw := make_window(Rect2(0, 176, 220, 64))
-	message = make_label(mw, Vector2(8, 8), "", FONT, null, 204)
+	message = make_label(mw, Vector2(8, 8), "", RPGUIConfig.font_size, null, 204)
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.size.y = 48
 	var cw := make_window(Rect2(222, 176, 98, 64))
 	commands = make_list(cw, Rect2(6, 8, 86, 3 * ROW))
 	commands.show_inactive_cursor = true
 	qty_win = make_window(Rect2(16, 84, 184, 52))
-	qty_name = make_label(qty_win, Vector2(8, 6), "", FONT, null, 120)
-	qty_value = make_label(qty_win, Vector2(128, 6), "", FONT, colour(4), 48, HORIZONTAL_ALIGNMENT_RIGHT)
-	qty_total = make_label(qty_win, Vector2(8, 26), "", FONT, null, 168, HORIZONTAL_ALIGNMENT_RIGHT)
+	qty_name = make_label(qty_win, Vector2(8, 6), "", RPGUIConfig.font_size, null, 120)
+	qty_value = make_label(qty_win, Vector2(128, 6), "", RPGUIConfig.font_size, colour(4), 48, HORIZONTAL_ALIGNMENT_RIGHT)
+	qty_total = make_label(qty_win, Vector2(8, 26), "", RPGUIConfig.font_size, null, 168, HORIZONTAL_ALIGNMENT_RIGHT)
 	qty_win.visible = false
 	_refresh_commands()
 	_set_mode("command")
@@ -198,16 +198,16 @@ func _show_info(d: Dictionary) -> void:
 	if d.is_empty():
 		var y := 0.0
 		for b in party():
-			make_label(info_box, Vector2(0, y), b.name, SMALL)
-			make_label(info_box, Vector2(56, y), "%s %d" % [term("level", "Lv"), b.level], SMALL, system_colour(), 50, HORIZONTAL_ALIGNMENT_RIGHT)
+			make_label(info_box, Vector2(0, y), b.name, RPGUIConfig.small_font_size)
+			make_label(info_box, Vector2(56, y), "%s %d" % [term("level", "Lv"), b.level], RPGUIConfig.small_font_size, system_colour(), 50, HORIZONTAL_ALIGNMENT_RIGHT)
 			y += 13
 		return
-	make_label(info_box, Vector2(0, 0), term("shop_owned", "Owned"), SMALL, system_colour())
-	make_label(info_box, Vector2(56, 0), str(owned(d.kind, d.id)), SMALL, null, 50, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(info_box, Vector2(0, 0), term("shop_owned", "Owned"), RPGUIConfig.small_font_size, system_colour())
+	make_label(info_box, Vector2(56, 0), str(owned(d.kind, d.id)), RPGUIConfig.small_font_size, null, 50, HORIZONTAL_ALIGNMENT_RIGHT)
 	if d.kind == "items":
 		return
-	make_label(info_box, Vector2(0, 12), term("shop_equipped", "Equipped"), SMALL, system_colour())
-	make_label(info_box, Vector2(56, 12), str(equipped_count(d.kind, d.id)), SMALL, null, 50, HORIZONTAL_ALIGNMENT_RIGHT)
+	make_label(info_box, Vector2(0, 12), term("shop_equipped", "Equipped"), RPGUIConfig.small_font_size, system_colour())
+	make_label(info_box, Vector2(56, 12), str(equipped_count(d.kind, d.id)), RPGUIConfig.small_font_size, null, 50, HORIZONTAL_ALIGNMENT_RIGHT)
 	var y2 := 30.0
 	for b in party():
 		var cmp := compare_equip(b, d.kind, d.id)
@@ -223,8 +223,8 @@ func _show_info(d: Dictionary) -> void:
 			else:
 				mark = "="
 				c = colour(0)
-		make_label(info_box, Vector2(0, y2), b.name, SMALL, colour(0) if cmp.can else Color(1, 1, 1, 0.4), 60)
-		make_label(info_box, Vector2(60, y2), mark, SMALL, c, 46, HORIZONTAL_ALIGNMENT_RIGHT)
+		make_label(info_box, Vector2(0, y2), b.name, RPGUIConfig.small_font_size, colour(0) if cmp.can else Color(1, 1, 1, 0.4), 60)
+		make_label(info_box, Vector2(60, y2), mark, RPGUIConfig.small_font_size, c, 46, HORIZONTAL_ALIGNMENT_RIGHT)
 		y2 += 13
 
 

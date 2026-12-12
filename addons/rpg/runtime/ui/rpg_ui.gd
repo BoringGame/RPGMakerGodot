@@ -1,5 +1,6 @@
 class_name RPGUI
 extends CanvasLayer
+const RPGUIConfig := preload("res://addons/rpg/runtime/ui/rpg_ui_config.gd")
 ## Hosts the default systems: message box, overlay scenes (run_scene, menu, shop, battle, save,
 ## name input, title, game over), balloons, error toasts and the UI Theme from the window skin.
 ## Each system is a scene named in project.json "scenes", so a project can replace it.
@@ -19,26 +20,40 @@ const WINDOWSKIN_SCRIPT := "res://addons/rpg/import/rpg_windowskin.gd"
 const CHARSET_SCRIPT := "res://addons/rpg/import/rpg_charset.gd"
 const ASSETS_SCRIPT := "res://addons/rpg/core/rpg_assets.gd"
 ## Default UI font: Noto Sans SC (SIL Open Font License 1.1, see addons/rpg/assets/fonts/OFL.txt).
-## Ships with the plugin so a new project gets the same glyphs; Godot's system-font fallback
-## still covers zh_CN on machines without a CJK font.
-const UI_FONT_PATH := "res://addons/rpg/assets/fonts/NotoSansSC-Regular.otf"
+## The path is a constant in RPGUIConfig; System 2 can point at a project font instead.
 static var _ui_font: Font = null
+static var _ui_font_path := ""
 
 
 ## The shared UI font, or null when the project replaced it with its own theme.
 static func default_ui_font() -> Font:
-	if _ui_font != null:
+	var path := RPGUIConfig.font_path
+	if path.is_empty():
+		path = RPGUIConfig.FONT_PATH
+	if _ui_font != null and _ui_font_path == path:
 		return _ui_font
-	if ResourceLoader.exists(UI_FONT_PATH):
-		var res: Resource = load(UI_FONT_PATH)
-		if res is Font:
-			_ui_font = res
-	if _ui_font == null and FileAccess.file_exists(UI_FONT_PATH):
-		# Works before the editor has imported the font (headless runs from a fresh checkout).
-		var f := FontFile.new()
-		if f.load_dynamic_font(UI_FONT_PATH) == OK:
-			_ui_font = f
+	_ui_font = null
+	_ui_font_path = path
+	_ui_font = _load_font(path)
+	if _ui_font == null and path != RPGUIConfig.FONT_PATH:
+		_ui_font_path = RPGUIConfig.FONT_PATH
+		_ui_font = _load_font(RPGUIConfig.FONT_PATH)
 	return _ui_font
+
+
+static func _load_font(path: String) -> Font:
+	if path.is_empty():
+		return null
+	if ResourceLoader.exists(path):
+		var res: Resource = load(path)
+		if res is Font:
+			return res
+	# Works before the editor has imported the font (headless runs from a fresh checkout).
+	if FileAccess.file_exists(path):
+		var f := FontFile.new()
+		if f.load_dynamic_font(path) == OK:
+			return f
+	return null
 
 var root: Control
 var message_box: Control
@@ -72,24 +87,34 @@ func _init() -> void:
 	layer = 20
 
 
-## The menus, messages and battle are laid out for a 320x240 screen (RPG Maker 2000). On a larger
-## game screen (a VX/Ace-style project is 544x416) the whole UI is scaled up to fit and centred.
+## The default UI is laid out for a 320x240 screen (RPG Maker 2000); the whole canvas is scaled
+## up to fit and centred. A "godot"-style project ships native HD screens instead, laid out at
+## the viewport size, so its canvas is the viewport and needs no scaling.
 const BASE_SIZE := Vector2(320, 240)
+var base_size := BASE_SIZE
+
+
+## True when the project points its screens at the native HD ("godot") UI scripts.
+func _uses_hd_ui() -> bool:
+	var r := rpg()
+	if r == null or r.data == null:
+		return false
+	return str(r.data.scene_setting("title", "")).contains("/godot/")
 
 
 func fit_to_screen() -> void:
 	if root == null or not is_inside_tree():
 		return
 	var vs := get_viewport().get_visible_rect().size
-	if vs.is_equal_approx(BASE_SIZE) or vs.x <= 0 or vs.y <= 0:
+	if vs.is_equal_approx(base_size) or vs.x <= 0 or vs.y <= 0:
 		root.set_anchors_preset(Control.PRESET_FULL_RECT)
 		transform = Transform2D.IDENTITY
 		return
-	var s := minf(vs.x / BASE_SIZE.x, vs.y / BASE_SIZE.y)
+	var s := minf(vs.x / base_size.x, vs.y / base_size.y)
 	root.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	root.position = Vector2.ZERO
-	root.size = BASE_SIZE
-	transform = Transform2D(0.0, Vector2(s, s), 0.0, ((vs - BASE_SIZE * s) / 2.0).round())
+	root.size = base_size
+	transform = Transform2D(0.0, Vector2(s, s), 0.0, ((vs - base_size * s) / 2.0).round())
 
 
 ## The whole viewport in UI coordinates. When the game screen's aspect differs from 320x240
@@ -98,14 +123,17 @@ func fit_to_screen() -> void:
 func ui_visible_rect(viewport_size := Vector2.ZERO) -> Rect2:
 	var vs := viewport_size
 	if vs == Vector2.ZERO:
-		vs = get_viewport().get_visible_rect().size if is_inside_tree() else BASE_SIZE
+		vs = get_viewport().get_visible_rect().size if is_inside_tree() else base_size
 	var s := transform.get_scale().x
 	if s <= 0.0 or vs.x <= 0 or vs.y <= 0:
-		return Rect2(Vector2.ZERO, BASE_SIZE)
+		return Rect2(Vector2.ZERO, base_size)
 	return Rect2(-transform.origin / s, vs / s)
 
 
 func _ready() -> void:
+	RPGUIConfig.load_from(rpg())
+	if _uses_hd_ui():
+		base_size = Vector2(RPGUIConfig.area_width, RPGUIConfig.area_height)
 	root = Control.new()
 	root.name = "Root"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -118,9 +146,9 @@ func _ready() -> void:
 	_make_message_box()
 	toast = Label.new()
 	toast.position = Vector2(4, 4)
-	toast.size = Vector2(312, 60)
+	toast.size = Vector2(base_size.x - 8, 60)
 	toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	toast.add_theme_font_size_override("font_size", 9)
+	toast.add_theme_font_size_override("font_size", RPGUIConfig.font_size)
 	toast.add_theme_color_override("font_color", Color(1, 0.6, 0.6))
 	toast.add_theme_color_override("font_outline_color", Color.BLACK)
 	toast.add_theme_constant_override("outline_size", 3)

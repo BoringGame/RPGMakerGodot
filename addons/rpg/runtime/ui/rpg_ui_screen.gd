@@ -1,4 +1,5 @@
 extends Control
+const RPGUIConfig := preload("res://addons/rpg/runtime/ui/rpg_ui_config.gd")
 ## Shared base for the default UI screens (title, menu, shop, save, battle, ...).
 ##
 ## Screens are script-only Controls laid out on the 320x240 base resolution. They read input by
@@ -12,10 +13,10 @@ extends Control
 ## Cancel and the wheel is up/down. A screen says what can be pointed at with pointer_targets();
 ## by default that is the rows of its active list.
 
+## The default screens are authored on a 320x240 canvas; the "godot" style ships native HD
+## screens that inherit these helpers but draw at RPGUIConfig.area_width x area_height instead.
 const W := 320
 const H := 240
-const FONT := 9
-const SMALL := 7
 const ROW := 14
 const ACTIONS := ["up", "down", "left", "right", "ok", "cancel"]
 const REPEAT_DELAY := 0.35
@@ -348,7 +349,7 @@ func fit_label(l: Label, text: String, width: float, font_size: int) -> void:
 	if font == null:
 		font = ThemeDB.fallback_font
 	var size := font_size
-	var floor_size := maxi(7, int(ceil(font_size * 0.7)))
+	var floor_size := maxi(RPGUIConfig.small_font_size, int(ceil(font_size * 0.7)))
 	while size > floor_size and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
 		size -= 1
 	if size != font_size:
@@ -357,7 +358,9 @@ func fit_label(l: Label, text: String, width: float, font_size: int) -> void:
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 
-func make_label(parent: Node, pos: Vector2, text: String, font_size := FONT, colour: Variant = null, width := 0.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+func make_label(parent: Node, pos: Vector2, text: String, font_size := -1, colour: Variant = null, width := 0.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	if font_size <= 0:
+		font_size = RPGUIConfig.font_size
 	var l := Label.new()
 	l.position = pos
 	l.text = text
@@ -380,6 +383,7 @@ func make_list(parent: Node, rect: Rect2, columns := 1) -> Control:
 	l.position = rect.position
 	l.size = rect.size
 	l.columns = columns
+	l.font_size = RPGUIConfig.font_size
 	parent.add_child(l)
 	return l
 
@@ -626,7 +630,9 @@ func record_icon(rec: Dictionary) -> Texture2D:
 ## With icons off (or no state has one) this is the plain names label, as before. Buffs and
 ## debuffs show as ▲/▼ markers per level after the states, as MV's buff icons.
 ## Returns the label or the row (empty for no states).
-func make_states(parent: Node, pos: Vector2, b: Object, width: float, font_size := SMALL, colour: Variant = null) -> Control:
+func make_states(parent: Node, pos: Vector2, b: Object, width: float, font_size := -1, colour: Variant = null) -> Control:
+	if font_size <= 0:
+		font_size = RPGUIConfig.small_font_size
 	var recs := []
 	for s in b.states:
 		recs.append(record("states", str(s.id)).merged({"id": str(s.id)}))

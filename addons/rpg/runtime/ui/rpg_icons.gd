@@ -72,9 +72,9 @@ static func enabled(p: RPGProjectData = null) -> bool:
 	return p == null or bool(p.system.get("show_icons", true))
 
 
-## The starter sheet for an asset profile ("mv" -> 32 px, anything else -> 24 px).
+## The starter sheet for an asset profile ("mv"/"godot" -> 32 px, anything else -> 24 px).
 static func default_sheet(profile_id: String) -> String:
-	return STARTER_SHEETS[32] if profile_id == "mv" else STARTER_SHEETS[24]
+	return STARTER_SHEETS[32] if profile_id in ["mv", "godot"] else STARTER_SHEETS[24]
 
 
 ## The sheet a project uses: System "icon_sheet" when that image exists, else the starter sheet

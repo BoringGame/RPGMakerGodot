@@ -1,5 +1,6 @@
 class_name RPGMessageBox
 extends Control
+const RPGUIConfig := preload("res://addons/rpg/runtime/ui/rpg_ui_config.gd")
 ## Default message box: face, name, typewriter text with text codes, choices, number input, an
 ## item picker and a gold window. Replace it by pointing project.json "scenes.message_box" at a
 ## scene whose root implements the same methods and signals.
@@ -104,13 +105,13 @@ func _ready() -> void:
 	panel.add_child(face_rect)
 	name_label = Label.new()
 	name_label.position = Vector2(8, -14)
-	name_label.add_theme_font_size_override("font_size", 9)
+	name_label.add_theme_font_size_override("font_size", RPGUIConfig.font_size)
 	panel.add_child(name_label)
 	text_label = RichTextLabel.new()
 	text_label.bbcode_enabled = true
 	text_label.scroll_active = false
 	text_label.fit_content = false
-	text_label.add_theme_font_size_override("normal_font_size", 9)
+	text_label.add_theme_font_size_override("normal_font_size", RPGUIConfig.font_size)
 	text_label.add_theme_constant_override("line_separation", 1)
 	text_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(text_label)
@@ -146,7 +147,7 @@ func _ready() -> void:
 	gold_label.position = Vector2(6, 3)
 	gold_label.size = Vector2(80, 18)
 	gold_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	gold_label.add_theme_font_size_override("font_size", 9)
+	gold_label.add_theme_font_size_override("font_size", RPGUIConfig.font_size)
 	gold_panel.add_child(gold_label)
 	visible = false
 
@@ -301,7 +302,15 @@ func _player_screen_y() -> float:
 	var p: Node = game.map.player
 	if p == null or not is_instance_valid(p):
 		return -1.0
-	return p.get_global_transform_with_canvas().origin.y
+	var y: float = p.get_global_transform_with_canvas().origin.y
+	# The player's canvas position is in viewport pixels; the default UI lays out at 320x240 and
+	# is scaled by RPGUI's fit_to_screen, so convert back to logical UI coordinates. The HD UI
+	# has no scale (its canvas is the viewport), so the conversion is a no-op there.
+	if rpg != null and rpg.ui != null and rpg.ui.has_method("ui_visible_rect"):
+		var s: float = rpg.ui.transform.get_scale().x
+		if s > 0.0:
+			y = (y - rpg.ui.transform.origin.y) / s
+	return y
 
 
 ## Shows choices (the message box may stay open above them). Emits choice_made(index), or
@@ -322,7 +331,7 @@ func open_choices(labels: Array, params: Dictionary = {}) -> void:
 	for l in labels:
 		var lab := Label.new()
 		lab.text = "  " + RPGText.expand_plain(str(l), rpg, _choice_info)
-		lab.add_theme_font_size_override("font_size", 9)
+		lab.add_theme_font_size_override("font_size", RPGUIConfig.font_size)
 		choice_box.add_child(lab)
 		w = maxf(w, 12 + lab.text.length() * 6.5)
 	var h := 12 + labels.size() * 15
@@ -609,7 +618,7 @@ func _refresh_items() -> void:
 		row.add_theme_constant_override("separation", 8)
 		var name := Label.new()
 		name.text = ("▶ " if i == _item_index else "  ") + str(it.get("name", it.get("id", "")))
-		name.add_theme_font_size_override("font_size", 9)
+		name.add_theme_font_size_override("font_size", RPGUIConfig.font_size)
 		row.add_child(name)
 		if int(it.get("count", 1)) > 1:
 			var spacer := Control.new()
@@ -617,7 +626,7 @@ func _refresh_items() -> void:
 			row.add_child(spacer)
 			var n := Label.new()
 			n.text = "×%d" % int(it.count)
-			n.add_theme_font_size_override("font_size", 9)
+			n.add_theme_font_size_override("font_size", RPGUIConfig.font_size)
 			row.add_child(n)
 		row.modulate = Color(1, 1, 0.6) if i == _item_index else Color.WHITE
 		item_box.add_child(row)

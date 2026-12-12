@@ -40,6 +40,7 @@ var _tabs: TabContainer
 var _record_tabs: Array = []
 var _status: Label
 var _system_status: Label
+var _system2_status: Label
 var _system_file: Dictionary = {}
 ## System keys edited in the form since the last save (merged into the file on disk on save).
 var _system_edits: Dictionary = {}
@@ -88,7 +89,9 @@ func reload(keep_unsaved := true) -> void:
 			kept_labels.append(str(t.config.get("label", "")))
 		if system_dirty():
 			kept_system = {"edits": _system_edits, "paths": _system_paths}
-			kept_labels.append(RPGI18n.T("System"))
+			kept_labels.append(RPGI18n.T("System 1"))
+			if system_ui_dirty():
+				kept_labels.append(RPGI18n.T("System 2"))
 	var selected := {}
 	for t in _record_tabs:
 		if is_instance_valid(t):
@@ -124,8 +127,8 @@ func reload(keep_unsaved := true) -> void:
 			t.mark_dirty()
 		if str(selected.get(type, "")) != "":
 			_select_id(t, selected[type])
-	if not kept_system.is_empty() and _system_status:
-		_system_status.text = RPGI18n.T("Unsaved changes")
+	if not kept_system.is_empty():
+		_set_system_status(RPGI18n.T("Unsaved changes"))
 	_stamps = disk_stamps()
 	if not kept_labels.is_empty() and _status:
 		_status.text = RPGI18n.TF("Reloaded. Unsaved changes kept in: %s.", [", ".join(kept_labels)])
@@ -243,6 +246,7 @@ func _build() -> void:
 	_record_tabs.clear()
 	_tabs = null
 	_system_status = null
+	_system2_status = null
 	if not project_exists():
 		_build_no_project()
 		return
@@ -617,10 +621,20 @@ func _used_by_panel(kind: String, id: String) -> Control:
 
 
 func _add_system_tab() -> void:
+	var all_fields: Array = RPGRecordSchemas.fields_for("system")
+	var main_fields: Array = all_fields.filter(func(f): return str(f.get("key", "")) != "ui")
+	var ui_fields: Array = all_fields.filter(func(f): return str(f.get("key", "")) == "ui")
+	var shown: Dictionary = _system_file.system.duplicate()
+	shown["start_facing"] = start_facing()
+	if not (shown.get("ui") is Dictionary):
+		shown["ui"] = {"font_path": "", "font_size": 9, "small_font_size": 7, "row": 14}
+	_system_shown = RPGJson.deep_copy(shown)
+
+	# System 1: everything except the UI layout settings.
 	var box := VBoxContainer.new()
-	box.name = "System"
+	box.name = "System 1"
 	_tabs.add_child(box)
-	_tabs.set_tab_title(_tabs.get_tab_count() - 1, RPGI18n.T("System"))
+	_tabs.set_tab_title(_tabs.get_tab_count() - 1, RPGI18n.T("System 1"))
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -634,11 +648,8 @@ func _add_system_tab() -> void:
 	pad.add_child(column)
 	var form := RPGFormBuilder.new()
 	form.name = "SystemForm"
-	form.setup(RPGRecordSchemas.fields_for("system"), data, registry)
-	var shown: Dictionary = _system_file.system.duplicate()
-	shown["start_facing"] = start_facing()
+	form.setup(main_fields, data, registry)
 	form.set_value(shown)
-	_system_shown = RPGJson.deep_copy(shown)
 	column.add_child(form)
 	_fit_spin_prefixes(form)
 	form.pick_location_requested.connect(_pick_on_map)
@@ -646,7 +657,7 @@ func _add_system_tab() -> void:
 	_system_status = status
 	form.value_changed.connect(func(k, v):
 		system_edited(str(k), v)
-		status.text = RPGI18n.T("Unsaved changes"))
+		_set_system_status(RPGI18n.T("Unsaved changes")))
 	var save := Button.new()
 	save.text = RPGI18n.T("Save")
 	save.tooltip_text = RPGI18n.T("Write system.json (Ctrl+S)")
@@ -656,6 +667,43 @@ func _add_system_tab() -> void:
 	hb.add_child(save)
 	hb.add_child(status)
 	box.add_child(hb)
+
+	# System 2: the UI layout settings, stored as system.ui in system.json.
+	var box2 := VBoxContainer.new()
+	box2.name = "System 2"
+	_tabs.add_child(box2)
+	_tabs.set_tab_title(_tabs.get_tab_count() - 1, RPGI18n.T("System 2"))
+	var sc2 := ScrollContainer.new()
+	sc2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc2.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box2.add_child(sc2)
+	var pad2 := MarginContainer.new()
+	pad2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "top", "right"]:
+		pad2.add_theme_constant_override("margin_" + side, 8)
+	sc2.add_child(pad2)
+	var column2 := FormColumn.new()
+	pad2.add_child(column2)
+	var form2 := RPGFormBuilder.new()
+	form2.name = "System2Form"
+	form2.setup(ui_fields, data, registry)
+	form2.set_value({"ui": shown["ui"]})
+	column2.add_child(form2)
+	_fit_spin_prefixes(form2)
+	var status2 := Label.new()
+	_system2_status = status2
+	form2.value_changed.connect(func(k, v):
+		system_edited(str(k), v)
+		_set_system_status(RPGI18n.T("Unsaved changes")))
+	var save2 := Button.new()
+	save2.text = RPGI18n.T("Save")
+	save2.tooltip_text = RPGI18n.T("Write system.json (Ctrl+S)")
+	save2.pressed.connect(func():
+		var err := save_system())
+	var hb2 := HBoxContainer.new()
+	hb2.add_child(save2)
+	hb2.add_child(status2)
+	box2.add_child(hb2)
 
 
 ## SpinBoxes with a prefix ("Pitch 100") are only as wide as four digits by default, so their
@@ -774,8 +822,7 @@ func save_system() -> Error:
 		_system_edits = {}
 		_system_paths = {}
 		_restamp([path])
-	if _system_status != null and is_instance_valid(_system_status):
-		_system_status.text = _system_saved_text() if err == OK else RPGI18n.TF("Could not save (error %d).", [err])
+	_set_system_status(_system_saved_text() if err == OK else RPGI18n.TF("Could not save (error %d).", [err]))
 	return err
 
 
@@ -809,6 +856,23 @@ func system_dirty() -> bool:
 	return not _system_edits.is_empty() or not _system_paths.is_empty()
 
 
+## True when the System 2 (UI layout) settings were changed.
+func system_ui_dirty() -> bool:
+	if _system_edits.has("ui"):
+		return true
+	for p in _system_paths:
+		if str(p).begins_with("ui/"):
+			return true
+	return false
+
+
+func _set_system_status(text: String) -> void:
+	if _system_status != null and is_instance_valid(_system_status):
+		_system_status.text = text
+	if _system2_status != null and is_instance_valid(_system2_status):
+		_system2_status.text = text
+
+
 ## The labels of the tabs with unsaved edits that write `path` ("System" for system.json).
 func unsaved_owners(path: String) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -816,7 +880,9 @@ func unsaved_owners(path: String) -> PackedStringArray:
 		if str(t.config.get("path", "")) == path and not out.has(str(t.config.label)):
 			out.append(str(t.config.label))
 	if path == root_dir.path_join("database/system.json") and system_dirty():
-		out.append(RPGI18n.T("System"))
+		out.append(RPGI18n.T("System 1"))
+		if system_ui_dirty():
+			out.append(RPGI18n.T("System 2"))
 	return out
 
 
@@ -834,7 +900,7 @@ func save_all() -> void:
 		if save_system() == OK:
 			n += 1
 		else:
-			failed.append(RPGI18n.T("System"))
+			failed.append(RPGI18n.T("System 1"))
 	_status.text = RPGI18n.TF("Saved %d file(s).", [n]) + ("" if failed.is_empty() else RPGI18n.TF(" Not saved: %s (the tab says why).", [", ".join(failed)]))
 
 
@@ -847,7 +913,8 @@ func save_current_tab() -> bool:
 		cur = (cur as TabContainer).get_current_tab_control()
 	if cur is RPGRecordTab:
 		return (cur as RPGRecordTab).save_now()
-	if cur != null and cur.name == "System":
+	# Both System tabs edit the same system.json (System 2 holds the UI font settings).
+	if cur != null and (cur.name == "System 1" or cur.name == "System 2"):
 		return save_system() == OK
 	return false
 
@@ -872,7 +939,9 @@ func reload_prompt() -> String:
 		if not names.has(str(t.config.label)):
 			names.append(str(t.config.label))
 	if system_dirty():
-		names.append(RPGI18n.T("System"))
+		names.append(RPGI18n.T("System 1"))
+		if system_ui_dirty():
+			names.append(RPGI18n.T("System 2"))
 	return RPGI18n.TF("Unsaved changes in %s. Reload and discard them?", [", ".join(names)])
 
 

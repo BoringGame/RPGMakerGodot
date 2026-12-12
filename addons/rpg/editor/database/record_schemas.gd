@@ -334,6 +334,13 @@ static func fields_for(type: String, stats: Array = [], resources: Array = [], t
 				_res("window_skin", "system", "Window style"),
 				_res("icon_sheet", "iconset", "Icon sheet").merged({"help": "Icons for items, skills, equipment and states: an IconSet-style sheet (16 square icons per row) from a pack's System folder. Empty: the starter icons (24 px, 32 px for MV/MZ projects)."}),
 				_b("show_icons", "Show icons", true).merged({"help": "Off: menus, shops, battle and messages show no icons (the RPG Maker 2000 look)."}),
+				_obj("ui", "UI layout", [
+					{"key": "font_path", "kind": "text", "default": "", "label": "Font file",
+						"help": "Path to the UI font resource (res://...). Blank: the bundled Noto Sans SC."},
+					_i("font_size", "Font size", 9, 6, 72).merged({"help": "Normal text size on built-in UI screens. Default 9."}),
+					_i("small_font_size", "Small font size", 7, 5, 72).merged({"help": "Small text size on built-in UI screens. Default 7."}),
+					_i("row", "Row height", 14, 6, 72).merged({"help": "Height of a list row on built-in UI screens. Default 14."}),
+				]).merged({"help": "Fonts and row height used by the menus, battle and message box. The UI area size is set by Project > Project Settings > Display > Window > Viewport Width/Height. Restart the game to apply changes."}),
 				_b("auto_save", "Auto-save", false),
 				_b("slip_death", "Knockout by slip damage", false).merged({
 					"help": "On: damage while walking (poison and other slip damage, a state's change while walking) can knock actors out, and the game is over when the whole party is knocked out. Off: it leaves at least 1 HP."}),

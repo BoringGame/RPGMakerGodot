@@ -54,7 +54,7 @@ func _build() -> void:
 	add_child(dim)
 	var top := make_window(Rect2(0, 0, W, 64))
 	top.name = "Top"
-	_title = make_label(top, Vector2(64, 6), term("name_enter", "Enter a name"), SMALL, system_colour())
+	_title = make_label(top, Vector2(64, 6), term("name_enter", "Enter a name"), RPGUIConfig.small_font_size, system_colour())
 	name_box = Control.new()
 	name_box.position = Vector2(64, 24)
 	name_box.size = Vector2(248, 30)
@@ -68,7 +68,7 @@ func _build() -> void:
 	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	grid.draw.connect(_draw_grid)
 	gw.add_child(grid)
-	_hint = make_label(gw, Vector2(8, 150), "", SMALL, Color(1, 1, 1, 0.6), W - 16, HORIZONTAL_ALIGNMENT_CENTER)
+	_hint = make_label(gw, Vector2(8, 150), "", RPGUIConfig.small_font_size, Color(1, 1, 1, 0.6), W - 16, HORIZONTAL_ALIGNMENT_CENTER)
 	_hint.size.y = 14
 	_hint.text = hint_text()
 

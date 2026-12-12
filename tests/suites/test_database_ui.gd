@@ -13,6 +13,11 @@ var screen: RPGDatabaseScreen
 var host: Control
 
 
+class ConfigStub:
+	extends RefCounted
+	var data: RPGProjectData
+
+
 func before_each() -> void:
 	_make_project()
 
@@ -137,9 +142,11 @@ func test_troop_editor_draws_like_the_battle_scene_and_drags() -> void:
 	var start: Vector2 = r.get_center() * TroopEditor.SCALE
 	_click(te, start, true)
 	assert_eq(te.selected, 0, "click selects")
-	_motion(te, start + Vector2(61, -40.6))
-	_motion(te, start + Vector2(61.4, -41))
-	_click(te, start + Vector2(61.4, -41), false)
+	var drag_scale := TroopEditor.SCALE
+	var drag_delta := Vector2(30.7 * drag_scale, -20.5 * drag_scale)
+	_motion(te, start + drag_delta * 0.99)
+	_motion(te, start + drag_delta)
+	_click(te, start + drag_delta, false)
 	var pos: Array = tab.current_record().members[0].position
 	assert_eq(typeof(pos[0]), TYPE_INT, "snapped to whole pixels")
 	assert_eq(pos, [roundi(r.get_center().x + 30.7), roundi(r.get_center().y - 20.5)], "position written to the record")
@@ -201,13 +208,13 @@ func test_troop_editor_auto_arrange_spreads_evenly() -> void:
 	for x in m:
 		xs.append(x.position[0])
 		assert_eq(typeof(x.position[1]), TYPE_INT)
-	assert_eq(xs, [80, 160, 240], "evenly spaced across 320 pixels")
+	assert_eq(xs, [roundi(te.battle_w / 4.0), roundi(te.battle_w / 2.0), roundi(te.battle_w * 3.0 / 4.0)], "evenly spaced across the battle canvas")
 	# Feet on one line: bottoms of the drawn rectangles match.
 	var bottoms := []
 	for i in m.size():
 		var r: Rect2 = te.member_rect(i)
 		bottoms.append(r.position.y + r.size.y)
-		assert_true(r.position.y + r.size.y <= 156, "above the party windows")
+		assert_true(r.position.y + r.size.y <= te.field_h + 1.0, "above the party windows")
 	assert_true(absf(bottoms[0] - bottoms[1]) <= 1 and absf(bottoms[1] - bottoms[2]) <= 1, str(bottoms))
 	# Many enemies: two rows, still inside the field.
 	for i in 5:
@@ -215,7 +222,7 @@ func test_troop_editor_auto_arrange_spreads_evenly() -> void:
 	te.auto_arrange()
 	for i in te.members.size():
 		var r: Rect2 = te.member_rect(i)
-		assert_true(r.position.x >= -1 and r.end.x <= 321 and r.position.y >= 0, "row %d inside: %s" % [i, str(r)])
+		assert_true(r.position.x >= -1 and r.end.x <= te.battle_w + 1.0 and r.position.y >= 0, "row %d inside: %s" % [i, str(r)])
 	assert_true(tab.dirty)
 
 
@@ -227,7 +234,7 @@ func test_troop_editor_without_a_battler_image_uses_a_placeholder() -> void:
 	te.set_value([{"enemy": "missing_enemy", "position": [0, 0]}])
 	var r: Rect2 = te.member_rect(0)
 	assert_eq(r.size, TroopEditor.SILHOUETTE)
-	assert_eq(r.get_center(), Vector2(160, 100), "no position: the battle scene's default spot")
+	assert_eq(r.get_center(), Vector2(te.battle_w / 2.0, te.field_h * 0.625), "no position: the battle scene's default spot")
 	te.queue_free()
 	await frames(1)
 
@@ -1226,6 +1233,75 @@ func test_e32_currency_term_names_the_system_setting() -> void:
 		assert_true(notes[0].text.contains("Coins") and notes[0].text.contains("System"), notes[0].text)
 	var cur: Dictionary = RPGRecordSchemas.fields_for("system").filter(func(f): return f.key == "currency")[0]
 	assert_true(str(cur.get("help", "")).contains("gold_unit"), "System's field says it wins")
+
+
+## The System tab is now System 1, with an empty System 2 placeholder on its right.
+func test_system_tabs_are_system_1_and_system_2() -> void:
+	await _open_screen()
+	var tabs := screen._tabs
+	var titles := PackedStringArray()
+	for i in tabs.get_tab_count():
+		titles.append(tabs.get_tab_title(i))
+	var i1 := titles.find("System 1")
+	var i2 := titles.find("System 2")
+	assert_true(i1 >= 0, str(titles))
+	assert_true(i2 >= 0, str(titles))
+	if i1 < 0 or i2 < 0:
+		return
+	assert_eq(i2, i1 + 1, "System 2 sits directly to the right of System 1")
+	assert_eq(str(tabs.get_tab_control(i1).name), "System 1")
+	assert_eq(str(tabs.get_tab_control(i2).name), "System 2")
+	var form2 := _find(screen, func(n): return n is RPGFormBuilder and n.name == "System2Form")
+	assert_eq(form2.size(), 1, "System 2 owns the UI layout form")
+	if not form2.is_empty():
+		assert_true(form2[0].editor_for("ui") != null, "System 2 has the UI layout object")
+	assert_true(_system_form() != null, "System 1 still owns the System form")
+
+
+## System 2 saves the font settings under system.ui in system.json; the area is not stored there.
+func test_system_2_saves_ui_layout_config() -> void:
+	await _open_screen()
+	var form2: RPGFormBuilder = _find(screen, func(n): return n is RPGFormBuilder and n.name == "System2Form")[0]
+	form2.set_field("ui", {"font_path": "", "font_size": 12, "small_font_size": 10, "row": 21})
+	assert_true(screen.system_ui_dirty())
+	assert_eq(screen.save_system(), OK)
+	var ui: Dictionary = RPGJson.parse_file(TMP + "/rpg/database/system.json").data.system.get("ui", {})
+	assert_eq(ui.get("font_size"), 12)
+	assert_eq(ui.get("small_font_size"), 10)
+	assert_eq(ui.get("row"), 21)
+	assert_eq(ui.get("font_path"), "")
+	var ui_field: Dictionary = RPGRecordSchemas.fields_for("system").filter(func(f): return str(f.get("key", "")) == "ui")[0]
+	var form_keys: Array = (ui_field.get("fields", []) as Array).map(func(f): return str(f.get("key", "")))
+	assert_false(form_keys.has("area_width"), "System 2 no longer offers an area width field")
+	assert_false(form_keys.has("area_height"), "System 2 no longer offers an area height field")
+
+
+## RPGUIConfig takes the area from project.godot's viewport and fonts from system.ui.
+func test_ui_config_reads_system_ui() -> void:
+	const Config := preload("res://addons/rpg/runtime/ui/rpg_ui_config.gd")
+	# Area is read once at class load and never changed by load_from().
+	assert_eq(Config.area_width, int(ProjectSettings.get_setting(Config.VIEWPORT_WIDTH_SETTING)),
+		"area width equals the viewport setting")
+	assert_eq(Config.area_height, int(ProjectSettings.get_setting(Config.VIEWPORT_HEIGHT_SETTING)),
+		"area height equals the viewport setting")
+	var stub := ConfigStub.new()
+	var data := RPGProjectData.new()
+	# Stale area keys from older projects must be ignored; fonts still come from system.ui.
+	data.system = {"ui": {"font_path": "res://custom/font.ttf", "area_width": 111, "area_height": 222, "font_size": 11, "small_font_size": 8, "row": 19}}
+	stub.data = data
+	Config.load_from(stub)
+	assert_eq(Config.area_width, int(ProjectSettings.get_setting(Config.VIEWPORT_WIDTH_SETTING)),
+		"load_from does not touch the area width")
+	assert_eq(Config.font_size, 11)
+	assert_eq(Config.small_font_size, 8)
+	assert_eq(Config.row, 19)
+	assert_eq(Config.font_path, "res://custom/font.ttf")
+	Config.load_from(null)
+	assert_eq(Config.area_width, int(ProjectSettings.get_setting(Config.VIEWPORT_WIDTH_SETTING)),
+		"area survives load_from with no system record")
+	assert_eq(Config.font_size, 9)
+	assert_eq(Config.row, 14)
+	assert_eq(Config.font_path, "")
 
 
 ## System > Draw game title: a bool right after the title image, checked by default.
