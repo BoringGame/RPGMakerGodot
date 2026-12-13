@@ -90,6 +90,14 @@ func on_autosaved(_slot: int, ok: bool, _reason: String) -> void:
 		show_toast(str(setting("toast_text", "已自动存档")))
 
 
+## The HUD canvas the toast is placed on: the UI canvas (320x240 for the default screens, the
+## viewport for the HD ones), so the note sits in the real top-right corner either way.
+func _area(layer: Control) -> Vector2:
+	if layer.size.x > 0.0 and layer.size.y > 0.0:
+		return layer.size
+	return Vector2(320, 240)
+
+
 ## A small note at the top right that fades out.
 func show_toast(text: String) -> void:
 	if _toast != null and is_instance_valid(_toast):
@@ -102,7 +110,7 @@ func show_toast(text: String) -> void:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if rpg.ui != null and rpg.ui.get("ui_theme") is Theme:
 		p.theme = rpg.ui.ui_theme
-	p.position = Vector2(320 - TOAST_W - 4, 4)
+	p.position = Vector2(_area(layer).x - TOAST_W - 4, 4)
 	p.size = Vector2(TOAST_W, 18)
 	var l := Label.new()
 	l.text = text

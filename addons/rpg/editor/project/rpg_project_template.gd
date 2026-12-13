@@ -16,7 +16,9 @@ const STYLES := {
 	"godot": {"name": "RPG Maker Godot", "tile_size": 48, "screen": Vector2i(1280, 720)},
 }
 ## UI defaults baked into new godot-style projects; the native HD UI needs larger text and rows.
-const GODOT_UI_DEFAULTS := {"font_size": 26, "row": 44}
+## `small_font_size` has to be given too: the 320x240 default (7) is one fourth of the HD body text
+## and unreadable at 1280x720, where nothing is scaled up any more.
+const GODOT_UI_DEFAULTS := {"font_size": 26, "small_font_size": 18, "row": 44}
 
 
 ## Creates the project. Refuses (ERR_ALREADY_EXISTS) when `root`/project.json exists.
@@ -62,6 +64,9 @@ static func create(root := "res://rpg", game_name := "My Game", extensions_root 
 		"common_events.json": {"schema_version": 1, "common_events": []},
 		"map_index.json": {"schema_version": 1, "maps": []},
 	}
+	if style == "godot":
+		# The HD screens are authored at the viewport (1280x720 here), not on the 320x240 canvas.
+		(files["project.json"] as Dictionary)["ui_base"] = "viewport"
 	for f in files:
 		var err := RPGJson.save_file(root.path_join(f), files[f])
 		if err != OK:

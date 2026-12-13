@@ -157,7 +157,9 @@ func _build_window(g: Dictionary) -> void:
 	if rpg.ui != null and rpg.ui.get("ui_theme") is Theme:
 		w.theme = rpg.ui.ui_theme
 	w.self_modulate.a = clampf(float(setting("opacity", 85)) / 100.0, 0.0, 1.0)
-	var y := 4.0 if str(setting("position", "top")) == "top" else 240.0 - H - 4.0
+	# The HUD canvas is the UI canvas: 320x240 for the default screens, the viewport for the HD ones.
+	var area := layer.size if layer.size.x > 0.0 and layer.size.y > 0.0 else Vector2(320, 240)
+	var y := 4.0 if str(setting("position", "top")) == "top" else area.y - H - 4.0
 	_x0 = 10.0
 	w.position = Vector2(_x0 - 16.0, y)
 	w.size = Vector2(300, H)

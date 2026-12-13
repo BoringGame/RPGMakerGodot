@@ -60,6 +60,7 @@ func test_generated_project_has_portable_paths_and_its_own_settings() -> void:
 	assert_eq(data.project.name, "Moon Quest")
 	assert_eq(str(data.project.fallback_locale), RPGI18n.default_locale(), "new projects start in the registry default language")
 	assert_false(data.project.has("ui_locale"), "the old field name is not written any more")
+	assert_false(data.project.has("ui_base"), "the default 320x240 canvas needs no ui_base field")
 	assert_eq(data.profile.profile, "vx")
 	assert_false(data.project.has("extensions_root"), "extensions use the new project's default folder")
 	assert_eq(data.maps.keys(), ["start"], "sample maps are not copied")
@@ -111,7 +112,9 @@ func test_godot_style_matches_mv_profile_with_a_1280x720_screen() -> void:
 		assert_eq(str(data.project.get("scenes", {}).get(key, "")), hd_scenes[key], "godot uses the native HD %s screen" % key)
 	var ui: Dictionary = data.system.get("ui", {})
 	assert_eq(ui.get("font_size"), 26, "godot default font size")
+	assert_eq(ui.get("small_font_size"), 18, "godot default small font size: 7 would be unreadable at 1280x720")
 	assert_eq(ui.get("row"), 44, "godot default row height")
+	assert_eq(str(data.project.get("ui_base", "")), "viewport", "the HD screens are laid out at the viewport")
 	assert_eq(str(data.system.get("default_battle_scene", "")), "res://addons/rpg/runtime/ui/battle/godot_battle_scene.gd", "godot default battle scene is the HD one (it overrides scenes.battle)")
 
 

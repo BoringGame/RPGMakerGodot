@@ -449,6 +449,7 @@ func test_overlay_layers_and_character_attachments() -> void:
 	assert_true(s is CanvasLayer and s.layer < env.rpg.ui.layer, "screen layer under the UI")
 	var h: Node = env.rpg.map_overlay_layer("hud")
 	assert_true(h is Control and h.get_parent() is CanvasLayer and h.get_parent().layer > env.rpg.ui.layer, "hud above the UI")
+	assert_eq(h.size, env.rpg.ui.base_size, "the hud canvas is the UI canvas, not the viewport")
 	assert_true(env.rpg.map_overlay_layer("map") == m, "made once")
 	var light := Node2D.new()
 	m.add_child(Node2D.new())

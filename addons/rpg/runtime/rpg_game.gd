@@ -536,8 +536,9 @@ func request_autosave(reason := "event") -> void:
 # --- extension layers ----------------------------------------------------------------------------
 
 ## A layer extensions draw on (RPG.map_overlay_layer): "map" (Node2D in map coordinates, above
-## the characters), "screen" (CanvasLayer under the UI) or "hud" (a 320x240 Control above the UI,
-## scaled like it). Made on first use; kept across transfers.
+## the characters), "screen" (CanvasLayer under the UI) or "hud" (a Control above the UI, the same
+## size as the UI canvas: 320x240 for the default screens, the viewport for the HD ones, and scaled
+## like it). Made on first use; kept across transfers.
 func overlay_layer(space := "map") -> Node:
 	var n: Node = _overlays.get(space)
 	if n != null and is_instance_valid(n):
@@ -563,7 +564,9 @@ func overlay_layer(space := "map") -> Node:
 			var c := Control.new()
 			c.name = "Root"
 			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			c.size = Vector2(RPGUIConfig.area_width, RPGUIConfig.area_height)
+			# The HUD canvas is the UI canvas, not the viewport: the default screens are 320x240
+			# scaled up to fit, so anything drawn on the viewport size would land off their edges.
+			c.size = rpg.ui.base_size if rpg != null and rpg.ui != null else Vector2(320, 240)
 			hl.add_child(c)
 			_sync_hud(hl)
 			_overlays["hud_layer"] = hl

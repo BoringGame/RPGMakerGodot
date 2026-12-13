@@ -244,7 +244,8 @@ func extension_enabled(ext_id: String) -> bool:
 
 ## A node layer over the map. "map": in map coordinates above the characters (moves with the
 ## camera; lights, labels); "screen": fixed to the screen under the menus and messages;
-## "hud": fixed to the screen above menus, messages and battle, laid out at 320x240 like the UI.
+## "hud": fixed to the screen above menus, messages and battle, laid out on the UI canvas
+## (320x240 for the default screens, the viewport for the HD ones).
 ## Nodes added stay across map transfers; remove them in on_map_left when they belong to a map.
 func map_overlay_layer(space := "map") -> Node:
 	if game != null and is_instance_valid(game) and game.has_method("overlay_layer"):

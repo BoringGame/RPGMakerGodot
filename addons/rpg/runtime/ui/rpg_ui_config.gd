@@ -27,6 +27,10 @@ static var row := DEFAULT_ROW
 ## Loads the font settings and `row` from the project's system record. Area dimensions come
 ## from project.godot's viewport settings and are read once at class load, so they are not
 ## touched here. `rpg` is the RPG service node.
+##
+## A project that raises `font_size` without giving `small_font_size` (the godot style did, until
+## the 1280x720 screens landed) gets the small size derived from the body size: on a large canvas
+## the 320x240 default of 7 is no longer scaled up and becomes unreadable.
 static func load_from(rpg: Object) -> void:
 	var ui: Dictionary = {}
 	if rpg != null and ("data" in rpg) and rpg.data != null:
@@ -35,8 +39,14 @@ static func load_from(rpg: Object) -> void:
 			var u: Variant = (sys as Dictionary).get("ui", {})
 			if u is Dictionary:
 				ui = u
-	font_size = _positive(ui.get("font_size"), DEFAULT_FONT_SIZE)
-	small_font_size = _positive(ui.get("small_font_size"), DEFAULT_SMALL_FONT_SIZE)
+	var body := _positive(ui.get("font_size"), 0)
+	font_size = body if body > 0 else DEFAULT_FONT_SIZE
+	if ui.has("small_font_size"):
+		small_font_size = _positive(ui.get("small_font_size"), DEFAULT_SMALL_FONT_SIZE)
+	elif body > 0:
+		small_font_size = maxi(DEFAULT_SMALL_FONT_SIZE, roundi(font_size * 0.7))
+	else:
+		small_font_size = DEFAULT_SMALL_FONT_SIZE
 	row = _positive(ui.get("row"), DEFAULT_ROW)
 	var path: Variant = ui.get("font_path", DEFAULT_FONT_PATH)
 	font_path = (path as String).strip_edges() if path is String else DEFAULT_FONT_PATH

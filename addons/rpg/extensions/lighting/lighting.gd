@@ -483,7 +483,8 @@ func _refresh_clock() -> void:
 		p.self_modulate.a = 0.8
 		p.size = Vector2(44, 18)
 		var corner := str(setting("clock_corner", "bottom_right"))
-		p.position = Vector2(4.0 if corner.ends_with("left") else 320.0 - 48.0, 4.0 if corner.begins_with("top") else 240.0 - 22.0)
+		var area := _hud_area(layer)
+		p.position = Vector2(4.0 if corner.ends_with("left") else area.x - 48.0, 4.0 if corner.begins_with("top") else area.y - 22.0)
 		var l := Label.new()
 		l.name = "Time"
 		l.size = p.size
@@ -495,6 +496,14 @@ func _refresh_clock() -> void:
 		layer.add_child(p)
 		_clock = p
 	(_clock.get_node("Time") as Label).text = clock_text()
+
+
+## The HUD canvas the clock sits on: the UI canvas (320x240 for the default screens, the viewport
+## for the HD ones), so the corner is the real screen corner either way.
+func _hud_area(layer: Control) -> Vector2:
+	if layer != null and layer.size.x > 0.0 and layer.size.y > 0.0:
+		return layer.size
+	return Vector2(320, 240)
 
 
 func _update_clock_visibility() -> void:

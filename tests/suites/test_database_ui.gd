@@ -1304,6 +1304,26 @@ func test_ui_config_reads_system_ui() -> void:
 	assert_eq(Config.font_path, "")
 
 
+## A project that raises the body size but leaves the small one out gets it derived from the body
+## size. The 320x240 default of 7 is scaled up there; a 1280x720 project draws it 1:1.
+func test_ui_config_derives_the_small_font_from_the_body_size() -> void:
+	const Config := preload("res://addons/rpg/runtime/ui/rpg_ui_config.gd")
+	var stub := ConfigStub.new()
+	var data := RPGProjectData.new()
+	data.system = {"ui": {"font_size": 26, "row": 44}}
+	stub.data = data
+	Config.load_from(stub)
+	assert_eq(Config.font_size, 26)
+	assert_eq(Config.small_font_size, 18, "derived from the body size when the project leaves it out")
+	assert_eq(Config.row, 44)
+	data.system = {"ui": {"font_size": 26, "small_font_size": 12}}
+	Config.load_from(stub)
+	assert_eq(Config.small_font_size, 12, "an explicit small size wins")
+	Config.load_from(null)
+	assert_eq(Config.font_size, 9)
+	assert_eq(Config.small_font_size, 7, "no ui record: the 320x240 defaults")
+
+
 ## System > Draw game title: a bool right after the title image, checked by default.
 func test_system_draw_title_field() -> void:
 	var fields := RPGRecordSchemas.fields_for("system")

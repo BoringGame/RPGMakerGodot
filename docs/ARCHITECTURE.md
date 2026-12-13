@@ -70,7 +70,7 @@ addons/rpg/
 								  bestiary）；在项目列出它们之前处于关闭状态
   editor/                         仅编辑器使用的界面（主屏幕、停靠面板、对话框）
 rpg/                              项目数据（见规格中的 "Project layout"）
-	rpg/locales/<code>/             内容语言的覆盖层，按相同相对路径镜像基础文件（只放译文）
+	rpg/locales/en/                  示例工程保留的英文稿素材；没有代码读取，只作以后做英文版时的参考
 assets/                           素材包（每个都有 pack.json）
 extensions/project/               自动生成的项目扩展
 scenes/                           自定义场景（run_scene、战斗）
@@ -341,10 +341,12 @@ func run(ctx: RPGContext, args: Dictionary) -> RPGResult   # 可以 await
 | --- | --- | --- |
 | `map` | `RPGGame.world` 中的 `Node2D` "MapOverlay" | 地图坐标，`z_index` 100，在角色之上，随相机移动 |
 | `screen` | `CanvasLayer` "ScreenOverlay"，layer 10 | 屏幕空间，位于 UI（layer 20）之下 |
-| `hud` | `CanvasLayer` "HudOverlay" 中的 `Control` "Root"（320×240），layer 21 | 在菜单、消息和战斗场景之上；每帧复制 UI 的等比缩放变换 |
+| `hud` | `CanvasLayer` "HudOverlay" 中的 `Control` "Root"（大小＝UI 画布：默认屏幕 320×240，HD 屏幕为视口），layer 21 | 在菜单、消息和战斗场景之上；每帧复制 UI 的等比缩放变换 |
 
 图层在首次使用时创建，并在传送之间保留。`attach_to_character(id, node)` 把 `node` 重新挂到玩家、
 `follower:N` 或某个地图事件之下；挂到事件上的节点会随该地图一起消失。
+
+**UI 画布。**`RPGUI.base_size` 是所有界面屏幕的坐标系：默认屏幕按 320×240 写，整体等比缩放到窗口并居中；`rpg/project.json` 写 `"ui_base": "viewport"` 时画布就是视口（`addons/rpg/runtime/ui/godot/` 的 HD 屏幕按 1280×720 写），不再缩放。这个字段是显式的，替换某一个屏幕不会改变画布；没有该字段的老工程若把 `scenes.title` 指向 `ui/godot/`，仍按视口处理。HUD 图层用的也是这个尺寸，扩展按它定位边角。字号和行高来自 `rpg/database/system.json` 的 `system.ui`（`RPGUIConfig`）；只写了 `font_size` 没写 `small_font_size` 时，小字号按 `font_size × 0.7` 推导，因为 HD 画布不再把 7 px 放大。
 
 **自动存档。**`RPGGame.request_autosave(reason)` 会把它标记到下一个安全点；
 `RPGSaveService.autosave(reason)` 写入 `autosave_slot()`（= `slot_count()`，`max_slots`，默认 16）。

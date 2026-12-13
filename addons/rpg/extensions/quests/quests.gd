@@ -262,6 +262,14 @@ func _layer() -> Control:
 	return l if l is Control else null
 
 
+## The HUD canvas the tracker and toasts are placed on: the UI canvas (320x240 for the default
+## screens, the viewport for the HD ones), so the corners are the real screen corners.
+func _area(layer: Control) -> Vector2:
+	if layer != null and layer.size.x > 0.0 and layer.size.y > 0.0:
+		return layer.size
+	return Vector2(320, 240)
+
+
 func _free_tracker() -> void:
 	if _tracker != null and is_instance_valid(_tracker):
 		_tracker.queue_free()
@@ -310,8 +318,9 @@ func _refresh_tracker() -> void:
 	p.self_modulate.a = 0.8
 	p.size = Vector2(TRACKER_W, h)
 	var corner := str(setting("tracker_corner", "top_right"))
-	var x := 4.0 if corner.ends_with("left") else 320.0 - TRACKER_W - 4.0
-	var y := 4.0 if corner.begins_with("top") else 240.0 - h - 4.0
+	var area := _area(layer)
+	var x := 4.0 if corner.ends_with("left") else area.x - TRACKER_W - 4.0
+	var y := 4.0 if corner.begins_with("top") else area.y - h - 4.0
 	p.position = Vector2(x, y)
 	var title := _label(p, Vector2(6, 3), quest_name(qid), 9, TRACKER_W - 12)
 	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
@@ -402,7 +411,7 @@ func _toast(text: String) -> void:
 	var t := tracker()
 	if t != null and t.position.y < 120.0:
 		top = t.position.y + t.size.y + 4.0
-	p.position = Vector2((320.0 - w) / 2.0, top + _toasts.size() * (TOAST_H + 2.0))
+	p.position = Vector2((_area(layer).x - w) / 2.0, top + _toasts.size() * (TOAST_H + 2.0))
 	_toasts.append(p)
 	var snd: Variant = setting("toast_sound", {})
 	if snd is Dictionary and str(snd.get("file", "")) != "" and rpg.audio != null:

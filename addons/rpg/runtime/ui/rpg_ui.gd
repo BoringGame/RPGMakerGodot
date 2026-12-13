@@ -94,12 +94,21 @@ const BASE_SIZE := Vector2(320, 240)
 var base_size := BASE_SIZE
 
 
-## True when the project points its screens at the native HD ("godot") UI scripts.
-func _uses_hd_ui() -> bool:
+## The canvas the screens are authored on: 320x240 for the default screens; the viewport when
+## project.json says "ui_base": "viewport", which is what the native HD ("godot") screens need.
+## The field is explicit so replacing one screen with a custom one does not change the canvas by
+## accident. Projects made before the field existed still point every screen at ui/godot/, so the
+## old path check stays as a fallback for them.
+func _canvas_base() -> Vector2:
 	var r := rpg()
 	if r == null or r.data == null:
-		return false
-	return str(r.data.scene_setting("title", "")).contains("/godot/")
+		return BASE_SIZE
+	var p: Dictionary = r.data.project
+	if str(p.get("ui_base", "")) == "viewport":
+		return Vector2(RPGUIConfig.area_width, RPGUIConfig.area_height)
+	if not p.has("ui_base") and str(r.data.scene_setting("title", "")).contains("/godot/"):
+		return Vector2(RPGUIConfig.area_width, RPGUIConfig.area_height)
+	return BASE_SIZE
 
 
 func fit_to_screen() -> void:
@@ -132,8 +141,7 @@ func ui_visible_rect(viewport_size := Vector2.ZERO) -> Rect2:
 
 func _ready() -> void:
 	RPGUIConfig.load_from(rpg())
-	if _uses_hd_ui():
-		base_size = Vector2(RPGUIConfig.area_width, RPGUIConfig.area_height)
+	base_size = _canvas_base()
 	root = Control.new()
 	root.name = "Root"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
