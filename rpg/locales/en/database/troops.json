@@ -1,0 +1,29 @@
+{
+  "records": [
+    {
+      "id": "bats",
+      "name": "Bat x2"
+    },
+    {
+      "id": "goblin_boss",
+      "name": "Goblins and Slimes",
+      "pages": [
+        {
+          "id": "goblin_snarls",
+          "name": "Goblin growl",
+          "commands": [
+            {
+              "type": "show_text",
+              "face": null,
+              "text": "The goblin lets out a growl!"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "slimes",
+      "name": "Slime x2"
+    }
+  ]
+}

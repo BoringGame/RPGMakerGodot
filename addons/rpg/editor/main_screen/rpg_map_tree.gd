@@ -171,7 +171,7 @@ func _drop_data(at_position: Vector2, d: Variant) -> void:
 	var target_id := str(target.get_metadata(0)) if target.get_metadata(0) != null else ""
 	if target_id == moving or _is_descendant(target_id, moving):
 		return
-	var index: Dictionary = data.map_index.duplicate(true)
+	var index: Dictionary = data.map_index_base().duplicate(true)
 	var entries: Array = index.get("maps", [])
 	var mv: Dictionary = {}
 	for m in entries:

@@ -58,6 +58,8 @@ func test_generated_project_has_portable_paths_and_its_own_settings() -> void:
 	assert_eq(config.get_value("editor_plugins", "enabled").size(), 2)
 	var data := RPGProjectData.open(ROOT + "/rpg")
 	assert_eq(data.project.name, "Moon Quest")
+	assert_eq(str(data.project.fallback_locale), RPGI18n.default_locale(), "new projects start in the registry default language")
+	assert_false(data.project.has("ui_locale"), "the old field name is not written any more")
 	assert_eq(data.profile.profile, "vx")
 	assert_false(data.project.has("extensions_root"), "extensions use the new project's default folder")
 	assert_eq(data.maps.keys(), ["start"], "sample maps are not copied")
@@ -111,6 +113,41 @@ func test_godot_style_matches_mv_profile_with_a_1280x720_screen() -> void:
 	assert_eq(ui.get("font_size"), 26, "godot default font size")
 	assert_eq(ui.get("row"), 44, "godot default row height")
 	assert_eq(str(data.system.get("default_battle_scene", "")), "res://addons/rpg/runtime/ui/battle/godot_battle_scene.gd", "godot default battle scene is the HD one (it overrides scenes.battle)")
+
+
+## One language choice sets the interface language and the starter data: the chosen language is
+## written into the project's own files, and the project ships no locales/ folder.
+func test_new_project_uses_the_chosen_language() -> void:
+	var result := NewProject.create(ROOT, "Locale Quest", "rm2k", "en")
+	assert_eq(result.error, OK, str(result.messages))
+	var data := RPGProjectData.open(ROOT + "/rpg")
+	assert_eq(str(data.project.fallback_locale), "en")
+	assert_false(data.project.has("content_locale"), "there is no content language setting")
+	assert_eq(str(data.record("actors", "hero").get("name", "")), "Alex", "the starter data is in the chosen language")
+	assert_eq(str(data.map_entry("start").get("name", "")), "Start")
+	# Tests build the project under user://, where map_index's res:// property paths do not resolve,
+	# so the props are read through the relative path the game uses for its own project.
+	assert_eq(str(data._read("maps/start.map.json", {}).get("display_name", "")), "Start", "the name shown when a map starts")
+	assert_true(str(data.project.get("instance_id", "")) != "", "a new project gets its own save/options id")
+	assert_false(DirAccess.dir_exists_absolute(ROOT + "/rpg/locales"), "a new project ships one language, no overlay folder")
+	var en_instance := str(data.project.get("instance_id", ""))
+	_remove_test_folder(ROOT)
+	var zh := NewProject.create(ROOT, "中文任务", "rm2k", "zh-CN")
+	assert_eq(zh.error, OK, str(zh.messages))
+	var zh_data := RPGProjectData.open(ROOT + "/rpg")
+	assert_eq(str(zh_data.project.fallback_locale), "zh_CN", "spelling variants store the registered code")
+	assert_eq(str(zh_data.record("actors", "hero").get("name", "")), "亚历克斯", "the starter data follows the choice")
+	assert_eq(str(zh_data.record("items", "potion").get("name", "")), "治疗药水")
+	assert_eq(str(zh_data.record("items", "potion").get("price", 0)), "50", "only text is translated")
+	assert_eq(str(zh_data.map_entry("start").get("name", "")), "起始", "the first map is named in the chosen language")
+	assert_eq(str(zh_data._read("maps/start.map.json", {}).get("display_name", "")), "起始", "the game shows the same name")
+	assert_true(str(zh_data.project.get("instance_id", "")) != en_instance, "each project gets its own id")
+	assert_eq(str(zh_data.term("new_game")), "开始游戏", "menu terms are translated too")
+	# The chosen language is written in the files themselves, so the editors and the game read it
+	# from the same place and there is nothing else to switch to.
+	assert_eq(str(zh_data.base_file("database/actors.json").get("records", [])[0].get("name", "")), "亚历克斯",
+		"the database editor reads the chosen language from the file")
+	assert_false(DirAccess.dir_exists_absolute(ROOT + "/rpg/locales"), "no overlay folder is generated")
 
 
 func test_nonempty_destinations_and_invalid_inputs_are_refused() -> void:

@@ -73,28 +73,29 @@ func get_value() -> Variant:
 	return _value
 
 
-## [{id, label}] for the current kind, without the empty/allow entries.
+## [{id, label}] for the current kind, without the empty/allow entries. Labels come from the
+## files as authored (the editor works in the source language); the game shows the content
+## language, which would not match the record the editor just typed.
 func entries() -> Array:
 	var out := []
 	if data == null:
 		return out
 	match ref_kind:
 		"switch":
-			for id in data.switches:
-				out.append({"id": id, "label": str(data.switches[id].get("label", ""))})
+			for d in data.editor_rows("state.json", "switches", data.state_defs.get("switches", [])):
+				out.append({"id": str(d.get("id", "")), "label": str(d.get("label", ""))})
 		"variable":
-			for id in data.variables:
-				var v: Dictionary = data.variables[id]
-				out.append({"id": id, "label": "%s (%s)" % [v.get("label", ""), v.get("type", "int")]})
+			for v in data.editor_rows("state.json", "variables", data.state_defs.get("variables", [])):
+				out.append({"id": str(v.get("id", "")), "label": "%s (%s)" % [v.get("label", ""), v.get("type", "int")]})
 		"map":
-			for id in data.maps:
-				out.append({"id": id, "label": str(data.maps[id].get("name", ""))})
+			for m in data.editor_rows("map_index.json", "maps", data.map_index.get("maps", [])):
+				out.append({"id": str(m.get("id", "")), "label": str(m.get("name", ""))})
 		"common_event":
-			for id in data.common_events:
-				out.append({"id": id, "label": str(data.common_events[id].get("name", ""))})
+			for c in data.editor_rows("common_events.json", "common_events", data.common_events_file.get("common_events", [])):
+				out.append({"id": str(c.get("id", "")), "label": str(c.get("name", ""))})
 		"event":
 			if map_id != "":
-				for e in data.map_events(map_id):
+				for e in data.map_events_base(map_id):
 					if e is Dictionary:
 						out.append({"id": str(e.get("id", "")), "label": str(e.get("name", ""))})
 		_:
@@ -103,7 +104,7 @@ func entries() -> Array:
 				# A record type an extension owns (manifest "database_types") loads on first use.
 				if not data.db.has(db_type):
 					data.add_db_types([db_type])
-				for r in data.records(db_type):
+				for r in data.editor_rows("database/%s.json" % db_type, "records", data.records(db_type)):
 					if r is Dictionary and r.has("id"):
 						out.append({"id": str(r.id), "label": str(r.get("name", ""))})
 	return out
@@ -330,13 +331,9 @@ static func save_new_defs(p_data: RPGProjectData) -> Error:
 	var err := RPGJson.save_file(path, disk)
 	if err == OK:
 		p_data.remove_meta("rpg_new_defs")
-		p_data.state_defs = disk
-		for key in ["switches", "variables"]:
-			var reg: Dictionary = p_data.switches if key == "switches" else p_data.variables
-			reg.clear()
-			for d in disk[key]:
-				if d is Dictionary and d.has("id"):
-					reg[d.id] = d
+		# The file is the base (source language); the merged view keeps its overlay rows.
+		p_data.adopt_base_file("state.json", disk)
+		p_data.reload_state()
 	return err
 
 

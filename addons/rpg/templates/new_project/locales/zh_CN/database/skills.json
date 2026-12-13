@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "heal",
+      "name": "治疗",
+      "description": "恢复一名同伴的 HP。",
+      "message": "%1 施放治疗！"
+    },
+    {
+      "id": "fire",
+      "name": "火焰",
+      "description": "灼烧一名敌人。",
+      "message": "%1 施放火焰！"
+    },
+    {
+      "id": "power_strike",
+      "name": "强力打击",
+      "description": "对一名敌人施以重击。",
+      "message": "%1 使用强力打击！"
+    }
+  ]
+}

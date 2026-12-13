@@ -29,6 +29,8 @@ var autosave_labelled := false
 var header_providers: Array[Callable] = []
 ## When valid and it returns false, autosave() does nothing (an extension's "Autosave: Off").
 var autosave_allowed: Callable = Callable()
+## Slots already checked to belong to this project (see `_belongs_to_project()`).
+var _ownership := {}
 
 
 func _init(p_rpg: Node) -> void:
@@ -100,6 +102,7 @@ func build_save() -> Dictionary:
 	return {
 		"schema_version": SCHEMA_VERSION,
 		"project_id": rpg.data.project.get("project_id", ""),
+		"instance_id": _instance_id(),
 		"timestamp": Time.get_datetime_string_from_system(true),
 		"unix_time": int(Time.get_unix_time_from_system()),
 		"play_time": rpg.state.play_time,
@@ -136,11 +139,40 @@ func save(slot: int) -> RPGResult:
 	var err := RPGJson.save_file(slot_path(slot), data)
 	if err != OK:
 		return RPGResult.error("Could not write save slot %d (error %d)." % [slot, err])
+	_ownership[slot] = true
 	return RPGResult.ok(data)
 
 
+func _instance_id() -> String:
+	if rpg == null or rpg.data == null:
+		return ""
+	return str(rpg.data.project.get("instance_id", ""))
+
+
+## Saves carry the project's instance id: a new project that happens to reuse another project's
+## name (Godot's user:// folder is per name) does not list or load the other one's slots. Projects
+## made before instance ids existed have none and keep the old behaviour.
+func _belongs_to_project(d: Dictionary) -> bool:
+	var cur := _instance_id()
+	if cur == "":
+		return true
+	return str(d.get("instance_id", "")) == cur
+
+
 func exists(slot: int) -> bool:
-	return FileAccess.file_exists(slot_path(slot))
+	var path := slot_path(slot)
+	if not FileAccess.file_exists(path):
+		_ownership.erase(slot)
+		return false
+	if _instance_id() == "" or _ownership.has(slot):
+		return true
+	var r := RPGJson.parse_file(path)
+	if not r.ok:
+		return true  # damaged: describe() reports why
+	if not _belongs_to_project(r.data):
+		return false
+	_ownership[slot] = true
+	return true
 
 
 ## Summary for the save screen: {slot, exists, timestamp, play_time, map_name, party, error}.
@@ -227,6 +259,8 @@ func validate(d: Dictionary) -> Array:
 	var problems := []
 	if str(d.get("project_id", "")) != str(rpg.data.project.get("project_id", "")):
 		problems.append("This save belongs to another project ('%s')." % d.get("project_id", ""))
+	elif not _belongs_to_project(d):
+		problems.append("This save belongs to another project that used the same name.")
 	var m: Dictionary = d.get("map", {})
 	if not rpg.data.maps.has(str(m.get("id", ""))):
 		problems.append("The saved map '%s' no longer exists." % m.get("id", ""))

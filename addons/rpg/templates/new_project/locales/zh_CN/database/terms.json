@@ -1,0 +1,770 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "new_game",
+      "name": "新游戏命令",
+      "text": "开始游戏"
+    },
+    {
+      "id": "continue",
+      "name": "继续游戏命令",
+      "text": "继续游戏"
+    },
+    {
+      "id": "quit",
+      "name": "退出游戏命令",
+      "text": "退出游戏"
+    },
+    {
+      "id": "item",
+      "name": "物品命令",
+      "text": "物品"
+    },
+    {
+      "id": "skill",
+      "name": "技能命令",
+      "text": "技能"
+    },
+    {
+      "id": "equip",
+      "name": "装备命令",
+      "text": "装备"
+    },
+    {
+      "id": "status",
+      "name": "状态命令",
+      "text": "状态"
+    },
+    {
+      "id": "options",
+      "name": "设置命令",
+      "text": "设置"
+    },
+    {
+      "id": "save",
+      "name": "存档命令",
+      "text": "存档"
+    },
+    {
+      "id": "fight",
+      "name": "战斗命令",
+      "text": "战斗"
+    },
+    {
+      "id": "attack",
+      "name": "攻击命令",
+      "text": "攻击"
+    },
+    {
+      "id": "guard",
+      "name": "防御命令",
+      "text": "防御"
+    },
+    {
+      "id": "escape",
+      "name": "逃跑命令",
+      "text": "逃跑"
+    },
+    {
+      "id": "row",
+      "name": "队列命令",
+      "text": "队列"
+    },
+    {
+      "id": "buy",
+      "name": "购买命令",
+      "text": "购买"
+    },
+    {
+      "id": "sell",
+      "name": "出售命令",
+      "text": "出售"
+    },
+    {
+      "id": "cancel",
+      "name": "取消命令",
+      "text": "取消"
+    },
+    {
+      "id": "key_items",
+      "name": "重要物品标签",
+      "text": "重要物品"
+    },
+    {
+      "id": "game_over",
+      "name": "游戏结束标题",
+      "text": "游戏结束"
+    },
+    {
+      "id": "gold_unit",
+      "name": "货币单位",
+      "text": "金币"
+    },
+    {
+      "id": "level",
+      "name": "等级缩写",
+      "text": "等级"
+    },
+    {
+      "id": "exp",
+      "name": "经验缩写",
+      "text": "经验"
+    },
+    {
+      "id": "hp",
+      "name": "属性名称：hp",
+      "text": "生命"
+    },
+    {
+      "id": "sp",
+      "name": "属性名称：sp",
+      "text": "魔力"
+    },
+    {
+      "id": "mhp",
+      "name": "属性名称：mhp",
+      "text": "最大生命"
+    },
+    {
+      "id": "msp",
+      "name": "属性名称：msp",
+      "text": "最大魔力"
+    },
+    {
+      "id": "str",
+      "name": "属性名称：str",
+      "text": "力量"
+    },
+    {
+      "id": "dex",
+      "name": "属性名称：dex",
+      "text": "灵巧"
+    },
+    {
+      "id": "agi",
+      "name": "属性名称：agi",
+      "text": "敏捷"
+    },
+    {
+      "id": "int",
+      "name": "属性名称：int",
+      "text": "智力"
+    },
+    {
+      "id": "atk",
+      "name": "属性名称：atk",
+      "text": "攻击力"
+    },
+    {
+      "id": "pdef",
+      "name": "属性名称：pdef",
+      "text": "物防"
+    },
+    {
+      "id": "mdef",
+      "name": "属性名称：mdef",
+      "text": "魔防"
+    },
+    {
+      "id": "battle_attack",
+      "name": "战斗消息：攻击",
+      "text": "%1 发起攻击！"
+    },
+    {
+      "id": "battle_guard",
+      "name": "战斗消息：防御",
+      "text": "%1 正在防御。"
+    },
+    {
+      "id": "battle_wait",
+      "name": "战斗消息：等待",
+      "text": "%1 在等待。"
+    },
+    {
+      "id": "battle_use_skill",
+      "name": "战斗消息：使用技能",
+      "text": "%1 使用了 %2！"
+    },
+    {
+      "id": "battle_use_item",
+      "name": "战斗消息：使用物品",
+      "text": "%1 使用了 %2！"
+    },
+    {
+      "id": "battle_cannot_use",
+      "name": "战斗消息：无法使用",
+      "text": "%1 无法使用 %2！"
+    },
+    {
+      "id": "battle_damage",
+      "name": "战斗消息：伤害",
+      "text": "%1 受到 %2 点伤害！"
+    },
+    {
+      "id": "battle_no_damage",
+      "name": "战斗消息：无伤害",
+      "text": "%1 没有受到伤害。"
+    },
+    {
+      "id": "battle_recover",
+      "name": "战斗消息：恢复",
+      "text": "%1 恢复了 %2 点%3！"
+    },
+    {
+      "id": "battle_resource_damage",
+      "name": "战斗消息：资源伤害",
+      "text": "%1 失去了 %2 点%3！"
+    },
+    {
+      "id": "battle_miss",
+      "name": "战斗消息：未命中",
+      "text": "%1 的攻击落空了！"
+    },
+    {
+      "id": "battle_evade",
+      "name": "战斗消息：闪避",
+      "text": "%1 闪避了攻击！"
+    },
+    {
+      "id": "battle_critical",
+      "name": "战斗消息：暴击",
+      "text": "会心一击！"
+    },
+    {
+      "id": "battle_state_added",
+      "name": "战斗消息：状态附加",
+      "text": "%1 受到了 %2 的影响！"
+    },
+    {
+      "id": "battle_state_removed",
+      "name": "战斗消息：状态解除",
+      "text": "%1 不再受 %2 影响。"
+    },
+    {
+      "id": "battle_state_resisted",
+      "name": "战斗消息：状态抵抗",
+      "text": "%1 抵抗了 %2。"
+    },
+    {
+      "id": "battle_knockout",
+      "name": "战斗消息：倒地",
+      "text": "%1 倒下了！"
+    },
+    {
+      "id": "battle_revive",
+      "name": "战斗消息：复活",
+      "text": "%1 复活了！"
+    },
+    {
+      "id": "battle_escape",
+      "name": "战斗消息：逃跑",
+      "text": "队伍成功逃跑了！"
+    },
+    {
+      "id": "battle_escape_fail",
+      "name": "战斗消息：逃跑失败",
+      "text": "无法逃跑！"
+    },
+    {
+      "id": "battle_no_escape",
+      "name": "战斗消息：无法逃跑",
+      "text": "无路可逃！"
+    },
+    {
+      "id": "battle_appear",
+      "name": "战斗消息：出现",
+      "text": "%1 出现了！"
+    },
+    {
+      "id": "battle_victory",
+      "name": "战斗消息：胜利",
+      "text": "胜利！"
+    },
+    {
+      "id": "battle_defeat",
+      "name": "战斗消息：失败",
+      "text": "队伍全灭了……"
+    },
+    {
+      "id": "battle_exp",
+      "name": "战斗消息：经验",
+      "text": "获得 %1 点经验！"
+    },
+    {
+      "id": "battle_gold",
+      "name": "战斗消息：金币",
+      "text": "获得 %1 \\G！"
+    },
+    {
+      "id": "battle_item_found",
+      "name": "战斗消息：获得物品",
+      "text": "获得了 %1！"
+    },
+    {
+      "id": "battle_level_up",
+      "name": "战斗消息：升级",
+      "text": "%1 升到了 %2 级！"
+    },
+    {
+      "id": "battle_learned",
+      "name": "战斗消息：学会技能",
+      "text": "%1 学会了 %2！"
+    },
+    {
+      "id": "battle_slip",
+      "name": "战斗消息：持续伤害",
+      "text": "%1 因 %3 受到 %2 点伤害！"
+    },
+    {
+      "id": "battle_nothing",
+      "name": "战斗消息：无效果",
+      "text": "什么也没有发生。"
+    },
+    {
+      "id": "battle_row_move",
+      "name": "战斗消息：改变队列",
+      "text": "%1 改变了队列。"
+    },
+    {
+      "id": "battle_preemptive",
+      "name": "战斗开始：先制",
+      "text": "%1 先发制人！"
+    },
+    {
+      "id": "battle_surprise",
+      "name": "战斗开始：偷袭",
+      "text": "%1 遭到突袭！"
+    },
+    {
+      "id": "battle_initiative",
+      "name": "战斗开始：主动",
+      "text": "%1 抢得先机！"
+    },
+    {
+      "id": "battle_back_attack",
+      "name": "战斗开始：背后攻击",
+      "text": "队伍遭到背后袭击！"
+    },
+    {
+      "id": "battle_surround",
+      "name": "战斗开始：包围",
+      "text": "队伍被包围了！"
+    },
+    {
+      "id": "battle_pincer",
+      "name": "战斗开始：夹击",
+      "text": "夹击！无路可逃！"
+    },
+    {
+      "id": "battle_miss_word",
+      "name": "战斗弹出：Miss",
+      "text": "未命中"
+    },
+    {
+      "id": "battle_counter",
+      "name": "战斗消息：反击",
+      "text": "%1 反击！"
+    },
+    {
+      "id": "battle_magic_reflection",
+      "name": "战斗消息：魔法反射",
+      "text": "%1 反射了魔法！"
+    },
+    {
+      "id": "battle_substitute",
+      "name": "战斗消息：替身",
+      "text": "%1 掩护了 %2！"
+    },
+    {
+      "id": "battle_acts_under_state",
+      "name": "战斗消息：受状态驱动",
+      "text": "%1 受 %2 驱使行动！"
+    },
+    {
+      "id": "battle_flee",
+      "name": "战斗消息：敌人逃跑",
+      "text": "%1 逃走了！"
+    },
+    {
+      "id": "battle_buff_up",
+      "name": "战斗消息：增益",
+      "text": "%1 的 %2 被提升了！"
+    },
+    {
+      "id": "battle_observe",
+      "name": "战斗消息：观察",
+      "text": "%1 正在观察。"
+    },
+    {
+      "id": "battle_charge",
+      "name": "战斗消息：蓄力",
+      "text": "%1 正在蓄力！"
+    },
+    {
+      "id": "battle_self_destruct",
+      "name": "战斗消息：自爆",
+      "text": "%1 自爆了！"
+    },
+    {
+      "id": "battle_transform",
+      "name": "战斗消息：变身",
+      "text": "%1 变身了！"
+    },
+    {
+      "id": "battle_stat_up",
+      "name": "战斗消息：属性提升",
+      "text": "%1 的 %2 提升了 %3！"
+    },
+    {
+      "id": "battle_buff_down",
+      "name": "战斗消息：减益",
+      "text": "%1 的 %2 被降低了！"
+    },
+    {
+      "id": "battle_buff_back",
+      "name": "战斗消息：增益恢复正常",
+      "text": "%1 的 %2 恢复了正常！"
+    },
+    {
+      "id": "inn_1",
+      "name": "旅店消息样式 1",
+      "text": "欢迎！每晚 %1 \\G。要住下吗？"
+    },
+    {
+      "id": "inn_2",
+      "name": "旅店消息样式 2",
+      "text": "住宿需要 %1 \\G。要住下吗？"
+    },
+    {
+      "id": "inn_no_gold",
+      "name": "旅店：金币不足",
+      "text": "抱歉，你的金币不够。"
+    },
+    {
+      "id": "leave",
+      "name": "离开命令",
+      "text": "离开"
+    },
+    {
+      "id": "game_end",
+      "name": "结束游戏命令",
+      "text": "结束游戏"
+    },
+    {
+      "id": "time",
+      "name": "游玩时间标签",
+      "text": "时间"
+    },
+    {
+      "id": "no_items",
+      "name": "物品列表：空",
+      "text": "没有物品。"
+    },
+    {
+      "id": "parameters",
+      "name": "状态：属性标题",
+      "text": "能力值"
+    },
+    {
+      "id": "next_level",
+      "name": "状态：下一等级",
+      "text": "下一级"
+    },
+    {
+      "id": "equipment",
+      "name": "状态：装备标题",
+      "text": "装备"
+    },
+    {
+      "id": "profile",
+      "name": "状态：简介标题",
+      "text": "档案"
+    },
+    {
+      "id": "profile_ok",
+      "name": "状态：简介提示",
+      "text": "确认：档案"
+    },
+    {
+      "id": "to_title",
+      "name": "结束游戏：返回标题",
+      "text": "返回标题"
+    },
+    {
+      "id": "remove_equipment",
+      "name": "装备：卸下",
+      "text": "卸下"
+    },
+    {
+      "id": "remove_equipment_help",
+      "name": "装备：卸下说明",
+      "text": "卸下装备。"
+    },
+    {
+      "id": "status_normal",
+      "name": "状态：正常",
+      "text": "普通"
+    },
+    {
+      "id": "no_effect",
+      "name": "物品/技能：无效果",
+      "text": "没有效果。"
+    },
+    {
+      "id": "save_unavailable",
+      "name": "存档：不可用",
+      "text": "无法存档。"
+    },
+    {
+      "id": "save_disabled",
+      "name": "存档：此处不可用",
+      "text": "此处无法存档。"
+    },
+    {
+      "id": "save_which",
+      "name": "存档画面：选择文件",
+      "text": "保存到哪个存档？"
+    },
+    {
+      "id": "load_which",
+      "name": "读档画面：选择文件",
+      "text": "读取哪个存档？"
+    },
+    {
+      "id": "save_auto",
+      "name": "存档栏位：自动",
+      "text": "自动"
+    },
+    {
+      "id": "save_empty",
+      "name": "存档栏位：空",
+      "text": "空"
+    },
+    {
+      "id": "save_file",
+      "name": "存档栏位：编号",
+      "text": "存档 %02d"
+    },
+    {
+      "id": "save_time",
+      "name": "存档栏位：游玩时间",
+      "text": "时间 %s"
+    },
+    {
+      "id": "save_saved",
+      "name": "存档画面：已保存",
+      "text": "已保存到存档 %02d。"
+    },
+    {
+      "id": "save_loading",
+      "name": "存档画面：读取中",
+      "text": "读取中……"
+    },
+    {
+      "id": "shop_welcome",
+      "name": "商店：欢迎",
+      "text": "欢迎！需要什么？"
+    },
+    {
+      "id": "shop_anything_else",
+      "name": "商店：还需要别的吗",
+      "text": "还需要别的吗？"
+    },
+    {
+      "id": "shop_buy_prompt",
+      "name": "商店：购买提示",
+      "text": "要买什么？"
+    },
+    {
+      "id": "shop_sell_prompt",
+      "name": "商店：出售提示",
+      "text": "要卖什么？"
+    },
+    {
+      "id": "shop_how_many",
+      "name": "商店：数量提示",
+      "text": "要几个？"
+    },
+    {
+      "id": "shop_nothing_sell",
+      "name": "商店：没有可出售的物品",
+      "text": "没有可出售的物品。"
+    },
+    {
+      "id": "shop_owned",
+      "name": "商店：持有数",
+      "text": "持有"
+    },
+    {
+      "id": "shop_equipped",
+      "name": "商店：已装备",
+      "text": "装备中"
+    },
+    {
+      "id": "shop_total",
+      "name": "商店：合计",
+      "text": "合计 %d %s"
+    },
+    {
+      "id": "opt_music",
+      "name": "设置：音乐音量",
+      "text": "音乐音量"
+    },
+    {
+      "id": "opt_sound",
+      "name": "设置：音效音量",
+      "text": "音效音量"
+    },
+    {
+      "id": "opt_speed",
+      "name": "设置：文字速度",
+      "text": "文字速度"
+    },
+    {
+      "id": "opt_dash",
+      "name": "设置：始终奔跑",
+      "text": "始终奔跑"
+    },
+    {
+      "id": "opt_fullscreen",
+      "name": "设置：全屏",
+      "text": "全屏"
+    },
+    {
+      "id": "opt_scaling",
+      "name": "设置：缩放",
+      "text": "缩放"
+    },
+    {
+      "id": "opt_done",
+      "name": "设置：完成",
+      "text": "完成"
+    },
+    {
+      "id": "opt_on",
+      "name": "设置：开",
+      "text": "开"
+    },
+    {
+      "id": "opt_off",
+      "name": "设置：关",
+      "text": "关"
+    },
+    {
+      "id": "opt_slow",
+      "name": "设置：慢",
+      "text": "慢"
+    },
+    {
+      "id": "opt_normal",
+      "name": "设置：正常速度",
+      "text": "普通"
+    },
+    {
+      "id": "opt_fast",
+      "name": "设置：快",
+      "text": "快"
+    },
+    {
+      "id": "opt_instant",
+      "name": "设置：瞬间",
+      "text": "瞬间"
+    },
+    {
+      "id": "opt_fit",
+      "name": "设置：适应画面",
+      "text": "适应"
+    },
+    {
+      "id": "opt_pixel",
+      "name": "设置：像素缩放",
+      "text": "像素"
+    },
+    {
+      "id": "opt_help_music",
+      "name": "设置帮助：音乐",
+      "text": "背景音乐与胜利音乐。左右键调整。"
+    },
+    {
+      "id": "opt_help_sound",
+      "name": "设置帮助：音效",
+      "text": "音效音量。左右键调整。"
+    },
+    {
+      "id": "opt_help_speed",
+      "name": "设置帮助：文字速度",
+      "text": "文字显示的速度。"
+    },
+    {
+      "id": "opt_help_dash",
+      "name": "设置帮助：始终奔跑",
+      "text": "无需按住奔跑键即可奔跑。"
+    },
+    {
+      "id": "opt_help_fullscreen",
+      "name": "设置帮助：全屏",
+      "text": "铺满屏幕（Alt+Enter 或 F4 也可切换）。"
+    },
+    {
+      "id": "opt_help_scale",
+      "name": "设置帮助：缩放",
+      "text": "适应：尽可能放大。像素：只按整数倍放大。"
+    },
+    {
+      "id": "opt_help_done",
+      "name": "设置帮助：完成",
+      "text": "保存设置并返回。"
+    },
+    {
+      "id": "name_for",
+      "name": "姓名输入：为角色",
+      "text": "%s 的名字"
+    },
+    {
+      "id": "name_enter",
+      "name": "姓名输入：标题",
+      "text": "输入名字"
+    },
+    {
+      "id": "name_hint",
+      "name": "姓名输入：按钮提示",
+      "text": "%s：选择   %s：删除"
+    },
+    {
+      "id": "press_button",
+      "name": "游戏结束：按任意键",
+      "text": "按任意键"
+    },
+    {
+      "id": "debug",
+      "name": "调试画面：标题",
+      "text": "调试"
+    },
+    {
+      "id": "debug_playtest",
+      "name": "调试画面：副标题",
+      "text": "试玩"
+    },
+    {
+      "id": "debug_switches",
+      "name": "调试页：开关",
+      "text": "开关"
+    },
+    {
+      "id": "debug_variables",
+      "name": "调试页：变量",
+      "text": "变量"
+    },
+    {
+      "id": "debug_events",
+      "name": "调试页：事件",
+      "text": "事件"
+    },
+    {
+      "id": "debug_none",
+      "name": "调试：未定义",
+      "text": "（未定义）"
+    }
+  ]
+}

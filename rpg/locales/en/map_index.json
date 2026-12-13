@@ -1,0 +1,20 @@
+{
+  "maps": [
+    {
+      "id": "town",
+      "name": "Riverside Town"
+    },
+    {
+      "id": "house_inside",
+      "name": "Elder's House"
+    },
+    {
+      "id": "field",
+      "name": "Greenfield"
+    },
+    {
+      "id": "garden",
+      "name": "Garden"
+    }
+  ]
+}

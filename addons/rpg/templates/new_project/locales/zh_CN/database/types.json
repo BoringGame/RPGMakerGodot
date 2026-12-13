@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "elements",
+      "name": "属性",
+      "entries": [
+        {
+          "id": "fire",
+          "name": "火"
+        },
+        {
+          "id": "ice",
+          "name": "冰"
+        },
+        {
+          "id": "physical",
+          "name": "物理"
+        }
+      ]
+    },
+    {
+      "id": "skill_types",
+      "name": "技能类型",
+      "entries": [
+        {
+          "id": "magic",
+          "name": "魔法"
+        },
+        {
+          "id": "special",
+          "name": "绝招"
+        }
+      ]
+    },
+    {
+      "id": "weapon_types",
+      "name": "武器类型",
+      "entries": [
+        {
+          "id": "sword",
+          "name": "剑"
+        },
+        {
+          "id": "staff",
+          "name": "杖"
+        },
+        {
+          "id": "bow",
+          "name": "弓"
+        }
+      ]
+    },
+    {
+      "id": "armor_types",
+      "name": "防具类型",
+      "entries": [
+        {
+          "id": "light",
+          "name": "轻甲"
+        },
+        {
+          "id": "shield",
+          "name": "盾牌"
+        },
+        {
+          "id": "heavy",
+          "name": "重甲"
+        }
+      ]
+    },
+    {
+      "id": "equip_slots",
+      "name": "装备槽",
+      "entries": [
+        {
+          "id": "weapon",
+          "name": "武器"
+        },
+        {
+          "id": "shield",
+          "name": "盾牌"
+        },
+        {
+          "id": "body",
+          "name": "身体"
+        },
+        {
+          "id": "accessory",
+          "name": "装饰品"
+        }
+      ]
+    }
+  ]
+}

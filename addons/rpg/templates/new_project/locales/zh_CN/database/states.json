@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "knockout",
+      "name": "死亡",
+      "messages": {
+        "added": "%1 倒下了！",
+        "removed": "%1 复活了！"
+      }
+    },
+    {
+      "id": "poison",
+      "name": "中毒",
+      "messages": {
+        "added": "%1 中毒了！",
+        "removed": "%1 的中毒解除了。"
+      }
+    },
+    {
+      "id": "sleep",
+      "name": "睡眠",
+      "messages": {
+        "added": "%1 睡着了！",
+        "removed": "%1 醒来了。"
+      }
+    },
+    {
+      "id": "confusion",
+      "name": "混乱",
+      "messages": {
+        "added": "%1 陷入混乱了！",
+        "removed": "%1 的混乱解除了。"
+      }
+    }
+  ]
+}

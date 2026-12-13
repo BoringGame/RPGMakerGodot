@@ -1,0 +1,769 @@
+{
+  "records": [
+    {
+      "id": "new_game",
+      "name": "New Game command",
+      "text": "New Game"
+    },
+    {
+      "id": "continue",
+      "name": "Continue command",
+      "text": "Continue"
+    },
+    {
+      "id": "quit",
+      "name": "Quit command",
+      "text": "Quit"
+    },
+    {
+      "id": "item",
+      "name": "Item command",
+      "text": "Item"
+    },
+    {
+      "id": "skill",
+      "name": "Skill command",
+      "text": "Skill"
+    },
+    {
+      "id": "equip",
+      "name": "Equip command",
+      "text": "Equip"
+    },
+    {
+      "id": "status",
+      "name": "Status command",
+      "text": "Status"
+    },
+    {
+      "id": "options",
+      "name": "Options command",
+      "text": "Options"
+    },
+    {
+      "id": "save",
+      "name": "Save command",
+      "text": "Save"
+    },
+    {
+      "id": "fight",
+      "name": "Battle command",
+      "text": "Battle"
+    },
+    {
+      "id": "attack",
+      "name": "Attack command",
+      "text": "Attack"
+    },
+    {
+      "id": "guard",
+      "name": "Defend command",
+      "text": "Defend"
+    },
+    {
+      "id": "escape",
+      "name": "Escape command",
+      "text": "Escape"
+    },
+    {
+      "id": "row",
+      "name": "Formation command",
+      "text": "Formation"
+    },
+    {
+      "id": "buy",
+      "name": "Buy command",
+      "text": "Buy"
+    },
+    {
+      "id": "sell",
+      "name": "Sell command",
+      "text": "Sell"
+    },
+    {
+      "id": "cancel",
+      "name": "Cancel command",
+      "text": "Cancel"
+    },
+    {
+      "id": "key_items",
+      "name": "Key items label",
+      "text": "Key Items"
+    },
+    {
+      "id": "game_over",
+      "name": "Game over title",
+      "text": "Game Over"
+    },
+    {
+      "id": "gold_unit",
+      "name": "Currency unit",
+      "text": "Gold"
+    },
+    {
+      "id": "level",
+      "name": "Level abbreviation",
+      "text": "Lv"
+    },
+    {
+      "id": "exp",
+      "name": "EXP abbreviation",
+      "text": "EXP"
+    },
+    {
+      "id": "hp",
+      "name": "Stat name: hp",
+      "text": "HP"
+    },
+    {
+      "id": "sp",
+      "name": "Stat name: sp",
+      "text": "MP"
+    },
+    {
+      "id": "mhp",
+      "name": "Stat name: mhp",
+      "text": "Max HP"
+    },
+    {
+      "id": "msp",
+      "name": "Stat name: msp",
+      "text": "Max MP"
+    },
+    {
+      "id": "str",
+      "name": "Stat name: str",
+      "text": "STR"
+    },
+    {
+      "id": "dex",
+      "name": "Stat name: dex",
+      "text": "DEX"
+    },
+    {
+      "id": "agi",
+      "name": "Stat name: agi",
+      "text": "AGI"
+    },
+    {
+      "id": "int",
+      "name": "Stat name: int",
+      "text": "INT"
+    },
+    {
+      "id": "atk",
+      "name": "Stat name: atk",
+      "text": "ATK"
+    },
+    {
+      "id": "pdef",
+      "name": "Stat name: pdef",
+      "text": "PDEF"
+    },
+    {
+      "id": "mdef",
+      "name": "Stat name: mdef",
+      "text": "MDEF"
+    },
+    {
+      "id": "battle_attack",
+      "name": "Battle message: attack",
+      "text": "%1 attacks!"
+    },
+    {
+      "id": "battle_guard",
+      "name": "Battle message: defend",
+      "text": "%1 is defending."
+    },
+    {
+      "id": "battle_wait",
+      "name": "Battle message: wait",
+      "text": "%1 is waiting."
+    },
+    {
+      "id": "battle_use_skill",
+      "name": "Battle message: use skill",
+      "text": "%1 uses %2!"
+    },
+    {
+      "id": "battle_use_item",
+      "name": "Battle message: use item",
+      "text": "%1 uses %2!"
+    },
+    {
+      "id": "battle_cannot_use",
+      "name": "Battle message: cannot use",
+      "text": "%1 cannot use %2!"
+    },
+    {
+      "id": "battle_damage",
+      "name": "Battle message: damage",
+      "text": "%1 takes %2 damage!"
+    },
+    {
+      "id": "battle_no_damage",
+      "name": "Battle message: no damage",
+      "text": "%1 takes no damage."
+    },
+    {
+      "id": "battle_recover",
+      "name": "Battle message: recover",
+      "text": "%1 recovers %2 %3!"
+    },
+    {
+      "id": "battle_resource_damage",
+      "name": "Battle message: resource loss",
+      "text": "%1 loses %2 %3!"
+    },
+    {
+      "id": "battle_miss",
+      "name": "Battle message: miss",
+      "text": "%1's attack misses!"
+    },
+    {
+      "id": "battle_evade",
+      "name": "Battle message: evade",
+      "text": "%1 evades the attack!"
+    },
+    {
+      "id": "battle_critical",
+      "name": "Battle message: critical",
+      "text": "Critical hit!"
+    },
+    {
+      "id": "battle_state_added",
+      "name": "Battle message: state added",
+      "text": "%1 is affected by %2!"
+    },
+    {
+      "id": "battle_state_removed",
+      "name": "Battle message: state removed",
+      "text": "%1 is no longer affected by %2."
+    },
+    {
+      "id": "battle_state_resisted",
+      "name": "Battle message: state resisted",
+      "text": "%1 resists %2."
+    },
+    {
+      "id": "battle_knockout",
+      "name": "Battle message: down",
+      "text": "%1 has fallen!"
+    },
+    {
+      "id": "battle_revive",
+      "name": "Battle message: revive",
+      "text": "%1 is revived!"
+    },
+    {
+      "id": "battle_escape",
+      "name": "Battle message: escape",
+      "text": "The party escapes!"
+    },
+    {
+      "id": "battle_escape_fail",
+      "name": "Battle message: escape failed",
+      "text": "Cannot escape!"
+    },
+    {
+      "id": "battle_no_escape",
+      "name": "Battle message: no escape",
+      "text": "There is no escape!"
+    },
+    {
+      "id": "battle_appear",
+      "name": "Battle message: appear",
+      "text": "%1 appears!"
+    },
+    {
+      "id": "battle_victory",
+      "name": "Battle message: victory",
+      "text": "Victory!"
+    },
+    {
+      "id": "battle_defeat",
+      "name": "Battle message: defeat",
+      "text": "The party has fallen..."
+    },
+    {
+      "id": "battle_exp",
+      "name": "Battle message: exp",
+      "text": "Gained %1 EXP!"
+    },
+    {
+      "id": "battle_gold",
+      "name": "Battle message: gold",
+      "text": "Gained %1 \\G!"
+    },
+    {
+      "id": "battle_item_found",
+      "name": "Battle message: item gained",
+      "text": "Obtained %1!"
+    },
+    {
+      "id": "battle_level_up",
+      "name": "Battle message: level up",
+      "text": "%1 reaches level %2!"
+    },
+    {
+      "id": "battle_learned",
+      "name": "Battle message: skill learned",
+      "text": "%1 learns %2!"
+    },
+    {
+      "id": "battle_slip",
+      "name": "Battle message: recurring damage",
+      "text": "%1 takes %2 damage from %3!"
+    },
+    {
+      "id": "battle_nothing",
+      "name": "Battle message: no effect",
+      "text": "Nothing happened."
+    },
+    {
+      "id": "battle_row_move",
+      "name": "Battle message: formation change",
+      "text": "%1 changes formation."
+    },
+    {
+      "id": "battle_preemptive",
+      "name": "Battle start: preemptive",
+      "text": "%1 strikes first!"
+    },
+    {
+      "id": "battle_surprise",
+      "name": "Battle start: surprise",
+      "text": "%1 is caught off guard!"
+    },
+    {
+      "id": "battle_initiative",
+      "name": "Battle start: initiative",
+      "text": "%1 seizes the initiative!"
+    },
+    {
+      "id": "battle_back_attack",
+      "name": "Battle start: back attack",
+      "text": "The party is attacked from behind!"
+    },
+    {
+      "id": "battle_surround",
+      "name": "Battle start: surround",
+      "text": "The party is surrounded!"
+    },
+    {
+      "id": "battle_pincer",
+      "name": "Battle start: pincer",
+      "text": "Pincer attack! There is no escape!"
+    },
+    {
+      "id": "battle_miss_word",
+      "name": "Battle popup: Miss",
+      "text": "Miss"
+    },
+    {
+      "id": "battle_counter",
+      "name": "Battle message: counter",
+      "text": "%1 counters!"
+    },
+    {
+      "id": "battle_magic_reflection",
+      "name": "Battle message: magic reflected",
+      "text": "%1 reflects the spell!"
+    },
+    {
+      "id": "battle_substitute",
+      "name": "Battle message: cover",
+      "text": "%1 covers %2!"
+    },
+    {
+      "id": "battle_acts_under_state",
+      "name": "Battle message: state-driven",
+      "text": "%1 acts under %2!"
+    },
+    {
+      "id": "battle_flee",
+      "name": "Battle message: enemy escapes",
+      "text": "%1 runs away!"
+    },
+    {
+      "id": "battle_buff_up",
+      "name": "Battle message: buff",
+      "text": "%1's %2 goes up!"
+    },
+    {
+      "id": "battle_observe",
+      "name": "Battle message: observe",
+      "text": "%1 is watching."
+    },
+    {
+      "id": "battle_charge",
+      "name": "Battle message: charge",
+      "text": "%1 is charging!"
+    },
+    {
+      "id": "battle_self_destruct",
+      "name": "Battle message: self-destruct",
+      "text": "%1 self-destructs!"
+    },
+    {
+      "id": "battle_transform",
+      "name": "Battle message: transform",
+      "text": "%1 transforms!"
+    },
+    {
+      "id": "battle_stat_up",
+      "name": "Battle message: stat up",
+      "text": "%1's %2 rises by %3!"
+    },
+    {
+      "id": "battle_buff_down",
+      "name": "Battle message: debuff",
+      "text": "%1's %2 goes down!"
+    },
+    {
+      "id": "battle_buff_back",
+      "name": "Battle message: buff expires",
+      "text": "%1's %2 returns to normal!"
+    },
+    {
+      "id": "inn_1",
+      "name": "Inn message style 1",
+      "text": "Welcome! %1 \\G a night. Will you stay?"
+    },
+    {
+      "id": "inn_2",
+      "name": "Inn message style 2",
+      "text": "Staying costs %1 \\G. Will you stay?"
+    },
+    {
+      "id": "inn_no_gold",
+      "name": "Inn: not enough gold",
+      "text": "Sorry, you do not have enough gold."
+    },
+    {
+      "id": "leave",
+      "name": "Leave command",
+      "text": "Leave"
+    },
+    {
+      "id": "game_end",
+      "name": "End game command",
+      "text": "End Game"
+    },
+    {
+      "id": "time",
+      "name": "Play time label",
+      "text": "Time"
+    },
+    {
+      "id": "no_items",
+      "name": "Item list: empty",
+      "text": "No items."
+    },
+    {
+      "id": "parameters",
+      "name": "Status: stat header",
+      "text": "Parameters"
+    },
+    {
+      "id": "next_level",
+      "name": "Status: next level",
+      "text": "Next level"
+    },
+    {
+      "id": "equipment",
+      "name": "Status: equipment header",
+      "text": "Equip"
+    },
+    {
+      "id": "profile",
+      "name": "Status: profile header",
+      "text": "Profile"
+    },
+    {
+      "id": "profile_ok",
+      "name": "Status: profile prompt",
+      "text": "Confirm: profile"
+    },
+    {
+      "id": "to_title",
+      "name": "End game: to title",
+      "text": "To Title"
+    },
+    {
+      "id": "remove_equipment",
+      "name": "Equip: remove",
+      "text": "Remove"
+    },
+    {
+      "id": "remove_equipment_help",
+      "name": "Equip: remove description",
+      "text": "Remove the equipment."
+    },
+    {
+      "id": "status_normal",
+      "name": "Status: normal",
+      "text": "Normal"
+    },
+    {
+      "id": "no_effect",
+      "name": "Item/skill: no effect",
+      "text": "No effect."
+    },
+    {
+      "id": "save_unavailable",
+      "name": "Save: unavailable",
+      "text": "Cannot save."
+    },
+    {
+      "id": "save_disabled",
+      "name": "Save: not here",
+      "text": "You cannot save here."
+    },
+    {
+      "id": "save_which",
+      "name": "Save screen: choose file",
+      "text": "Which save slot?"
+    },
+    {
+      "id": "load_which",
+      "name": "Load screen: choose file",
+      "text": "Which save slot do you want to load?"
+    },
+    {
+      "id": "save_auto",
+      "name": "Save slot: auto",
+      "text": "Auto"
+    },
+    {
+      "id": "save_empty",
+      "name": "Save slot: empty",
+      "text": "Empty"
+    },
+    {
+      "id": "save_file",
+      "name": "Save slot: number",
+      "text": "Save %02d"
+    },
+    {
+      "id": "save_time",
+      "name": "Save slot: play time",
+      "text": "Time %s"
+    },
+    {
+      "id": "save_saved",
+      "name": "Save screen: saved",
+      "text": "Saved to slot %02d."
+    },
+    {
+      "id": "save_loading",
+      "name": "Save screen: loading",
+      "text": "Loading..."
+    },
+    {
+      "id": "shop_welcome",
+      "name": "Shop: welcome",
+      "text": "Welcome! What do you need?"
+    },
+    {
+      "id": "shop_anything_else",
+      "name": "Shop: anything else",
+      "text": "Anything else?"
+    },
+    {
+      "id": "shop_buy_prompt",
+      "name": "Shop: buy prompt",
+      "text": "What will you buy?"
+    },
+    {
+      "id": "shop_sell_prompt",
+      "name": "Shop: sell prompt",
+      "text": "What will you sell?"
+    },
+    {
+      "id": "shop_how_many",
+      "name": "Shop: quantity prompt",
+      "text": "How many?"
+    },
+    {
+      "id": "shop_nothing_sell",
+      "name": "Shop: nothing to sell",
+      "text": "You have nothing to sell."
+    },
+    {
+      "id": "shop_owned",
+      "name": "Shop: owned",
+      "text": "Owned"
+    },
+    {
+      "id": "shop_equipped",
+      "name": "Shop: equipped",
+      "text": "Equipped"
+    },
+    {
+      "id": "shop_total",
+      "name": "Shop: total",
+      "text": "Total %d %s"
+    },
+    {
+      "id": "opt_music",
+      "name": "Options: music volume",
+      "text": "Music Volume"
+    },
+    {
+      "id": "opt_sound",
+      "name": "Options: sound volume",
+      "text": "Sound Volume"
+    },
+    {
+      "id": "opt_speed",
+      "name": "Options: text speed",
+      "text": "Text Speed"
+    },
+    {
+      "id": "opt_dash",
+      "name": "Options: always dash",
+      "text": "Always Dash"
+    },
+    {
+      "id": "opt_fullscreen",
+      "name": "Options: fullscreen",
+      "text": "Fullscreen"
+    },
+    {
+      "id": "opt_scaling",
+      "name": "Options: scaling",
+      "text": "Scaling"
+    },
+    {
+      "id": "opt_done",
+      "name": "Options: done",
+      "text": "Done"
+    },
+    {
+      "id": "opt_on",
+      "name": "Options: on",
+      "text": "On"
+    },
+    {
+      "id": "opt_off",
+      "name": "Options: off",
+      "text": "Off"
+    },
+    {
+      "id": "opt_slow",
+      "name": "Options: slow",
+      "text": "Slow"
+    },
+    {
+      "id": "opt_normal",
+      "name": "Options: normal speed",
+      "text": "Normal"
+    },
+    {
+      "id": "opt_fast",
+      "name": "Fast",
+      "text": "Options: fast"
+    },
+    {
+      "id": "opt_instant",
+      "name": "Instant",
+      "text": "Options: instant"
+    },
+    {
+      "id": "opt_fit",
+      "name": "Options: fit screen",
+      "text": "Fit"
+    },
+    {
+      "id": "opt_pixel",
+      "name": "Options: pixel scaling",
+      "text": "Pixel"
+    },
+    {
+      "id": "opt_help_music",
+      "name": "Options help: music",
+      "text": "Background music and victory music. Left/right to adjust."
+    },
+    {
+      "id": "opt_help_sound",
+      "name": "Options help: sound",
+      "text": "Sound effect volume. Left/right to adjust."
+    },
+    {
+      "id": "opt_help_speed",
+      "name": "Options help: text speed",
+      "text": "How fast text appears."
+    },
+    {
+      "id": "opt_help_dash",
+      "name": "Options help: always dash",
+      "text": "Run without holding the dash key."
+    },
+    {
+      "id": "opt_help_fullscreen",
+      "name": "Options help: fullscreen",
+      "text": "Fill the screen (Alt+Enter or F4 also toggles)."
+    },
+    {
+      "id": "opt_help_scale",
+      "name": "Options help: scaling",
+      "text": "Fit: scale as large as possible. Pixel: whole-number scaling only."
+    },
+    {
+      "id": "opt_help_done",
+      "name": "Options help: done",
+      "text": "Save the settings and go back."
+    },
+    {
+      "id": "name_for",
+      "name": "Name input: for actor",
+      "text": "%s's name"
+    },
+    {
+      "id": "name_enter",
+      "name": "Name input: title",
+      "text": "Enter a name"
+    },
+    {
+      "id": "name_hint",
+      "name": "Name input: button hint",
+      "text": "%s: select   %s: delete"
+    },
+    {
+      "id": "press_button",
+      "name": "Game over: press any key",
+      "text": "Press any key"
+    },
+    {
+      "id": "debug",
+      "name": "Debug screen: title",
+      "text": "Debug"
+    },
+    {
+      "id": "debug_playtest",
+      "name": "Debug screen: subtitle",
+      "text": "Playtest"
+    },
+    {
+      "id": "debug_switches",
+      "name": "Debug tab: switches",
+      "text": "Switches"
+    },
+    {
+      "id": "debug_variables",
+      "name": "Debug tab: variables",
+      "text": "Variables"
+    },
+    {
+      "id": "debug_events",
+      "name": "Debug tab: events",
+      "text": "Events"
+    },
+    {
+      "id": "debug_none",
+      "name": "Debug: undefined",
+      "text": "(undefined)"
+    }
+  ]
+}

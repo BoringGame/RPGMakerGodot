@@ -4,9 +4,7 @@ extends "res://addons/rpg/runtime/ui/options_screen.gd"
 ## for the large canvas. Row height and font sizes come from Database > System 2 (RPGUIConfig).
 ## Enabled for a project by pointing project.json "scenes".options here.
 
-func _build() -> void:
-	options = load_options()
-	_load_rows()
+func _build_widgets() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.8)  # the title or menu windows must not show through
 	dim.size = Vector2(RPGUIConfig.area_width, RPGUIConfig.area_height)

@@ -6,11 +6,19 @@ Godot 基线：**4.5**（早期版本用 4.5.1 测试；当前项目已用 4.7.2
 
 ## 本地化契约
 
-`addons/rpg/core/rpg_i18n.gd` 负责翻译编辑器/运行时的界面文字。`zh_CN.json` 以英文源串的原文为键；缺失的键回退到源串。`T()` 翻译字面量，`TF()` 翻译格式模板（占位符必须一致），`TS()` 翻译指令摘要（整串、`"标签: 值"` 头部，或某条句式规则）。游戏内术语存放在 `rpg/database/terms.json`，**不**由这张表翻译。
+`addons/rpg/core/rpg_i18n.gd` 负责翻译编辑器/运行时的界面文字。英文源串的原文是键，每种语言一份表（`addons/rpg/i18n/<locale>.json`）；缺失的键回退到源串，源语言（`en`）没有表、原样返回。`addons/rpg/i18n/locales.json` 是语言注册表：语言代码、显示名、表路径、摘要分隔符和默认语言。`T()` 翻译字面量，`TF()` 翻译格式模板（占位符必须一致），`TS()` 翻译指令摘要（整串、`"标签: 值"` 头部，或某条句式规则）。`TM()` 翻译**已经填好值**的消息：先精确查键，未命中则把表里带占位符的行当模板做正则匹配，把捕获到的值填回译文（带缓存）。校验器的 `problem()` 和 `RPGResult.error()` 用它，所以 `problem(...)` 的消息和提示、`RPGResult.error(...)` 的字面量都必须作为整行放进表里——在调用点再手工拼中文没有意义。游戏内术语存放在 `rpg/database/terms.json`，**不**由这些表翻译。
 
-翻译的权威来源是 `addons/rpg/i18n/zh_CN.source.tsv`；`tools/build_i18n.gd` 按 TSV 顺序从它重新生成 JSON，`tools/check_i18n.gd` 校验占位符一致性、TSV 与 JSON 的同步，以及绕过 `T()` 的界面字面量。`TS()` 的句式规则是数据，放在 `addons/rpg/i18n/summary_rules.json`（`timer` / `summary`），首次使用时编译为 `RegEx`；新增一条指令摘要不需要动 GDScript。这两个工具都不在测试运行范围内。
+翻译的权威来源是 `addons/rpg/i18n/ui_text.tsv`：第一列 `source`，其后每列一个语言代码；`tools/build_i18n.gd` 按 TSV 顺序为每个语言列生成一份 JSON，`tools/check_i18n.gd` 校验占位符一致性、每份表与对应 TSV 列的同步、注册表与 TSV 列的一致性、绕过 `T()` 的界面字面量，以及 `problem()` / `RPGResult.error()` 的字面量消息是否入表。TSV 按表格软件的惯例用 `"` 包裹含引号的单元格（内部引号写成 `""`），换行仍以 `\n` 存储，一个条目只占一行；`tools/build_i18n.gd` 与检查器都按这个规则读取，所以手写新行时要么用表格软件，要么照现有行的引号写法。`TS()` 的句式规则是数据，放在 `addons/rpg/i18n/summary_rules.json`（`timer` / `summary`），首次使用时编译为 `RegEx`；新增一条指令摘要不需要动 GDScript。这两个工具都不在测试运行范围内。
 
-`rpg/project.json` 的 `ui_locale`（默认 `zh_CN`）选择界面语言；`tests/run_tests.gd` 固定为 `en`。本分支中 `rpg/` 里的游戏数据和 `new_project` 模板都用中文撰写，因此 `ui_locale=en` 得到英文界面加中文数据，这是有意为之。快捷事件模板保留其英文源文本：`RPGQuickEvents.compile()` 在填充占位符之前会把文本/名称字段过一遍 `T()`，所以标签和它创建出来的事件都跟随界面语言。
+编辑器界面语言跟随 Godot 自己的界面语言设置（`interface/editor/editor_language`），由 `RPGI18n.for_editor()` 映射到注册表：有对应的表就用它，没有（比如日语、法语编辑器）显示英文源串；读不到（无头运行）时才回退到 `rpg/project.json` 的 `fallback_locale`，再回退注册表默认。所以工具包没有自己的界面语言设置，也不用为每个工程单独配。
+
+`rpg/project.json` 的 `fallback_locale` 只留下一个作用：运行时 `RPGI18n.T()` 拿它当兜底语言（命令错误消息、扩展 UI 标签这类不来自术语表的文字）；`RPGI18n.project_fallback()` 读它，也认旧名字 `ui_locale`（旧工程不用改文件）。玩家在游戏里看到的固定文字——菜单、战斗指令、属性名、商店、存读档、选项——都从 `rpg/database/terms.json` 读（`term(id, "English fallback")`），属于内容，跟它无关。新建工程对话框选的语言写进 `fallback_locale`，同时决定示例数据库和第一张地图的语言（模板目录是英文数据 + `locales/<code>/` 差量，生成时把所选语言合并进工程自己的文件）。`tests/run_tests.gd` 固定为 `en`。快捷事件模板保留其英文源文本：`RPGQuickEvents.compile()` 在填充占位符之前会把文本/名称字段过一遍 `T()`，所以标签和它创建出来的事件都跟随界面语言。
+
+游戏内容没有语言设置：`rpg/**/*.json` 里的字面文本就是游戏里显示的内容，`RPGProjectData` 直接读这些文件，没有覆盖层、没有运行时切换。新建工程时按对话框所选语言生成一次——`RPGProjectTemplate._write_in_locale()` 把模板的 `locales/<code>/` 差量按 key/按 `id` 合并进工程自己的文件（模板目录本身是英文数据 + 中文差量），生成出来的工程没有 `locales/` 目录。示例工程当前用中文书写，`rpg/locales/en/` 保留了一份英文稿作为以后做英文版的素材，但没有任何代码读取它：改它不会影响游戏，游戏始终显示文件里的中文。
+
+编辑器直接编辑这些文件：`RPGProjectData.base_file(rel)` 返回磁盘上原文并缓存，数据库、开关变量、公共事件和地图（`map_props_base()`、`map_events_base()`、`map_index_base()`）都从这里读和写，保存后经 `adopt_base_file()` 把同一份 Dictionary 交回，运行时视图随之刷新。编辑器和游戏读的是同一处文本，所以引用选择器里的名字和正在编辑的记录总是一致。
+
+数据库界面没有翻译模式，也不存在“某种语言只保存差量”的编辑层：所有 tab 都读写同一份文件。曾经做过一版按语言编辑译文的模式（`edit_locale` + `save_overlay()`），问题是一个数值或引用要在两处维护，切换语言后再改一遍，所以整块移除；后来连内容覆盖层和运行时切换也去掉了。要换内容语言就直接改文件，或从 `rpg/locales/en/` 那份英文稿重新生成一套。
 
 数据库记录的 ID（`hero`、`potion`、`slime`、术语 id、指令键、路径）是事件、存档和测试使用的稳定引用。本地化只改显示字段（`name`、`text`）；改动 ID 需要迁移每一处引用。
 
@@ -62,6 +70,7 @@ addons/rpg/
 								  bestiary）；在项目列出它们之前处于关闭状态
   editor/                         仅编辑器使用的界面（主屏幕、停靠面板、对话框）
 rpg/                              项目数据（见规格中的 "Project layout"）
+	rpg/locales/<code>/             内容语言的覆盖层，按相同相对路径镜像基础文件（只放译文）
 assets/                           素材包（每个都有 pack.json）
 extensions/project/               自动生成的项目扩展
 scenes/                           自定义场景（run_scene、战斗）

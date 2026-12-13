@@ -3,11 +3,11 @@
 	"records": [
 		{
 			"id": "bronze_sword",
-			"name": "青铜剑",
+			"name": "Bronze Sword",
 			"notes": "",
 			"animation": "slash",
 			"custom": {},
-			"description": "一把普通的青铜剑。",
+			"description": "An ordinary bronze sword.",
 			"icon": 16,
 			"params": {
 				"atk": 10
@@ -15,19 +15,19 @@
 			"price": 100,
 			"traits": [
 				{
-					"kind": "attack_element",
-					"id": "physical"
+					"id": "physical",
+					"kind": "attack_element"
 				}
 			],
 			"weapon_type": "sword"
 		},
 		{
 			"id": "iron_sword",
-			"name": "铁剑",
+			"name": "Iron Sword",
 			"notes": "",
 			"animation": "slash",
 			"custom": {},
-			"description": "一把结实的铁剑。",
+			"description": "A sturdy iron sword.",
 			"icon": 17,
 			"params": {
 				"atk": 22,
@@ -36,11 +36,12 @@
 			"price": 300,
 			"traits": [
 				{
-					"kind": "attack_element",
-					"id": "physical"
+					"id": "physical",
+					"kind": "attack_element"
 				}
 			],
 			"weapon_type": "sword"
 		}
-	]
+	],
+	"retired_ids": []
 }

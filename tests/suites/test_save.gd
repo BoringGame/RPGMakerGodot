@@ -128,3 +128,38 @@ func test_atomic_write_leaves_no_temp_files() -> void:
 	assert_false(FileAccess.file_exists(env.rpg.saves.slot_path(SLOT) + ".bak"))
 	var d: Dictionary = env.rpg.saves.describe(SLOT)
 	assert_true(d.exists)
+
+
+## Godot's user:// folder is per project name, so two projects that share a name share its saves.
+## The instance id in project.json keeps them apart: the newer project does not list the older
+## one's slots, and a project without one (made before instance ids) behaves as it always did.
+func test_saves_from_another_project_with_the_same_name_are_ignored() -> void:
+	var proj: Dictionary = env.rpg.data.project
+	assert_eq(str(proj.get("instance_id", "")), "", "the sample project predates instance ids")
+	assert_true(env.rpg.saves.save(SLOT).is_ok(), "no instance id: saves as before")
+	var old_path: String = env.rpg.saves.slot_path(SLOT)
+	proj["instance_id"] = "this_project"
+	assert_true(env.rpg.saves.exists(SLOT), "the slot has no instance id, and this project checks it")
+	env.rpg.saves._ownership.clear()
+	var old_text := FileAccess.get_file_as_string(old_path)
+	var old_data: Dictionary = RPGJson.parse_file(old_path).data
+	old_data["instance_id"] = "other_project"
+	RPGJson.save_file(old_path, old_data)
+	env.rpg.saves._ownership.clear()
+	assert_false(env.rpg.saves.exists(SLOT), "a save from another project with the same name is not listed")
+	var lr: RPGResult = await env.rpg.saves.load_slot(SLOT)
+	assert_true(lr.is_error(), "and it is not loaded")
+	assert_true(env.rpg.saves.save(SLOT).is_ok(), "saving writes this project's instance id")
+	assert_eq(str(RPGJson.parse_file(old_path).data.get("instance_id", "")), "this_project")
+	var fresh: Dictionary = RPGJson.parse_file(old_path).data
+	fresh["instance_id"] = "other_project"
+	RPGJson.save_file(old_path, fresh)
+	var pr: RPGResult = await env.rpg.saves.load_data(RPGJson.parse_file(old_path).data)
+	assert_true(pr.is_error())
+	assert_true(pr.message.contains("same name"), pr.message)
+	proj.erase("instance_id")
+	var w := FileAccess.open(old_path, FileAccess.WRITE)
+	w.store_string(old_text)
+	w.close()
+	env.rpg.saves._ownership.clear()
+	assert_true(env.rpg.saves.exists(SLOT), "projects without an instance id keep the old behaviour")

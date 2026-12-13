@@ -37,10 +37,10 @@ static func open_for(parent: Node, p_data: RPGProjectData, id: String, new_map: 
 	d.data = p_data
 	d.map_id = id
 	d.is_new = new_map
-	d.image_map = as_image_map if new_map else RPGImageMap.is_image_map(p_data.map_props(id))
-	d.props = RPGMapFiles.default_props(id, "", _first_tileset(p_data), 20, 15) if new_map else p_data.map_props(id).duplicate(true)
+	d.image_map = as_image_map if new_map else RPGImageMap.is_image_map(p_data.map_props_base(id))
+	d.props = RPGMapFiles.default_props(id, "", _first_tileset(p_data), 20, 15) if new_map else p_data.map_props_base(id).duplicate(true)
 	if new_map and parent_map != "" and p_data.maps.has(parent_map):
-		var pp: Dictionary = p_data.map_props(parent_map)
+		var pp: Dictionary = p_data.map_props_base(parent_map)
 		for k in ["tileset", "width", "height", "music", "bgs", "battle_background", "encounters", "scroll", "disable_dash"]:
 			if pp.has(k):
 				d.props[k] = RPGJson.deep_copy(pp[k])

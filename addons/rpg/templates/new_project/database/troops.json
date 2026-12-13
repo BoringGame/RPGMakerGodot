@@ -2,54 +2,91 @@
 	"schema_version": 1,
 	"records": [
 		{
-			"id": "slimes",
-			"name": "史莱姆 x2",
-			"notes": "",
-			"can_escape": true,
-			"custom": {},
-			"members": [
-				{"enemy": "slime", "hidden": false, "position": [120, 150]},
-				{"enemy": "slime", "hidden": false, "position": [200, 150]}
-			],
-			"pages": []
-		},
-		{
 			"id": "bats",
-			"name": "蝙蝠 x2",
+			"name": "Bat x2",
 			"notes": "",
 			"can_escape": true,
 			"custom": {},
 			"members": [
-				{"enemy": "bat", "hidden": false, "position": [130, 110]},
-				{"enemy": "bat", "hidden": false, "position": [190, 120]}
+				{
+					"position": [130, 110],
+					"enemy": "bat",
+					"hidden": false
+				},
+				{
+					"position": [190, 120],
+					"enemy": "bat",
+					"hidden": false
+				}
 			],
 			"pages": []
 		},
 		{
 			"id": "goblin_boss",
-			"name": "哥布林和史莱姆",
+			"name": "Goblins and Slimes",
 			"notes": "",
 			"can_escape": false,
 			"custom": {},
 			"members": [
-				{"enemy": "goblin", "hidden": false, "position": [160, 130]},
-				{"enemy": "slime", "hidden": false, "position": [90, 160]},
-				{"enemy": "slime", "hidden": false, "position": [230, 160]}
+				{
+					"position": [160, 130],
+					"enemy": "goblin",
+					"hidden": false
+				},
+				{
+					"position": [90, 160],
+					"enemy": "slime",
+					"hidden": false
+				},
+				{
+					"position": [230, 160],
+					"enemy": "slime",
+					"hidden": false
+				}
 			],
 			"pages": [
 				{
 					"id": "goblin_snarls",
-					"name": "哥布林低吼",
+					"name": "Goblin growl",
 					"commands": [
-						{"type": "show_text", "face": null, "text": "哥布林发出低吼！"}
+						{
+							"type": "show_text",
+							"face": null,
+							"text": "The goblin lets out a growl!"
+						}
 					],
 					"conditions": [
-						{"kind": "turn", "every": 0, "n": 2}
+						{
+							"kind": "turn",
+							"every": 0,
+							"n": 2
+						}
 					],
 					"priority": 0,
 					"span": "once_per_battle"
 				}
 			]
+		},
+		{
+			"id": "slimes",
+			"name": "Slime x2",
+			"notes": "",
+			"battle_system": "",
+			"can_escape": true,
+			"custom": {},
+			"members": [
+				{
+					"position": [120, 150],
+					"enemy": "slime",
+					"hidden": false
+				},
+				{
+					"position": [200, 150],
+					"enemy": "slime",
+					"hidden": false
+				}
+			],
+			"pages": []
 		}
 	]
 }

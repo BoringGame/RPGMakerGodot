@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "bronze_sword",
+      "name": "青铜剑",
+      "description": "一把普通的青铜剑。"
+    },
+    {
+      "id": "iron_sword",
+      "name": "铁剑",
+      "description": "一把结实的铁剑。"
+    }
+  ]
+}

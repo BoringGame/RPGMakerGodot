@@ -1,0 +1,14 @@
+{
+  "settings": {
+    "crafting": {
+      "menu_label": "Crafting"
+    },
+    "save_plus": {
+      "toast_text": "Autosave"
+    },
+    "victory_aftermath": {
+      "level_up_text": "Level up!",
+      "title": "Victory!"
+    }
+  }
+}

@@ -30,7 +30,9 @@ static func cancelled(reason := "cancelled") -> RPGResult:
 static func error(msg: String) -> RPGResult:
 	var r := RPGResult.new()
 	r.status = Status.ERROR
-	r.message = msg
+	# The message is built at the call site (often with values already filled in), so translate
+	# it here through the template-aware TM(); tests pin en and still see the source text.
+	r.message = RPGI18n.TM(msg)
 	return r
 
 

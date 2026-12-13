@@ -25,9 +25,9 @@ var switches: Dictionary = {}
 var variables: Dictionary = {}
 var common_events: Dictionary = {}
 var load_errors: Array = []
-
 var _props_cache: Dictionary = {}
 var _events_cache: Dictionary = {}
+var _base_cache: Dictionary = {}
 
 
 static func open(p_root := "res://rpg") -> RPGProjectData:
@@ -41,35 +41,78 @@ func reload() -> void:
 	load_errors.clear()
 	_props_cache.clear()
 	_events_cache.clear()
-	project = _load("project.json", {"schema_version": 1, "project_id": "untitled", "name": "Untitled"})
+	_base_cache.clear()
+	project = _read("project.json", {"schema_version": 1, "project_id": "untitled", "name": "Untitled"})
 	profile = _load("profile.json", {"schema_version": 1, "profile": "rm2k", "tile_size": 16})
-	state_defs = _load("state.json", {"schema_version": 1, "switches": [], "variables": []})
-	map_index = _load("map_index.json", {"schema_version": 1, "maps": []})
-	common_events_file = _load("common_events.json", {"schema_version": 1, "common_events": []})
-	var sys_file: Dictionary = _load("database/system.json", {"schema_version": 1, "system": {}})
+	reload_state()
+	reload_map_index()
+	reload_common_events()
+	var sys_file: Dictionary = _read("database/system.json", {"schema_version": 1, "system": {}})
 	system = sys_file.get("system", {})
+	db.clear()
+	for t in DB_TYPES + extra_types:
+		reload_db_type(t)
+
+
+## Reads state.json again (and the switches/variables registries built from it).
+func reload_state() -> void:
+	forget_base_file("state.json")
+	merge_state()
+
+
+## Rebuilds `state_defs` from the cached file (no disk read).
+func merge_state() -> void:
+	state_defs = _read("state.json", {"schema_version": 1, "switches": [], "variables": []})
 	switches.clear()
 	for s in state_defs.get("switches", []):
 		switches[s.id] = s
 	variables.clear()
 	for v in state_defs.get("variables", []):
 		variables[v.id] = v
+
+
+## Reads map_index.json again (and the maps registry built from it).
+func reload_map_index() -> void:
+	forget_base_file("map_index.json")
+	merge_map_index()
+
+
+## Rebuilds `map_index` from the cached file (no disk read).
+func merge_map_index() -> void:
+	map_index = _read("map_index.json", {"schema_version": 1, "maps": []})
 	maps.clear()
 	for m in map_index.get("maps", []):
 		maps[m.id] = m
+
+
+## Reads common_events.json again (and the registry built from it).
+func reload_common_events() -> void:
+	forget_base_file("common_events.json")
+	merge_common_events()
+
+
+## Rebuilds `common_events_file` from the cached file (no disk read).
+func merge_common_events() -> void:
+	common_events_file = _read("common_events.json", {"schema_version": 1, "common_events": []})
 	common_events.clear()
 	for c in common_events_file.get("common_events", []):
 		common_events[c.id] = c
-	db.clear()
-	for t in DB_TYPES + extra_types:
-		reload_db_type(t)
 
 
 ## Reads one database file (database/<type>.json) again, e.g. after the Database tab saved it.
 func reload_db_type(type: String) -> void:
 	if not DB_TYPES.has(type) and not extra_types.has(type):
 		return
-	var f: Dictionary = _load("database/%s.json" % type, {"schema_version": 1, "records": []})
+	# Read the file again: it may have changed on disk (another editor, git, a test).
+	forget_base_file("database/%s.json" % type)
+	merge_db_type(type)
+
+
+## Rebuilds one database type from the cached file (no disk read).
+func merge_db_type(type: String) -> void:
+	if not DB_TYPES.has(type) and not extra_types.has(type):
+		return
+	var f: Dictionary = _read("database/%s.json" % type, {"schema_version": 1, "records": []})
 	var by_id := {}
 	for r in f.get("records", []):
 		if r is Dictionary and r.has("id"):
@@ -92,6 +135,41 @@ func add_db_types(types: Array) -> void:
 ## Every database type this data holds: the built-in ones, then the extensions' (add_db_types).
 func all_db_types() -> Array:
 	return DB_TYPES + extra_types
+
+
+## The authored file exactly as on disk. The editors show and save this, and the runtime reads
+## the same text: there is one set of files and one language in them.
+func base_file(rel: String) -> Dictionary:
+	if _base_cache.has(rel):
+		return _base_cache[rel]
+	var f: Dictionary = _load(rel, {})
+	_base_cache[rel] = f
+	return f
+
+
+## `base_file()` for the loaders below: the file, or `fallback` when it is missing or empty.
+func _read(rel: String, fallback: Dictionary) -> Dictionary:
+	var f := base_file(rel)
+	return f if not f.is_empty() else fallback.duplicate(true)
+
+
+## Drops a cached `base_file()`, after it was written.
+func forget_base_file(rel: String) -> void:
+	_base_cache.erase(rel)
+
+
+## Keeps an unsaved editor copy of a base file (Dirty tab -> Reload) and rebuilds the merged view
+## from it, so nothing the user typed is lost and the game sees the same text.
+func adopt_base_file(rel: String, holder: Dictionary) -> void:
+	_base_cache[rel] = holder
+	if rel == "state.json":
+		merge_state()
+	elif rel == "map_index.json":
+		merge_map_index()
+	elif rel == "common_events.json":
+		merge_common_events()
+	elif rel.begins_with("database/"):
+		merge_db_type(rel.get_file().get_basename())
 
 
 func _load(rel: String, fallback: Dictionary) -> Dictionary:
@@ -163,13 +241,8 @@ func map_props(map_id: String) -> Dictionary:
 		return _props_cache[map_id]
 	var e := map_entry(map_id)
 	var path: String = e.get("properties", root.path_join("maps/%s.map.json" % map_id))
-	var d: Dictionary = {}
-	if FileAccess.file_exists(path):
-		var r := RPGJson.parse_file(path)
-		if r.ok:
-			d = r.data
-		else:
-			load_errors.append({"severity": "error", "file": path, "message": r.error})
+	var rel := str(path).trim_prefix(root + "/")
+	var d: Dictionary = _read(rel, {})
 	_props_cache[map_id] = d
 	return d
 
@@ -179,15 +252,10 @@ func map_events(map_id: String) -> Array:
 		return _events_cache[map_id]
 	var e := map_entry(map_id)
 	var path: String = e.get("events", root.path_join("maps/%s.events.json" % map_id))
-	var list: Array = []
-	if FileAccess.file_exists(path):
-		var r := RPGJson.parse_file(path)
-		if r.ok:
-			list = r.data.get("events", [])
-		else:
-			load_errors.append({"severity": "error", "file": path, "message": r.error})
-	_events_cache[map_id] = list
-	return list
+	var rel := str(path).trim_prefix(root + "/")
+	var f: Dictionary = _read(rel, {"events": []})
+	_events_cache[map_id] = f.get("events", [])
+	return _events_cache[map_id]
 
 
 func map_event(map_id: String, event_id: String) -> Dictionary:
@@ -197,9 +265,54 @@ func map_event(map_id: String, event_id: String) -> Dictionary:
 	return {}
 
 
+# --- base view for the editors -------------------------------------------------
+
+## `map_props()` as written on disk: what the map editor shows and saves.
+func map_props_base(map_id: String) -> Dictionary:
+	var e := map_entry(map_id)
+	var path: String = e.get("properties", root.path_join("maps/%s.map.json" % map_id))
+	return base_file(str(path).trim_prefix(root + "/"))
+
+
+## `map_events()` as written on disk (see `map_props_base()`).
+func map_events_base(map_id: String) -> Array:
+	var e := map_entry(map_id)
+	var path: String = e.get("events", root.path_join("maps/%s.events.json" % map_id))
+	return base_file(str(path).trim_prefix(root + "/")).get("events", [])
+
+
+## `map_index` as written on disk (see `map_props_base()`): the map tree and the index saves.
+func map_index_base() -> Dictionary:
+	var f := base_file("map_index.json")
+	if f.is_empty():
+		return map_index
+	return f
+
+
+## Rows for the editors' pickers: the file's rows (matching what the editor shows) plus any row
+## that only exists in memory, added but not saved yet.
+func editor_rows(rel: String, key: String, merged: Array) -> Array:
+	var out: Array = []
+	var seen := {}
+	for r in base_file(rel).get(key, []):
+		if r is Dictionary and r.has("id"):
+			out.append(r)
+			seen[str(r.id)] = true
+	for r in merged:
+		if r is Dictionary and r.has("id") and not seen.has(str(r.id)):
+			out.append(r)
+	return out
+
+
 func invalidate_map(map_id: String) -> void:
 	_props_cache.erase(map_id)
 	_events_cache.erase(map_id)
+	var e := map_entry(map_id)
+	if not e.is_empty():
+		for key in ["properties", "events"]:
+			var p: String = e.get(key, "")
+			if p != "":
+				forget_base_file(str(p).trim_prefix(root + "/"))
 
 
 func map_size(map_id: String) -> Vector2i:

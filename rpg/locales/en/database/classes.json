@@ -1,0 +1,12 @@
+{
+  "records": [
+    {
+      "id": "warrior",
+      "name": "Warrior"
+    },
+    {
+      "id": "mage",
+      "name": "Mage"
+    }
+  ]
+}

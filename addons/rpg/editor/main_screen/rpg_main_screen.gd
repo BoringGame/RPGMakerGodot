@@ -61,17 +61,49 @@ func _ready() -> void:
 	reload_project()
 
 
-## Project.json "ui_locale" (default zh_CN). Tests pin en before building screens.
+## The editor follows Godot's own interface language (Editor Settings > Interface > Editor >
+## Language), so the kit needs no language setting of its own. The project's "fallback_locale"
+## only picks the runtime's fallback strings (command errors, extension labels) and is used here
+## when Godot reports no editor language. Tests pin en before building screens.
 func _configure_language() -> void:
 	if RPGI18n.is_pinned():
 		return
-	var locale := "zh_CN"
+	RPGI18n.set_language(_editor_locale())
+
+
+## Godot's editor language mapped onto a registered UI table; a language the kit has no table
+## for shows English. Without an editor language (headless runs) the project's fallback_locale
+## (or the older ui_locale) wins.
+func _editor_locale() -> String:
+	var mapped := RPGI18n.for_editor(_godot_editor_language())
+	if mapped != "":
+		return mapped
 	var path := "res://rpg/project.json"
 	if FileAccess.file_exists(path):
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if d is Dictionary and str(d.get("ui_locale", "")) != "":
-			locale = str(d.ui_locale)
-	RPGI18n.set_language(locale)
+		if d is Dictionary:
+			return RPGI18n.project_fallback(d)
+	return RPGI18n.default_locale()
+
+
+## The language Godot's editor actually runs in. Editor Settings > Interface > Editor > Language
+## is the user's choice, but its default value is the string "auto" ("follow the system"), which
+## is not a language code: then TranslationServer.get_tool_locale() reports what the editor
+## resolved ("zh_Hans" on a Chinese system), and OS.get_locale() is the last resort. "" outside
+## the editor.
+func _godot_editor_language() -> String:
+	if not Engine.is_editor_hint():
+		return ""
+	var settings := EditorInterface.get_editor_settings()
+	if settings != null:
+		var picked := str(settings.get_setting("interface/editor/editor_language")).strip_edges()
+		if picked != "" and picked != "auto":
+			return picked
+	if TranslationServer.has_method("get_tool_locale"):
+		var tool := str(TranslationServer.get_tool_locale()).strip_edges()
+		if tool != "":
+			return tool
+	return OS.get_locale()
 
 
 func _exit_tree() -> void:
@@ -743,7 +775,7 @@ func open_map(id: String) -> void:
 ## Tile settings dialog for the current map's tileset; saving rebuilds the TileSet and reopens
 ## the map so the view and the passability overlay use it.
 func open_tile_settings() -> RPGTileSettingsDialog:
-	var ts_id := str(data.map_props(current_map).get("tileset", "")) if current_map != "" else ""
+	var ts_id := str(data.map_props_base(current_map).get("tileset", "")) if current_map != "" else ""
 	var dlg := RPGTileSettingsDialog.open_for(data, ts_id, self)
 	dlg.saved.connect(func(_id: String) -> void:
 		RPGMap.clear_tileset_cache()
@@ -849,7 +881,7 @@ func _on_map_action(action: String, id: String) -> void:
 			add_child(dlg)
 			dlg.popup_centered()
 		"favourite":
-			var index: Dictionary = data.map_index.duplicate(true)
+			var index: Dictionary = data.map_index_base().duplicate(true)
 			var favs: Array = index.get("favourites", [])
 			if favs.has(id):
 				favs.erase(id)
@@ -862,7 +894,7 @@ func _on_map_action(action: String, id: String) -> void:
 
 ## Map > Shift: moves the whole map's contents; things pushed off one edge come in at the other.
 func _shift_dialog(id: String) -> void:
-	if RPGImageMap.is_image_map(data.map_props(id)):
+	if RPGImageMap.is_image_map(data.map_props_base(id)):
 		status.text = RPGI18n.T("Shift contents is not available on image-backed maps: the picture can't move with the tiles and events. Edit the picture instead.")
 		return
 	open_map(id)
@@ -1067,7 +1099,7 @@ func create_map_from_props(new_id: String, props: Dictionary, entry_name: String
 ## Map properties result. For an image-backed map whose new base image changes the map's size,
 ## shows the size review first (nothing changes until it is confirmed).
 func apply_props_reviewed(id: String, props: Dictionary, entry_name: String) -> void:
-	var old: Dictionary = data.map_props(id)
+	var old: Dictionary = data.map_props_base(id)
 	var old_cells := Vector2i(int(old.get("width", 0)), int(old.get("height", 0)))
 	var new_cells := Vector2i(int(props.get("width", 0)), int(props.get("height", 0)))
 	if RPGImageMap.is_image_map(props) and old_cells != new_cells:
@@ -1083,7 +1115,7 @@ func apply_props_reviewed(id: String, props: Dictionary, entry_name: String) -> 
 ## that would fall outside a smaller map; nothing is changed unless the maker confirms.
 ## Returns the dialog (tests press its buttons).
 func review_image_resize(id: String, props: Dictionary, entry_name: String) -> ConfirmationDialog:
-	var old: Dictionary = data.map_props(id)
+	var old: Dictionary = data.map_props_base(id)
 	var old_cells := Vector2i(int(old.get("width", 0)), int(old.get("height", 0)))
 	var new_cells := Vector2i(int(props.get("width", 0)), int(props.get("height", 0)))
 	if current_map != id:
@@ -1118,7 +1150,7 @@ func review_image_resize(id: String, props: Dictionary, entry_name: String) -> C
 ## Applies a reviewed image size change: resizes the map (removing what is outside a smaller
 ## one), moves starting positions inside, fills new navigation cells, then saves the properties.
 func apply_image_resize(id: String, props: Dictionary, entry_name: String) -> void:
-	var old: Dictionary = data.map_props(id)
+	var old: Dictionary = data.map_props_base(id)
 	var old_cells := Vector2i(int(old.get("width", 0)), int(old.get("height", 0)))
 	var new_cells := Vector2i(int(props.get("width", 0)), int(props.get("height", 0)))
 	if current_map != id:
@@ -1157,7 +1189,7 @@ func _clamp_start_positions(id: String, cells: Vector2i) -> void:
 
 
 func _apply_props(id: String, props: Dictionary, entry_name: String, confirmed := false) -> void:
-	var old: Dictionary = data.map_props(id)
+	var old: Dictionary = data.map_props_base(id)
 	var w := int(props.width)
 	var h := int(props.height)
 	var old_w := int(old.get("width", w))
@@ -1192,7 +1224,7 @@ func _apply_props(id: String, props: Dictionary, entry_name: String, confirmed :
 		view.save()
 	RPGMapFiles.save_props(data, id, props)
 	if entry_name != "":
-		var index: Dictionary = data.map_index.duplicate(true)
+		var index: Dictionary = data.map_index_base().duplicate(true)
 		for m in index.maps:
 			if m.id == id:
 				m["name"] = entry_name
@@ -1329,7 +1361,7 @@ func pick_location(callback: Callable, current: Variant = null) -> void:
 	for i in ids.size():
 		var nm := str(data.map_entry(ids[i]).get("name", ""))
 		if nm == "":
-			nm = str(data.map_props(ids[i]).get("display_name", ""))
+			nm = str(data.map_props_base(ids[i]).get("display_name", ""))
 		maps.add_item(("%s (%s)" % [nm, ids[i]]) if nm != "" and nm != ids[i] else str(ids[i]))
 		maps.set_item_metadata(i, ids[i])
 	box.add_child(maps)
@@ -1737,7 +1769,7 @@ func remember_images() -> void:
 	_image_stamps.clear()
 	if current_map == "":
 		return
-	var p: Dictionary = data.map_props(current_map)
+	var p: Dictionary = data.map_props_base(current_map)
 	for f in [RPGImageMap.base_path(p), RPGImageMap.foreground_path(p)]:
 		if f != "" and FileAccess.file_exists(f):
 			_image_stamps[f] = FileAccess.get_md5(f)
@@ -1756,7 +1788,7 @@ func check_image_changes() -> String:
 	if not changed:
 		return ""
 	remember_images()
-	var p: Dictionary = data.map_props(current_map)
+	var p: Dictionary = data.map_props_base(current_map)
 	var c := RPGImageMap.check_images(RPGImageMap.base_path(p), RPGImageMap.foreground_path(p), data.tile_size(), RPGImageMap.limits(data))
 	if not c.ok:
 		status.text = RPGI18n.TF("The map's image changed but can't be used: %s", [" ".join(PackedStringArray(c.errors))])
@@ -1829,7 +1861,7 @@ func check_disk_changes() -> void:
 	check_image_changes()
 	var changed := disk_changes()
 	# A changed tileset the open map uses needs the map redrawn: a full reload when it can be.
-	var map_ts := str(data.map_props(current_map).get("tileset", "")) if current_map != "" else ""
+	var map_ts := str(data.map_props_base(current_map).get("tileset", "")) if current_map != "" else ""
 	var redraw := changed.has(_db_file("tilesets")) and map_ts != "" and (view == null or not view.dirty)
 	if not redraw:
 		changed = _reload_database_files(changed)

@@ -1,0 +1,16 @@
+{
+  "records": [
+    {
+      "id": "slime",
+      "name": "Slime"
+    },
+    {
+      "id": "bat",
+      "name": "Bat"
+    },
+    {
+      "id": "goblin",
+      "name": "Goblin"
+    }
+  ]
+}

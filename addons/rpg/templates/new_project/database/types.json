@@ -3,55 +3,111 @@
 	"records": [
 		{
 			"id": "elements",
-			"name": "属性",
+			"name": "Element",
 			"notes": "",
 			"custom": {},
 			"entries": [
-				{"id": "fire", "name": "火"},
-				{"id": "ice", "name": "冰"},
-				{"id": "physical", "name": "物理"}
+				{
+					"id": "fire",
+					"name": "Fire"
+				},
+				{
+					"id": "ice",
+					"name": "Ice"
+				},
+				{
+					"id": "physical",
+					"name": "Physical"
+				}
 			]
 		},
 		{
 			"id": "skill_types",
-			"name": "技能类型",
+			"name": "Skill Type",
 			"notes": "",
 			"custom": {},
 			"entries": [
-				{"id": "magic", "name": "魔法"},
-				{"id": "special", "name": "绝招"}
+				{
+					"id": "magic",
+					"name": "Magic"
+				},
+				{
+					"id": "special",
+					"name": "Special"
+				}
 			]
 		},
 		{
 			"id": "weapon_types",
-			"name": "武器类型",
+			"name": "Weapon Type",
 			"notes": "",
 			"custom": {},
 			"entries": [
-				{"id": "sword", "name": "剑"}
+				{
+					"id": "sword",
+					"name": "Sword"
+				},
+				{
+					"id": "staff",
+					"name": "Staff"
+				},
+				{
+					"id": "bow",
+					"name": "Bow"
+				}
 			]
 		},
 		{
 			"id": "armor_types",
-			"name": "防具类型",
+			"name": "Armor Type",
 			"notes": "",
 			"custom": {},
 			"entries": [
-				{"id": "light", "name": "轻甲"},
-				{"id": "shield", "name": "盾牌"}
+				{
+					"id": "light",
+					"name": "Light Armor"
+				},
+				{
+					"id": "shield",
+					"name": "Shield"
+				},
+				{
+					"id": "heavy",
+					"name": "Heavy Armor"
+				}
 			]
 		},
 		{
 			"id": "equip_slots",
-			"name": "装备槽",
+			"name": "Equip Slot",
 			"notes": "",
 			"custom": {},
 			"entries": [
-				{"id": "weapon", "name": "武器", "kind": "weapon"},
-				{"id": "shield", "name": "盾牌", "kind": "armor", "armor_types": ["shield"]},
-				{"id": "body", "name": "身体", "kind": "armor", "armor_types": ["light"]},
-				{"id": "accessory", "name": "装饰品", "kind": "armor", "armor_types": []}
+				{
+					"id": "weapon",
+					"kind": "weapon",
+					"name": "Weapon"
+				},
+				{
+					"id": "shield",
+					"kind": "armor",
+					"name": "Shield",
+					"armor_types": ["shield"]
+				},
+				{
+					"id": "body",
+					"kind": "armor",
+					"name": "Body",
+					"armor_types": ["light"]
+				},
+				{
+					"id": "accessory",
+					"kind": "armor",
+					"name": "Accessory",
+					"armor_types": []
+				}
 			]
 		}
-	]
+	],
+	"retired_ids": ["type_6"]
 }

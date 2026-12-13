@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "warrior",
+      "name": "战士"
+    },
+    {
+      "id": "mage",
+      "name": "法师"
+    }
+  ]
+}

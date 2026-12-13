@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "leather_armor",
+      "name": "皮甲",
+      "description": "坚韧的熟皮甲。"
+    },
+    {
+      "id": "wooden_shield",
+      "name": "木盾",
+      "description": "橡木板制成的圆盾。"
+    }
+  ]
+}

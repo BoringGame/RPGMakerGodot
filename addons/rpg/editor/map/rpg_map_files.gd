@@ -80,7 +80,7 @@ static func create_map(data: RPGProjectData, id: String, display_name: String, t
 	err = RPGJson.save_file(dir.path_join(id + ".events.json"), {"schema_version": 1, "map": id, "events": []})
 	if err != OK:
 		return err
-	var index: Dictionary = data.map_index.duplicate(true)
+	var index: Dictionary = data.map_index_base().duplicate(true)
 	if not index.has("maps"):
 		index["maps"] = []
 	var order := 0
@@ -265,7 +265,7 @@ static func delete_map(data: RPGProjectData, id: String) -> Error:
 		var p: String = e.get(key, "")
 		if p != "" and FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
-	var index: Dictionary = data.map_index.duplicate(true)
+	var index: Dictionary = data.map_index_base().duplicate(true)
 	var keep := []
 	for m in index.get("maps", []):
 		if m.id == id:
@@ -284,7 +284,7 @@ static func copy_map(data: RPGProjectData, id: String) -> String:
 	if e.is_empty():
 		return ""
 	var new_id := RPGIds.unique(id + "_copy", data.maps)
-	var props: Dictionary = data.map_props(id).duplicate(true)
+	var props: Dictionary = data.map_props_base(id).duplicate(true)
 	props["id"] = new_id
 	if create_map(data, new_id, str(e.get("name", id)) + RPGI18n.T(" (copy)"), str(props.get("tileset", "")), int(props.get("width", 20)), int(props.get("height", 15)), str(e.get("parent", ""))) != OK:
 		return ""
@@ -303,7 +303,7 @@ static func copy_map(data: RPGProjectData, id: String) -> String:
 ## events) by `offset` tiles. Contents wrap around the edges, so nothing is lost. Returns the
 ## updated events file (the caller saves it with the scene).
 static func shift_contents(data: RPGProjectData, map_node: RPGMap, offset: Vector2i) -> Dictionary:
-	var props: Dictionary = data.map_props(map_node.map_id)
+	var props: Dictionary = data.map_props_base(map_node.map_id)
 	var size := Vector2i(int(props.get("width", 20)), int(props.get("height", 15)))
 	var wrap := func(c: Vector2i) -> Vector2i:
 		return Vector2i(posmod(c.x + offset.x, size.x), posmod(c.y + offset.y, size.y))
@@ -363,7 +363,7 @@ static func load_sample_map(data: RPGProjectData, sample_id: String, parent := "
 	node.set("map_id", new_id)
 	save_scene(node, maps_dir(data).path_join(new_id + ".tscn"))
 	node.free()
-	var props := data.map_props(new_id).duplicate(true)
+	var props := data.map_props_base(new_id).duplicate(true)
 	for k in ["width", "height", "scroll", "music", "bgs", "battle_background", "parallax", "display_name"]:
 		if src_props.has(k):
 			props[k] = src_props[k]

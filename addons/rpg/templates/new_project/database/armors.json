@@ -3,26 +3,31 @@
 	"records": [
 		{
 			"id": "leather_armor",
-			"name": "皮甲",
+			"name": "Leather Armor",
 			"notes": "",
 			"armor_type": "light",
 			"custom": {},
-			"description": "坚韧的熟皮甲。",
+			"description": "Tough cured leather armor.",
 			"icon": 41,
-			"params": {"mdef": 1, "pdef": 4},
+			"params": {
+				"mdef": 1,
+				"pdef": 4
+			},
 			"price": 80,
 			"slot": "body",
 			"traits": []
 		},
 		{
 			"id": "wooden_shield",
-			"name": "木盾",
+			"name": "Wooden Shield",
 			"notes": "",
 			"armor_type": "shield",
 			"custom": {},
-			"description": "橡木板制成的圆盾。",
+			"description": "A round shield made of oak planks.",
 			"icon": 32,
-			"params": {"pdef": 3},
+			"params": {
+				"pdef": 3
+			},
 			"price": 60,
 			"slot": "shield",
 			"traits": []

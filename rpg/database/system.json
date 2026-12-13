@@ -14,14 +14,19 @@
 		},
 		"start": {
 			"map": "town",
-			"position": [14, 12],
+			"position": [
+				14,
+				12
+			],
 			"facing": "down"
 		},
 		"starting_gold": 100,
 		"starting_items": {
 			"potion": 2
 		},
-		"starting_party": ["hero"],
+		"starting_party": [
+			"hero"
+		],
 		"title": "RPG KIT",
 		"title_image": "title",
 		"ui": {

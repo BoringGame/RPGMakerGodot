@@ -5,7 +5,10 @@
 		{
 			"id": "to_town_a",
 			"name": "传送",
-			"position": [0, 10],
+			"position": [
+				0,
+				10
+			],
 			"notes": "",
 			"pages": [
 				{
@@ -22,7 +25,10 @@
 							"fade": "black",
 							"to": {
 								"map": "town",
-								"position": [28, 10]
+								"position": [
+									28,
+									10
+								]
 							}
 						}
 					],
@@ -47,7 +53,10 @@
 		{
 			"id": "to_town_b",
 			"name": "传送",
-			"position": [0, 11],
+			"position": [
+				0,
+				11
+			],
 			"notes": "",
 			"pages": [
 				{
@@ -64,7 +73,10 @@
 							"fade": "black",
 							"to": {
 								"map": "town",
-								"position": [28, 11]
+								"position": [
+									28,
+									11
+								]
 							}
 						}
 					],
@@ -89,7 +101,10 @@
 		{
 			"id": "field_sign",
 			"name": "告示牌",
-			"position": [3, 9],
+			"position": [
+				3,
+				9
+			],
 			"notes": "",
 			"pages": [
 				{
@@ -124,7 +139,10 @@
 		{
 			"id": "goblin",
 			"name": "哥布林",
-			"position": [26, 10],
+			"position": [
+				26,
+				10
+			],
 			"notes": "",
 			"pages": [
 				{
@@ -209,7 +227,10 @@
 		{
 			"id": "boulder",
 			"name": "大陶罐",
-			"position": [14, 11],
+			"position": [
+				14,
+				11
+			],
 			"notes": "",
 			"pages": [
 				{
@@ -324,7 +345,10 @@
 		{
 			"id": "to_garden",
 			"name": "传送",
-			"position": [15, 1],
+			"position": [
+				15,
+				1
+			],
 			"notes": "",
 			"pages": [
 				{
@@ -341,7 +365,10 @@
 							"fade": "black",
 							"to": {
 								"map": "garden",
-								"position": [9, 13]
+								"position": [
+									9,
+									13
+								]
 							}
 						}
 					],

@@ -10,6 +10,55 @@ func after_each() -> void:
 	RPGI18n.pin_language("en")
 
 
+func test_locale_registry_is_shipped() -> void:
+	assert_has(RPGI18n.locales(), "en")
+	assert_has(RPGI18n.locales(), "zh_CN")
+	assert_eq(RPGI18n.locale_name("zh_CN"), "简体中文")
+	assert_eq(RPGI18n.locale_name("en"), "English")
+	assert_eq(RPGI18n.default_locale(), "zh_CN")
+	assert_eq(RPGI18n.source_locale(), "en")
+	assert_eq(RPGI18n.table_path("zh_CN"), TABLE_PATH)
+	assert_eq(RPGI18n.table_path("en"), "", "English is the source language and needs no table")
+	assert_true(RPGI18n.has_table("zh_CN"))
+	assert_false(RPGI18n.has_table("en"))
+
+
+func test_unknown_or_variant_locale_resolves_to_a_registered_code() -> void:
+	RPGI18n.pin_language("zh-CN")
+	assert_eq(RPGI18n.language(), "zh_CN", "spelling variants resolve to the registered code")
+	assert_eq(RPGI18n.T("Overlays"), "叠加显示")
+	RPGI18n.pin_language("klingon")
+	assert_eq(RPGI18n.language(), "zh_CN", "an unknown code falls back to the registry default")
+	RPGI18n.pin_language("en")
+
+
+func test_project_fallback_locale_reads_the_new_field_and_the_old_name() -> void:
+	assert_eq(RPGI18n.project_fallback({"fallback_locale": "en"}), "en")
+	assert_eq(RPGI18n.project_fallback({"ui_locale": "en"}), "en", "projects made before the rename still work")
+	assert_eq(RPGI18n.project_fallback({"fallback_locale": "zh_CN", "ui_locale": "en"}), "zh_CN", "the new field wins")
+	assert_eq(RPGI18n.project_fallback({}), RPGI18n.default_locale(), "no field: the registry default")
+
+
+func test_editor_language_picks_the_kit_table() -> void:
+	assert_eq(RPGI18n.for_editor("zh_CN"), "zh_CN", "Godot's Chinese editor gets the Chinese kit")
+	assert_eq(RPGI18n.for_editor("en"), "en")
+	assert_eq(RPGI18n.for_editor("zh-CN"), "zh_CN", "spelling variants still match")
+	assert_eq(RPGI18n.for_editor("zh_Hans"), "zh_CN", "Godot reports CJK editor languages at language level")
+	assert_eq(RPGI18n.for_editor("zh_Hant"), "zh_CN", "the only Chinese table is simplified, still better than English")
+	assert_eq(RPGI18n.for_editor("en_US"), "en")
+	assert_eq(RPGI18n.for_editor("ja"), "en", "a language the kit has no table for shows English, not Chinese")
+	assert_eq(RPGI18n.for_editor(""), "", "no editor language: the caller falls back to fallback_locale")
+
+
+func test_switching_language_reloads_the_table() -> void:
+	RPGI18n.pin_language("en")
+	assert_eq(RPGI18n.T("Overlays"), "Overlays")
+	RPGI18n.pin_language("zh_CN")
+	assert_eq(RPGI18n.T("Overlays"), "叠加显示")
+	RPGI18n.pin_language("en")
+	assert_eq(RPGI18n.T("Overlays"), "Overlays", "switching back drops the loaded table")
+
+
 func test_text_table_is_shipped_and_translated() -> void:
 	assert_true(FileAccess.file_exists(TABLE_PATH), "the generated table is in the addon")
 	RPGI18n.pin_language("zh_CN")
@@ -436,3 +485,105 @@ func test_extension_configurable_text_defaults_are_chinese_and_used_verbatim() -
 		assert_false(source.contains("RPGI18n.T(str(setting("), "%s must not T() its setting()" % path)
 		assert_false(source.contains("RPGI18n.T(str(plugin.setting("), "%s must not T() its setting()" % path)
 		assert_false(source.contains("RPGI18n.T(str(cfg.get("), "%s must not T() its configured text" % path)
+
+
+## Validator and runtime error messages are built at the call site with the values already
+## filled in, so they go through the template-aware TM() instead of T()/TF().
+func test_message_templates_translate_text_built_at_the_call_site() -> void:
+	RPGI18n.pin_language("zh_CN")
+	assert_eq(RPGI18n.TM("Pick a number from 1 to 8."), "请选择 1 到 8 之间的数字。",
+		"an exact row is looked up first")
+	assert_eq(RPGI18n.TM("Slot %d is empty." % 3), "存档位 3 为空。",
+		"a filled-in template matches the %d row")
+	assert_eq(RPGI18n.TM("Unknown game data '%s'." % "gold"), "未知游戏数据“gold”。",
+		"a filled-in string placeholder keeps its value")
+	assert_eq(RPGI18n.TM("Enemy Appear: enemy #%d is not marked \"Appears later\", so it is already in the battle." % 2),
+		"敌人出现：敌人 #2 未标记“稍后出现”，因此已在战斗中。",
+		"a message with quotes in it still matches its row")
+
+
+func test_message_translation_is_skipped_for_english_and_unknown_text() -> void:
+	RPGI18n.pin_language("zh_CN")
+	assert_eq(RPGI18n.TM("A sentence no row knows about."), "A sentence no row knows about.",
+		"unknown text falls back to the source")
+	assert_eq(RPGI18n.TM(""), "")
+	RPGI18n.pin_language("en")
+	assert_eq(RPGI18n.TM("Slot %d is empty." % 4), "Slot 4 is empty.",
+		"the source language never translates messages")
+
+
+func test_runtime_errors_are_translated() -> void:
+	RPGI18n.pin_language("zh_CN")
+	assert_eq(RPGResult.error("Slot %d is empty." % 5).message, "存档位 5 为空。",
+		"RPGResult.error() translates what the call site built")
+	RPGI18n.pin_language("en")
+	assert_eq(RPGResult.error("Slot %d is empty." % 5).message, "Slot 5 is empty.")
+
+
+## The validator hands both the message and the fix hint to TM(), so a Chinese editor sees
+## Chinese diagnostics.
+func test_validator_diagnostics_are_translated() -> void:
+	RPGI18n.pin_language("zh_CN")
+	var p := RPGValidator.problem("error", "system.json", "system", "title", "system/title",
+		"Every command must be an object with a \"type\".", "Give it a short id, e.g. transform.")
+	assert_eq(str(p.get("message", "")), "每条指令都必须是带“type”的对象。", "the message is translated")
+	assert_eq(str(p.get("fix_hint", "")), "给它一个短 ID，例如 transform。", "the fix hint is translated")
+	RPGI18n.pin_language("en")
+	var en := RPGValidator.problem("error", "system.json", "system", "title", "system/title",
+		"Every command must be an object with a \"type\".", "")
+	assert_eq(str(en.get("message", "")), "Every command must be an object with a \"type\".", "English keeps the source")
+
+
+# --- the files are the text: no content language, no overlay -----------------------
+
+const CONTENT_ROOT := "user://rpg_content_locale_test/rpg"
+
+
+func _wipe(path: String) -> void:
+	var d := DirAccess.open(path)
+	if d == null:
+		return
+	for f in d.get_files():
+		d.remove(f)
+	for sub in d.get_directories():
+		_wipe(path.path_join(sub))
+		d.remove(sub)
+
+
+func _write_json(path: String, data: Dictionary) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	assert_eq(RPGJson.save_file(path, data), OK, "wrote " + path)
+
+
+func test_the_sample_project_reads_the_files_as_written() -> void:
+	var data := RPGProjectData.open("res://rpg")
+	assert_eq(str(data.record("actors", "hero").get("name", "")), "亚历克斯")
+	var base: Dictionary = RPGJson.load_or("res://rpg/database/actors.json", {})
+	var hero := {}
+	for r in base.get("records", []):
+		if str(r.get("id", "")) == "hero":
+			hero = r
+	assert_eq(str(hero.get("name", "")), "亚历克斯", "the file is the Chinese text")
+	assert_false(data.project.has("content_locale"), "there is no content language setting")
+
+
+## The editors read and save the files, and the game reads the same text.
+func test_editors_see_the_file_and_the_game_follows_their_edits() -> void:
+	_wipe("user://rpg_content_locale_test")
+	_write_json(CONTENT_ROOT + "/project.json", {"schema_version": 1, "project_id": "t"})
+	_write_json(CONTENT_ROOT + "/database/items.json", {"schema_version": 1, "records": [
+		{"id": "potion", "name": "治疗药水", "price": 50},
+	]})
+	var data := RPGProjectData.open(CONTENT_ROOT)
+	var holder: Dictionary = data.base_file("database/items.json")
+	assert_eq(str(holder.records[0].get("name", "")), "治疗药水", "the editor sees the file")
+	assert_eq(str(data.record("items", "potion").get("name", "")), "治疗药水", "the game reads the same text")
+	for r in holder.records:
+		if str(r.get("id", "")) == "potion":
+			r["price"] = 777
+	data.adopt_base_file("database/items.json", holder)
+	assert_eq(int(data.record("items", "potion").get("price")), 777, "the view follows the edit")
+	assert_true(data.base_file("database/items.json") == holder, "the same Dictionary stays the file")
+	_wipe("user://rpg_content_locale_test")
+
+

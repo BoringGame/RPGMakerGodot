@@ -1,0 +1,54 @@
+{
+  "switches": [
+    {
+      "id": "intro_done",
+      "label": "Introduction done",
+      "description": "The elder has greeted the hero."
+    },
+    {
+      "id": "door_unlocked",
+      "label": "House unlocked",
+      "description": "Set when the hero gets the house key."
+    },
+    {
+      "id": "key_given",
+      "label": "Key given",
+      "description": "The elder gave the house key to the hero."
+    },
+    {
+      "id": "goblin_defeated",
+      "label": "Goblins defeated",
+      "description": "The goblins of Greenfield have been defeated."
+    },
+    {
+      "id": "rain",
+      "label": "Raining",
+      "description": "Runs the rain common event."
+    }
+  ],
+  "variables": [
+    {
+      "id": "fish_caught",
+      "label": "Fish caught",
+      "description": "Score of the fishing minigame."
+    },
+    {
+      "id": "fishing_result",
+      "label": "Fishing result",
+      "description": "Result returned by the fishing scene."
+    },
+    {
+      "id": "door_check",
+      "label": "Force the door",
+      "description": "Result of the strength check."
+    },
+    {
+      "id": "talks",
+      "label": "Times talked to the child"
+    },
+    {
+      "id": "battle_outcome",
+      "label": "Result of the last battle"
+    }
+  ]
+}

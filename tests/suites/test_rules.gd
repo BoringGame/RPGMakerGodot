@@ -123,7 +123,7 @@ func test_hit_and_apply_action() -> void:
 	var miss := rules.apply_action(hero, slime, {"kind": "skill", "skill": "never_hits"})
 	assert_false(miss.hit)
 	assert_eq(slime.get_resource("hp"), 40)
-	assert_true(miss.text.contains("落空"))
+	assert_true(miss.text.contains("落空"), miss.text)
 	var hits := 0
 	for i in 100:
 		if rules.hit_check(hero, slime, {"kind": "attack"}).hit:

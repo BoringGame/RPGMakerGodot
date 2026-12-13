@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "bats",
+      "name": "蝙蝠 x2"
+    },
+    {
+      "id": "goblin_boss",
+      "name": "哥布林史莱姆",
+      "pages": [
+        {
+          "id": "goblin_snarls",
+          "name": "哥布林低吼",
+          "commands": [
+            {
+              "type": "show_text",
+              "face": null,
+              "text": "哥布林发出低吼！"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "slimes",
+      "name": "史莱姆 x2"
+    }
+  ]
+}

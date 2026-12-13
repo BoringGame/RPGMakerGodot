@@ -92,13 +92,17 @@
 					"id": "shield",
 					"kind": "armor",
 					"name": "盾牌",
-					"armor_types": ["shield"]
+					"armor_types": [
+						"shield"
+					]
 				},
 				{
 					"id": "body",
 					"kind": "armor",
 					"name": "身体",
-					"armor_types": ["light"]
+					"armor_types": [
+						"light"
+					]
 				},
 				{
 					"id": "accessory",
@@ -109,5 +113,7 @@
 			]
 		}
 	],
-	"retired_ids": ["type_6"]
+	"retired_ids": [
+		"type_6"
+	]
 }

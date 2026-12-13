@@ -1,0 +1,14 @@
+{
+  "records": [
+    {
+      "id": "leather_armor",
+      "name": "Leather Armor",
+      "description": "Tough cured leather armor."
+    },
+    {
+      "id": "wooden_shield",
+      "name": "Wooden Shield",
+      "description": "A round shield made of oak planks."
+    }
+  ]
+}

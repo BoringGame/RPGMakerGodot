@@ -33,7 +33,8 @@ static func destination_error(folder: String, game_name: String) -> String:
 
 
 ## Returns {error, messages, folder}. A project.godot is written only after the kit and data exist.
-static func create(folder: String, game_name: String, style := "rm2k") -> Dictionary:
+## `locale` is the new project's interface language (RPGI18n.locales()); empty means the default.
+static func create(folder: String, game_name: String, style := "rm2k", locale := "") -> Dictionary:
 	var message := destination_error(folder, game_name)
 	if message != "":
 		return {"error": ERR_INVALID_PARAMETER, "messages": [message], "folder": folder}
@@ -55,7 +56,7 @@ static func create(folder: String, game_name: String, style := "rm2k") -> Dictio
 			if err != OK:
 				return _failed(result, err, RPGI18n.TF("Cannot copy %s.", [file]))
 	var root := target.path_join("rpg")
-	var made := RPGProjectTemplate.create(root, game_name.strip_edges(), target.path_join("extensions"), style)
+	var made := RPGProjectTemplate.create(root, game_name.strip_edges(), target.path_join("extensions"), style, locale)
 	if made.error != OK:
 		return _failed(result, made.error, " ".join(PackedStringArray(made.messages)))
 	result.messages.append_array(made.messages)

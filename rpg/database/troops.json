@@ -9,12 +9,18 @@
 			"custom": {},
 			"members": [
 				{
-					"position": [130, 110],
+					"position": [
+						130,
+						110
+					],
 					"enemy": "bat",
 					"hidden": false
 				},
 				{
-					"position": [190, 120],
+					"position": [
+						190,
+						120
+					],
 					"enemy": "bat",
 					"hidden": false
 				}
@@ -29,17 +35,26 @@
 			"custom": {},
 			"members": [
 				{
-					"position": [160, 130],
+					"position": [
+						160,
+						130
+					],
 					"enemy": "goblin",
 					"hidden": false
 				},
 				{
-					"position": [90, 160],
+					"position": [
+						90,
+						160
+					],
 					"enemy": "slime",
 					"hidden": false
 				},
 				{
-					"position": [230, 160],
+					"position": [
+						230,
+						160
+					],
 					"enemy": "slime",
 					"hidden": false
 				}
@@ -76,12 +91,18 @@
 			"custom": {},
 			"members": [
 				{
-					"position": [120, 150],
+					"position": [
+						120,
+						150
+					],
 					"enemy": "slime",
 					"hidden": false
 				},
 				{
-					"position": [200, 150],
+					"position": [
+						200,
+						150
+					],
 					"enemy": "slime",
 					"hidden": false
 				}

@@ -5,7 +5,10 @@
 		{
 			"id": "exit",
 			"name": "传送",
-			"position": [5, 9],
+			"position": [
+				5,
+				9
+			],
 			"notes": "",
 			"pages": [
 				{
@@ -22,7 +25,10 @@
 							"fade": "black",
 							"to": {
 								"map": "town",
-								"position": [5, 6]
+								"position": [
+									5,
+									6
+								]
 							}
 						}
 					],
@@ -47,7 +53,10 @@
 		{
 			"id": "house_chest",
 			"name": "宝箱",
-			"position": [2, 7],
+			"position": [
+				2,
+				7
+			],
 			"notes": "",
 			"pages": [
 				{
@@ -147,7 +156,10 @@
 		{
 			"id": "bed",
 			"name": "床",
-			"position": [9, 3],
+			"position": [
+				9,
+				3
+			],
 			"notes": "",
 			"pages": [
 				{
@@ -221,7 +233,10 @@
 		{
 			"id": "mira",
 			"name": "米拉",
-			"position": [3, 5],
+			"position": [
+				3,
+				5
+			],
 			"notes": "",
 			"pages": [
 				{
@@ -301,5 +316,7 @@
 			]
 		}
 	],
-	"retired_ids": ["house_inside_treasure"]
+	"retired_ids": [
+		"house_inside_treasure"
+	]
 }

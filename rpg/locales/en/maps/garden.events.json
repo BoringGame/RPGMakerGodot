@@ -1,0 +1,59 @@
+{
+  "events": [
+    {
+      "id": "to_field_a",
+      "name": "Transfer"
+    },
+    {
+      "id": "to_field_b",
+      "name": "Transfer"
+    },
+    {
+      "id": "gardener",
+      "name": "Gardener",
+      "pages": [
+        {
+          "commands": [
+            {
+              "type": "show_text",
+              "name": "Gardener",
+              "face": {
+                "index": 3,
+                "sheet": "hero_face"
+              },
+              "text": "Mind the roses! The whole garden is one image I painted."
+            },
+            {
+              "type": "show_text",
+              "name": "Gardener",
+              "face": {
+                "index": 3,
+                "sheet": "hero_face"
+              },
+              "text": "Walk under the arch: the beam is in the foreground image, so it covers you."
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "down",
+            "index": 3,
+            "sheet": "hero"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": true
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        }
+      ]
+    }
+  ]
+}

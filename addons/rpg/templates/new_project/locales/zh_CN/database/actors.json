@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "hero",
+      "name": "亚历克斯"
+    },
+    {
+      "id": "mira",
+      "name": "米拉"
+    }
+  ]
+}

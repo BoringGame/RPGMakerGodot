@@ -143,7 +143,13 @@ func _write_new_defs() -> void:
 	if added.is_empty():
 		return
 	var path := root_dir.path_join("state.json")
-	var disk: Dictionary = RPGJson.load_or(path, {"schema_version": 1, "switches": [], "variables": []})
+	# Add to the base file the tabs edit (same Dictionary, so their lists see the new rows).
+	var disk: Dictionary = data.base_file("state.json")
+	if disk.is_empty():
+		disk["schema_version"] = 1
+		for k in ["switches", "variables"]:
+			if not (disk.get(k) is Array):
+				disk[k] = []
 	var names := PackedStringArray()
 	for pair in added:
 		if not (disk.get(pair[0]) is Array):
@@ -158,6 +164,7 @@ func _write_new_defs() -> void:
 		return
 	data.remove_meta("rpg_new_defs")
 	RPGFormBuilder.clear_dirty(data, "state.json")
+	data.adopt_base_file("state.json", disk)
 	_restamp([path])
 	for t in _record_tabs:
 		if is_instance_valid(t) and str(t.config.get("type", "")) in ["switches", "variables"]:
@@ -168,16 +175,13 @@ func _write_new_defs() -> void:
 
 func _adopt(path: String, holder: Dictionary) -> void:
 	if path == root_dir.path_join("state.json"):
-		data.state_defs = holder
-		_index_state()
+		data.adopt_base_file("state.json", holder)
 	elif path == root_dir.path_join("common_events.json"):
-		data.common_events_file = holder
-		_index_common_events()
+		data.adopt_base_file("common_events.json", holder)
 	else:
 		for type in data.db:
 			if _file_path(type) == path:
-				data.db[type].file = holder
-				_reindex(type)
+				data.adopt_base_file("database/%s.json" % type, holder)
 
 
 func _select_id(tab: RPGRecordTab, id: String) -> void:
@@ -362,21 +366,25 @@ func _add_db_tab(t: Array, fields: Array) -> void:
 	var type: String = t[0]
 	if not data.db.has(type):
 		return
-	var holder: Dictionary = data.db[type].file
+	# Every tab edits the project's own files: one table, one place for every value.
+	var rel := "database/%s.json" % type
+	var holder: Dictionary = data.base_file(rel)
 	if not (holder.get("records") is Array):
 		holder["records"] = []
-	data.db[type].records = holder.records
 	var path := _file_path(type)
 	var ref_kind: String = t[2]
 	var cfg := {
 		"type": type, "label": RPGI18n.T(t[1]), "ref_kind": ref_kind, "fields": fields, "new_id_base": ref_kind if ref_kind != "" else type.trim_suffix("s"),
 		"path": path,
-		"records": func(): return data.db[type].file.records,
-		"holder": func(): return data.db[type].file,
+		"records": func(): return holder.records,
+		"holder": func(): return holder,
+		"edited": func() -> void:
+			data.merge_db_type(type),
 		"save": func() -> Error:
-			var err := RPGJson.save_file(path, data.db[type].file)
+			var err := RPGJson.save_file(path, holder)
 			if err == OK:
-				_reindex(type)
+				# Same Dictionary stays the file (the tab keeps editing it); the merged view follows.
+				data.adopt_base_file(rel, holder)
 				if type == "types":
 					_types_saved.call_deferred()
 			return err,
@@ -399,7 +407,7 @@ func _add_db_tab(t: Array, fields: Array) -> void:
 		cfg["extra"] = func(tab: RPGRecordTab, rec: Dictionary) -> Control: return _type_entry_tools(tab, rec)
 	elif type == "terms":
 		cfg["extra"] = func(_tab, rec: Dictionary) -> Control: return _currency_note(str(rec.get("id", "")))
-		# Keep the English key; show the Chinese term text as its description.
+		# Keep the id; show its text next to it.
 		cfg["list_text"] = func(rec: Dictionary) -> String: return "%s  —  %s" % [rec.get("id", "?"), rec.get("text", "")]
 	if type == "troops":
 		cfg["form_options"] = {"battle_conditions": true}
@@ -500,15 +508,6 @@ func _currency_note(id: String) -> Control:
 	return l
 
 
-func _reindex(type: String) -> void:
-	var by_id := {}
-	for r in data.db[type].file.get("records", []):
-		if r is Dictionary and r.has("id"):
-			by_id[r.id] = r
-	data.db[type].by_id = by_id
-	data.db[type].records = data.db[type].file.get("records", [])
-
-
 func _index_state() -> void:
 	for k in ["switches", "variables"]:
 		var reg: Dictionary = data.switches if k == "switches" else data.variables
@@ -526,7 +525,7 @@ func _index_common_events() -> void:
 
 
 func _add_common_events_tab(t: Array, stats: Array, resources: Array, traits: Array, custom: Dictionary, slots: Array) -> void:
-	var holder: Dictionary = data.common_events_file
+	var holder: Dictionary = data.base_file("common_events.json")
 	if not (holder.get("common_events") is Array):
 		holder["common_events"] = []
 	var path := root_dir.path_join("common_events.json")
@@ -536,10 +535,12 @@ func _add_common_events_tab(t: Array, stats: Array, resources: Array, traits: Ar
 		"fields": RPGRecordSchemas.fields_for("common_events", stats, resources, traits, custom, slots),
 		"records": func(): return holder.common_events,
 		"holder": func(): return holder,
+		"edited": func() -> void:
+			data.merge_common_events(),
 		"save": func() -> Error:
 			var err := RPGJson.save_file(path, holder)
 			if err == OK:
-				_index_common_events()
+				data.adopt_base_file("common_events.json", holder)
 			return err,
 		"validate": func() -> Array: return _problems_for(path, "common_event"),
 	}
@@ -565,7 +566,7 @@ func _add_state_tab() -> void:
 	tc.name = RPGI18n.T("Switches and variables")
 	_tabs.add_child(tc)
 	var path := root_dir.path_join("state.json")
-	var st: Dictionary = data.state_defs
+	var st: Dictionary = data.base_file("state.json")
 	# Both tabs edit the same file (state.json): saving one writes both, so both become clean.
 	var pair_tabs: Array = []
 	for pair in [["switches", "Switches", "switch"], ["variables", "Variables", "variable"]]:
@@ -579,10 +580,12 @@ func _add_state_tab() -> void:
 			"fields": RPGRecordSchemas.fields_for(key),
 			"records": func(): return st[key],
 			"holder": func(): return st,
+			"edited": func() -> void:
+				data.merge_state(),
 			"save": func() -> Error:
 				var err := RPGJson.save_file(path, st)
 				if err == OK:
-					_index_state()
+					data.adopt_base_file("state.json", st)
 					RPGFormBuilder.clear_dirty(data, "state.json")
 				return err,
 			"validate": func() -> Array: return _problems_for(path, kind),

@@ -104,6 +104,10 @@ const BUILTIN_ANIMATIONS := ["hit", "slash", "fire", "ice", "thunder", "heal"]
 
 
 static func problem(severity: String, file: String, record: String, field: String, path: String, message: String, fix_hint := "") -> Dictionary:
+	# Messages are built at the call site, sometimes with the value already substituted; TM()
+	# matches them against the text table templates so the problems panel follows the UI language.
+	message = RPGI18n.TM(message)
+	fix_hint = RPGI18n.TM(fix_hint)
 	return {"severity": severity, "file": file, "record": record, "field": field, "path": path, "message": message, "fix_hint": fix_hint}
 
 

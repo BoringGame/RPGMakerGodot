@@ -1,0 +1,245 @@
+{
+  "events": [
+    {
+      "id": "to_town_a",
+      "name": "Transfer"
+    },
+    {
+      "id": "to_town_b",
+      "name": "Transfer"
+    },
+    {
+      "id": "field_sign",
+      "name": "Signpost",
+      "pages": [
+        {
+          "commands": [
+            {
+              "type": "show_text",
+              "text": "Greenfield\nThe tall grass to the north is where the bats roost."
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "down",
+            "index": 2,
+            "sheet": "objects"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": true,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": false
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        }
+      ]
+    },
+    {
+      "id": "goblin",
+      "name": "Goblin",
+      "pages": [
+        {
+          "commands": [
+            {
+              "type": "shake_camera",
+              "seconds": 0.4,
+              "strength": 3,
+              "wait": true
+            },
+            {
+              "type": "show_text",
+              "name": "Goblin",
+              "face": null,
+              "text": "Ha! No one gets past the goblins of Greenfield!"
+            },
+            {
+              "type": "battle",
+              "can_escape": false,
+              "can_lose": false,
+              "on_win": [
+                {
+                  "id": "goblin_defeated",
+                  "type": "set_switch",
+                  "value": "on"
+                },
+                {
+                  "type": "show_text",
+                  "face": null,
+                  "text": "The goblin drops the stolen armor and runs away!"
+                }
+              ],
+              "result": "battle_outcome",
+              "troop": "goblin_boss"
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "left",
+            "index": 5,
+            "sheet": "hero"
+          },
+          "movement": {
+            "type": "approach",
+            "frequency": 2,
+            "speed": 2
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": true
+          },
+          "priority": "same",
+          "trigger": "event_touch"
+        },
+        {
+          "commands": [],
+          "conditions": [
+            {
+              "id": "goblin_defeated",
+              "kind": "switch"
+            }
+          ],
+          "graphic": null,
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": true
+          },
+          "priority": "below",
+          "trigger": "action_button"
+        }
+      ]
+    },
+    {
+      "id": "boulder",
+      "name": "Big Pot",
+      "pages": [
+        {
+          "commands": [
+            {
+              "type": "show_text",
+              "face": null,
+              "text": "A big pot blocks part of the road. Push it aside?"
+            },
+            {
+              "type": "roll_check",
+              "actor": "leader",
+              "dc": 12,
+              "result": "door_check",
+              "stat": "str"
+            },
+            {
+              "type": "if",
+              "condition": {
+                "id": "door_check",
+                "kind": "variable",
+                "op": "==",
+                "value": true
+              },
+              "else": [
+                {
+                  "type": "show_text",
+                  "face": null,
+                  "text": "It does not budge. (Strength check: try again!)"
+                }
+              ],
+              "then": [
+                {
+                  "type": "move_route",
+                  "skip_if_blocked": true,
+                  "steps": [
+                    {
+                      "step": "up"
+                    }
+                  ],
+                  "target": "this",
+                  "wait": true
+                },
+                {
+                  "type": "show_text",
+                  "face": null,
+                  "text": "With a hard shove the pot slides aside!"
+                },
+                {
+                  "type": "set_self_switch",
+                  "switch": "A",
+                  "value": true
+                }
+              ]
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "down",
+            "index": 3,
+            "sheet": "objects"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": true,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": false
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        },
+        {
+          "commands": [
+            {
+              "type": "show_text",
+              "face": null,
+              "text": "The pot has already been moved."
+            }
+          ],
+          "conditions": [
+            {
+              "id": "A",
+              "kind": "self_switch"
+            }
+          ],
+          "graphic": {
+            "facing": "down",
+            "index": 3,
+            "sheet": "objects"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": true,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": false
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        }
+      ]
+    },
+    {
+      "id": "to_garden",
+      "name": "Transfer"
+    }
+  ]
+}

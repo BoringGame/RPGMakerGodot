@@ -1,0 +1,36 @@
+{
+  "records": [
+    {
+      "id": "knockout",
+      "name": "Death",
+      "messages": {
+        "added": "%1 has fallen!",
+        "removed": "%1 is revived!"
+      }
+    },
+    {
+      "id": "poison",
+      "name": "Poison",
+      "messages": {
+        "added": "%1 is poisoned!",
+        "removed": "%1 is no longer poisoned."
+      }
+    },
+    {
+      "id": "sleep",
+      "name": "Sleep",
+      "messages": {
+        "added": "%1 falls asleep!",
+        "removed": "%1 wakes up."
+      }
+    },
+    {
+      "id": "confusion",
+      "name": "Confusion",
+      "messages": {
+        "added": "%1 is confused!",
+        "removed": "%1 recovers from confusion."
+      }
+    }
+  ]
+}

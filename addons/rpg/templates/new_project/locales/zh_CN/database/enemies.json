@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "slime",
+      "name": "史莱姆"
+    },
+    {
+      "id": "bat",
+      "name": "蝙蝠"
+    },
+    {
+      "id": "goblin",
+      "name": "哥布林"
+    }
+  ]
+}

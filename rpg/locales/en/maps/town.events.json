@@ -1,0 +1,740 @@
+{
+  "events": [
+    {
+      "id": "elder",
+      "name": "Elder",
+      "pages": [
+        {
+          "commands": [
+            {
+              "type": "show_text",
+              "name": "Elder",
+              "face": {
+                "index": 6,
+                "sheet": "hero_face"
+              },
+              "text": "Ah, you're finally awake! Welcome to Riverside Town, \\N[hero]."
+            },
+            {
+              "type": "show_text",
+              "name": "Elder",
+              "face": {
+                "index": 6,
+                "sheet": "hero_face"
+              },
+              "text": "Goblins have shown up on the road east of town... could you go and have a look?"
+            },
+            {
+              "type": "show_text",
+              "name": "Elder",
+              "face": {
+                "index": 6,
+                "sheet": "hero_face"
+              },
+              "text": "Here, take the key to my house. Rest there whenever you need to."
+            },
+            {
+              "type": "play_sound",
+              "sound": {
+                "role": "decision"
+              }
+            },
+            {
+              "type": "change_items",
+              "amount": 1,
+              "item": "house_key",
+              "item_kind": "items",
+              "operation": "increase"
+            },
+            {
+              "type": "show_text",
+              "face": null,
+              "text": "\\C[4]Obtained the House Key!\\C[0]"
+            },
+            {
+              "type": "set_self_switch",
+              "switch": "A",
+              "value": true
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "down",
+            "index": 6,
+            "sheet": "hero"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": true
+          },
+          "priority": "same",
+          "trigger": "autorun"
+        },
+        {
+          "commands": [
+            {
+              "type": "if",
+              "condition": {
+                "id": "goblin_defeated",
+                "kind": "switch"
+              },
+              "else": [
+                {
+                  "type": "show_text",
+                  "name": "Elder",
+                  "face": {
+                    "index": 6,
+                    "sheet": "hero_face"
+                  },
+                  "text": "The goblins are on the road to the east. Buy some potions at the shop first!"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_text",
+                  "name": "Elder",
+                  "face": {
+                    "index": 6,
+                    "sheet": "hero_face"
+                  },
+                  "text": "You drove the goblins off! The whole village is grateful, \\N[hero]."
+                }
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "id": "A",
+              "kind": "self_switch"
+            }
+          ],
+          "graphic": {
+            "facing": "down",
+            "index": 6,
+            "sheet": "hero"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": true
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        }
+      ]
+    },
+    {
+      "id": "elder_door",
+      "name": "Door",
+      "pages": [
+        {
+          "commands": [
+            {
+              "type": "show_text",
+              "face": null,
+              "text": "The door is locked."
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "down",
+            "index": 0,
+            "sheet": "objects"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": false
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        },
+        {
+          "commands": [
+            {
+              "type": "play_sound",
+              "sound": {
+                "role": "door_open"
+              }
+            },
+            {
+              "type": "move_route",
+              "steps": [
+                {
+                  "turn": "left"
+                },
+                {
+                  "wait": 0.05
+                },
+                {
+                  "turn": "right"
+                },
+                {
+                  "wait": 0.05
+                },
+                {
+                  "turn": "up"
+                },
+                {
+                  "through": true
+                }
+              ],
+              "target": "this",
+              "wait": true
+            },
+            {
+              "type": "move_route",
+              "skip_if_blocked": true,
+              "steps": [
+                {
+                  "step": "forward"
+                }
+              ],
+              "target": "player",
+              "wait": true
+            },
+            {
+              "type": "transfer_player",
+              "facing": "keep",
+              "fade": "black",
+              "to": {
+                "map": "house_inside",
+                "position": [
+                  5,
+                  8
+                ]
+              }
+            }
+          ],
+          "conditions": [
+            {
+              "id": "house_key",
+              "kind": "item"
+            }
+          ],
+          "graphic": {
+            "facing": "down",
+            "index": 0,
+            "sheet": "objects"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": false
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        }
+      ]
+    },
+    {
+      "id": "garden_chest",
+      "name": "Chest",
+      "pages": [
+        {
+          "commands": [
+            {
+              "type": "play_sound",
+              "sound": {
+                "role": "chest_open"
+              }
+            },
+            {
+              "type": "move_route",
+              "steps": [
+                {
+                  "turn": "left"
+                },
+                {
+                  "wait": 0.05
+                },
+                {
+                  "turn": "right"
+                },
+                {
+                  "wait": 0.05
+                },
+                {
+                  "turn": "up"
+                }
+              ],
+              "target": "this",
+              "wait": true
+            },
+            {
+              "type": "change_items",
+              "amount": 1,
+              "item": "potion",
+              "item_kind": "items",
+              "operation": "increase"
+            },
+            {
+              "type": "show_text",
+              "text": "Found a Healing Potion!"
+            },
+            {
+              "type": "set_self_switch",
+              "switch": "A",
+              "value": true
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "down",
+            "index": 1,
+            "sheet": "objects"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": false
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        },
+        {
+          "commands": [],
+          "conditions": [
+            {
+              "id": "A",
+              "kind": "self_switch"
+            }
+          ],
+          "graphic": {
+            "facing": "up",
+            "index": 1,
+            "sheet": "objects"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": true,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": false
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        }
+      ]
+    },
+    {
+      "id": "village_sign",
+      "name": "Signpost",
+      "pages": [
+        {
+          "commands": [
+            {
+              "type": "show_text",
+              "text": "Riverside Town\nEast: the road to Greenfield.\nWest: the elder's house."
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "down",
+            "index": 2,
+            "sheet": "objects"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": true,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": false
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        }
+      ]
+    },
+    {
+      "id": "shopkeeper",
+      "name": "Shop",
+      "pages": [
+        {
+          "commands": [
+            {
+              "type": "show_text",
+              "name": "Shopkeeper",
+              "face": {
+                "index": 3,
+                "sheet": "hero_face"
+              },
+              "text": "Welcome! Take a look around."
+            },
+            {
+              "type": "shop",
+              "buy_only": false,
+              "goods": [
+                {
+                  "id": "potion",
+                  "kind": "items",
+                  "price": null
+                },
+                {
+                  "id": "hi_potion",
+                  "kind": "items",
+                  "price": null
+                },
+                {
+                  "id": "antidote",
+                  "kind": "items",
+                  "price": null
+                },
+                {
+                  "id": "iron_sword",
+                  "kind": "weapons",
+                  "price": null
+                },
+                {
+                  "id": "wooden_shield",
+                  "kind": "armors",
+                  "price": null
+                }
+              ]
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "down",
+            "index": 3,
+            "sheet": "hero"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": true
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        }
+      ]
+    },
+    {
+      "id": "innkeeper",
+      "name": "Inn",
+      "pages": [
+        {
+          "commands": [
+            {
+              "type": "call_inn",
+              "left": [
+                {
+                  "type": "show_text",
+                  "text": "Please come again."
+                }
+              ],
+              "price": 20,
+              "stayed": [
+                {
+                  "type": "show_text",
+                  "text": "Good morning! Safe travels."
+                }
+              ],
+              "style": "1"
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "down",
+            "index": 4,
+            "sheet": "hero"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": true
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        }
+      ]
+    },
+    {
+      "id": "villager",
+      "name": "Villager",
+      "pages": [
+        {
+          "commands": [
+            {
+              "type": "show_text",
+              "name": "Villager",
+              "face": {
+                "index": 2,
+                "sheet": "hero_face"
+              },
+              "text": "Nice weather today, isn't it?"
+            },
+            {
+              "type": "show_text",
+              "name": "Villager",
+              "face": {
+                "index": 2,
+                "sheet": "hero_face"
+              },
+              "text": "They say the old pond is full of fish. Go ask the fisherman!"
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "down",
+            "index": 2,
+            "sheet": "hero"
+          },
+          "movement": {
+            "type": "random",
+            "frequency": 2,
+            "speed": 2
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": true
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        }
+      ]
+    },
+    {
+      "id": "child",
+      "name": "Child",
+      "pages": [
+        {
+          "commands": [
+            {
+              "id": "talks",
+              "type": "set_variable",
+              "operation": "add",
+              "value": 1
+            },
+            {
+              "type": "if",
+              "condition": {
+                "id": "talks",
+                "kind": "variable",
+                "op": ">=",
+                "value": 3
+              },
+              "else": [
+                {
+                  "type": "show_text",
+                  "name": "Child",
+                  "face": {
+                    "index": 7,
+                    "sheet": "hero_face"
+                  },
+                  "text": "Hi! I'm practicing swordsmanship!"
+                }
+              ],
+              "then": [
+                {
+                  "type": "show_text",
+                  "name": "Child",
+                  "face": {
+                    "index": 7,
+                    "sheet": "hero_face"
+                  },
+                  "text": "You have talked to me \\V[talks] times now! Aren't you bored?"
+                },
+                {
+                  "type": "show_balloon",
+                  "balloon": "music",
+                  "target": "this"
+                }
+              ]
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "down",
+            "index": 7,
+            "sheet": "hero"
+          },
+          "movement": {
+            "type": "random",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": true
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        }
+      ]
+    },
+    {
+      "id": "fisherman",
+      "name": "Fisherman",
+      "pages": [
+        {
+          "commands": [
+            {
+              "type": "show_text",
+              "name": "Fisherman",
+              "face": {
+                "index": 5,
+                "sheet": "hero_face"
+              },
+              "text": "Want to try fishing? Press OK when the bobber is in the green zone."
+            },
+            {
+              "type": "show_choices",
+              "choices": [
+                {
+                  "label": "Let's fish!",
+                  "then": [
+                    {
+                      "type": "run_scene",
+                      "args": {
+                        "rounds": 3,
+                        "speed": 1
+                      },
+                      "on_cancel": [
+                        {
+                          "type": "show_text",
+                          "name": "Fisherman",
+                          "face": {
+                            "index": 5,
+                            "sheet": "hero_face"
+                          },
+                          "text": "Come back any time."
+                        }
+                      ],
+                      "result": "fish_caught",
+                      "scene": "res://scenes/fishing/fishing.tscn"
+                    },
+                    {
+                      "type": "if",
+                      "condition": {
+                        "id": "fish_caught",
+                        "kind": "variable",
+                        "op": ">=",
+                        "value": 2
+                      },
+                      "else": [
+                        {
+                          "type": "show_text",
+                          "name": "Fisherman",
+                          "face": {
+                            "index": 5,
+                            "sheet": "hero_face"
+                          },
+                          "text": "You only caught \\V[fish_caught]. Keep practicing!"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "show_text",
+                          "name": "Fisherman",
+                          "face": {
+                            "index": 5,
+                            "sheet": "hero_face"
+                          },
+                          "text": "You caught \\V[fish_caught] fish! These are for you, nice work."
+                        },
+                        {
+                          "type": "change_items",
+                          "amount": 1,
+                          "item": "hi_potion",
+                          "item_kind": "items",
+                          "operation": "increase"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Not now",
+                  "then": []
+                }
+              ]
+            }
+          ],
+          "conditions": [],
+          "graphic": {
+            "facing": "left",
+            "index": 5,
+            "sheet": "hero"
+          },
+          "movement": {
+            "type": "fixed",
+            "frequency": 3,
+            "speed": 3
+          },
+          "options": {
+            "direction_fix": false,
+            "step_anim": false,
+            "through": false,
+            "walk_anim": true
+          },
+          "priority": "same",
+          "trigger": "action_button"
+        }
+      ]
+    },
+    {
+      "id": "to_field_a",
+      "name": "Transfer"
+    },
+    {
+      "id": "to_field_b",
+      "name": "Transfer"
+    }
+  ]
+}

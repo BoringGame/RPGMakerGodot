@@ -111,6 +111,10 @@ func _load_rows() -> void:
 func _build() -> void:
 	options = load_options()
 	_load_rows()
+	_build_widgets()
+
+
+func _build_widgets() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.8)  # the title or menu windows must not show through
 	dim.size = Vector2(W, H)

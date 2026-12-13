@@ -1,29 +1,46 @@
 extends SceneTree
-## Checks the translation table and its usage. Run after editing zh_CN.source.tsv or UI text:
+## Checks the translation tables and their usage. Run after editing ui_text.tsv or UI text:
 ##   godot --headless --path . --script res://tools/check_i18n.gd
 ##
-## Reports three kinds of problem and exits non-zero for any of them:
+## Reports problems and exits non-zero for any of them:
 ##   1. a translation whose % placeholders differ from the English source;
-##   2. zh_CN.json out of sync with zh_CN.source.tsv (regenerate with tools/build_i18n.gd);
-##   3. UI-looking string literals assigned in editor/runtime code without RPGI18n.T().
+##   2. a locale table out of sync with its ui_text.tsv column (run tools/build_i18n.gd);
+##   3. a TSV language column that is not registered, or a registered table with no column;
+##   4. UI-looking string literals assigned in editor/runtime code without RPGI18n.T().
 
-const JSON_PATH := "res://addons/rpg/i18n/zh_CN.json"
-const TSV_PATH := "res://addons/rpg/i18n/zh_CN.source.tsv"
+const TSV_PATH := "res://addons/rpg/i18n/ui_text.tsv"
 const SOURCE_DIRS := ["res://addons/rpg", "res://scenes"]
 const SENTINEL := "\u0001"
 
 var _errors := 0
+var _tsv: Dictionary = {}
 
 
 func _initialize() -> void:
-	var table := _load_json()
-	if table.is_empty():
+	if not _read_tsv():
 		quit(1)
 		return
-	_check_placeholders(table)
-	_check_csv_sync(table)
+	var tables := {}
+	for code in RPGI18n.locales():
+		var path := RPGI18n.table_path(str(code))
+		if path == "":
+			continue
+		var loaded := _load_json(path)
+		if loaded.is_empty():
+			quit(1)
+			return
+		tables[str(code)] = loaded
+		_check_placeholders(loaded, str(code))
+		_check_tsv_sync(str(code), loaded)
+	_check_tsv_columns()
+	if tables.is_empty():
+		_fail("no language table is registered in locales.json")
+		quit(1)
+		return
+	var table: Dictionary = _primary_table(tables)
 	_check_direct_literals(table)
 	_check_message_sinks(table)
+	_check_message_calls(table)
 	_check_unwired_table_keys(table)
 	_check_concatenated_literals(table)
 	_check_empty_hint_wiring()
@@ -33,20 +50,82 @@ func _initialize() -> void:
 	quit(1 if _errors > 0 else 0)
 
 
+## The table the literal scans compare against: the default language, else the first one.
+func _primary_table(tables: Dictionary) -> Dictionary:
+	var d := RPGI18n.default_locale()
+	if tables.has(d):
+		return tables[d]
+	return tables.values()[0]
+
+
+## Reads ui_text.tsv once into {locale: {source: translation}} and validates its columns.
+func _read_tsv() -> bool:
+	if not FileAccess.file_exists(TSV_PATH):
+		_fail("missing " + TSV_PATH)
+		return false
+	var f := FileAccess.open(TSV_PATH, FileAccess.READ)
+	if f == null:
+		_fail("cannot open " + TSV_PATH)
+		return false
+	var header := f.get_csv_line("\t")
+	if header.size() < 2 or str(header[0]) != "source":
+		_fail("bad TSV header: %s" % str(header))
+		f.close()
+		return false
+	var codes: Array = []
+	for i in range(1, header.size()):
+		var code := str(header[i]).strip_edges()
+		if code.is_empty():
+			_fail("empty language column %d in the TSV header" % i)
+			continue
+		if not RPGI18n.has_locale(code):
+			_fail("TSV column %s is not registered in locales.json" % code)
+			continue
+		if _tsv.has(code):
+			_fail("duplicate TSV column " + code)
+			continue
+		_tsv[code] = {}
+		codes.append(code)
+	while not f.eof_reached():
+		var row := f.get_csv_line("\t")
+		if row.is_empty():
+			continue
+		var key := _unescape(str(row[0]))
+		if key.is_empty():
+			continue
+		for i in codes.size():
+			var col := i + 1
+			var value := _unescape(str(row[col])) if row.size() > col else ""
+			_tsv[codes[i]][key] = value
+	f.close()
+	if codes.is_empty():
+		_fail("the TSV has no language columns")
+		return false
+	return true
+
+
+## Every registered table needs a TSV column, otherwise regeneration silently drops it.
+func _check_tsv_columns() -> void:
+	for code in RPGI18n.locales():
+		var path := RPGI18n.table_path(str(code))
+		if path != "" and not _tsv.has(str(code)):
+			_fail("locale %s has a table but no TSV column" % code)
+
+
 func _fail(msg: String) -> void:
 	_errors += 1
 	print("FAIL ", msg)
 
 
-func _load_json() -> Dictionary:
-	if not FileAccess.file_exists(JSON_PATH):
-		_fail("missing " + JSON_PATH)
+func _load_json(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		_fail("missing " + path)
 		return {}
-	var f := FileAccess.open(JSON_PATH, FileAccess.READ)
+	var f := FileAccess.open(path, FileAccess.READ)
 	var d: Variant = JSON.parse_string(f.get_as_text())
 	f.close()
 	if not d is Dictionary:
-		_fail("not a JSON object: " + JSON_PATH)
+		_fail("not a JSON object: " + path)
 		return {}
 	return d
 
@@ -62,43 +141,30 @@ static func _placeholders(s: String) -> Array:
 	return out
 
 
-func _check_placeholders(table: Dictionary) -> void:
+func _check_placeholders(table: Dictionary, code: String) -> void:
 	for key in table:
 		var a := _placeholders(str(key))
 		var b := _placeholders(str(table[key]))
 		if a != b:
-			_fail("placeholders %s -> %s in %s" % [str(a), str(b), str(key).substr(0, 70)])
+			_fail("[%s] placeholders %s -> %s in %s" % [code, str(a), str(b), str(key).substr(0, 70)])
 
 
-## Rebuilds the table from the TSV in memory and compares it with the JSON output.
-func _check_csv_sync(table: Dictionary) -> void:
-	if not FileAccess.file_exists(TSV_PATH):
-		_fail("missing " + TSV_PATH)
+## Compares one locale's table with its TSV column (both were read above).
+func _check_tsv_sync(code: String, table: Dictionary) -> void:
+	if not _tsv.has(code):
+		_fail("no TSV column for locale " + code)
 		return
-	var f := FileAccess.open(TSV_PATH, FileAccess.READ)
-	var header := f.get_csv_line("\t")
-	if header.size() < 2 or header[0] != "source" or header[1] != "translation":
-		_fail("bad TSV header: %s" % str(header))
-	f.close()
-	var from_tsv := {}
-	f = FileAccess.open(TSV_PATH, FileAccess.READ)
-	f.get_csv_line("\t")
-	while not f.eof_reached():
-		var row := f.get_csv_line("\t")
-		if row.size() < 2 or str(row[0]).is_empty():
-			continue
-		from_tsv[_unescape(str(row[0]))] = _unescape(str(row[1]))
-	f.close()
+	var from_tsv: Dictionary = _tsv[code]
 	if from_tsv.size() != table.size():
-		_fail("TSV has %d entries, JSON has %d (run tools/build_i18n.gd)" % [from_tsv.size(), table.size()])
+		_fail("[%s] TSV has %d entries, JSON has %d (run tools/build_i18n.gd)" % [code, from_tsv.size(), table.size()])
 	for key in from_tsv:
 		if not table.has(key):
-			_fail("TSV source not in JSON: %s" % str(key).substr(0, 70))
+			_fail("[%s] TSV source not in JSON: %s" % [code, str(key).substr(0, 70)])
 		elif from_tsv[key] != table[key]:
-			_fail("TSV/JSON translation differs: %s" % str(key).substr(0, 70))
+			_fail("[%s] TSV/JSON translation differs: %s" % [code, str(key).substr(0, 70)])
 	for key in table:
 		if not from_tsv.has(key):
-			_fail("JSON source not in TSV: %s" % str(key).substr(0, 70))
+			_fail("[%s] JSON source not in TSV: %s" % [code, str(key).substr(0, 70)])
 
 
 static func _unescape(s: String) -> String:
@@ -462,6 +528,79 @@ static func _is_const_name(s: String) -> bool:
 	var re := RegEx.new()
 	re.compile("^[A-Z][A-Z0-9_]*$")
 	return re.search(s) != null
+
+
+## Every literal message handed to problem() or RPGResult.error() must be in the table:
+## both translate with TM() at runtime, so a missing row means the user still sees English.
+## Arguments built elsewhere (variables, function calls) are skipped: they are translated
+## where they are produced.
+func _check_message_calls(table: Dictionary) -> void:
+	var problem_re := RegEx.new()
+	problem_re.compile("\\bproblem\\(")
+	var error_re := RegEx.new()
+	error_re.compile("\\bRPGResult\\.error\\(")
+	for path in _gd_files("res://addons/rpg"):
+		var full := FileAccess.get_file_as_string(path)
+		_check_message_sites(path, full, problem_re, [5, 6], table)
+		_check_message_sites(path, full, error_re, [0], table)
+
+
+func _check_message_sites(path: String, full: String, re: RegEx, indices: Array, table: Dictionary) -> void:
+	for m in re.search_all(full):
+		var line_start := full.rfind("\n", m.get_start()) + 1
+		var line_end := full.find("\n", m.get_start())
+		var line := full.substr(line_start, (line_end if line_end >= 0 else full.length()) - line_start)
+		if line.contains("func "):
+			continue
+		var call := _paren_slice(full, m.get_end() - 1)
+		if call.is_empty():
+			continue
+		var args := _split_top_args(call.substr(1, call.length() - 2))
+		var line_no := full.substr(0, m.get_start()).count("\n") + 1
+		for idx in indices:
+			if idx >= args.size():
+				continue
+			var lit := _message_literal(str(args[idx]))
+			if lit == "":
+				continue
+			if not table.has(lit):
+				_fail("message missing from table at %s:%d: %s" % [path.trim_prefix("res://"), line_no, lit.substr(0, 70)])
+
+
+## The text of a string literal argument, or "" when the argument is not one (a variable,
+## a call, or a literal followed by a non-% operator such as a join).
+static func _message_literal(expr: String) -> String:
+	var e := expr.strip_edges()
+	if not e.begins_with("\""):
+		return ""
+	var out := ""
+	var i := 1
+	while i < e.length():
+		var c := e[i]
+		if c == "\\" and i + 1 < e.length():
+			var n := e[i + 1]
+			if n == "n":
+				out += "\n"
+			elif n == "t":
+				out += "\t"
+			elif n == "r":
+				out += "\r"
+			elif n == "\"":
+				out += "\""
+			elif n == "\\":
+				out += "\\"
+			else:
+				out += n
+			i += 2
+			continue
+		if c == "\"":
+			var rest := e.substr(i + 1).strip_edges()
+			if rest != "" and not rest.begins_with("%"):
+				return ""
+			return out
+		out += c
+		i += 1
+	return ""
 
 
 ## Returns the balanced parenthesis slice starting at p_open (inclusive).

@@ -1,0 +1,24 @@
+{
+  "records": [
+    {
+      "id": "potion",
+      "name": "Healing Potion",
+      "description": "Restores 50 HP."
+    },
+    {
+      "id": "hi_potion",
+      "name": "Greater Healing Potion",
+      "description": "Restores 150 HP."
+    },
+    {
+      "id": "antidote",
+      "name": "Antidote",
+      "description": "Cures poison."
+    },
+    {
+      "id": "house_key",
+      "name": "House Key",
+      "description": "Opens the house in town."
+    }
+  ]
+}

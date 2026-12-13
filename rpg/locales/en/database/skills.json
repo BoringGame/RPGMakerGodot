@@ -1,0 +1,22 @@
+{
+  "records": [
+    {
+      "id": "heal",
+      "name": "Heal",
+      "description": "Restores one ally's HP.",
+      "message": "%1 casts Heal!"
+    },
+    {
+      "id": "fire",
+      "name": "Fire",
+      "description": "Burns one enemy.",
+      "message": "%1 casts Fire!"
+    },
+    {
+      "id": "power_strike",
+      "name": "Power Strike",
+      "description": "A heavy blow to one enemy.",
+      "message": "%1 uses Power Strike!"
+    }
+  ]
+}

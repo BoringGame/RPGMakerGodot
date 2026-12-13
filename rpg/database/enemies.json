@@ -145,5 +145,7 @@
 			]
 		}
 	],
-	"retired_ids": ["enemy_4"]
+	"retired_ids": [
+		"enemy_4"
+	]
 }

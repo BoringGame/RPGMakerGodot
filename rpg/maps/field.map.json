@@ -15,7 +15,9 @@
 				"weight": 10
 			},
 			{
-				"regions": [1],
+				"regions": [
+					1
+				],
 				"troop": "bats",
 				"weight": 8
 			}

@@ -1,0 +1,12 @@
+{
+  "custom_fields": {
+    "weapons": [
+      {
+        "kind": "int",
+        "key": "fishing_power",
+        "label": "Fishing Power",
+        "default": 0
+      }
+    ]
+  }
+}

@@ -147,7 +147,7 @@ func _ready() -> void:
 
 func boot(root := "res://rpg") -> void:
 	data = RPGProjectData.open(root)
-	RPGI18n.set_language(str(data.project.get("ui_locale", "zh_CN")))
+	RPGI18n.set_language(RPGI18n.project_fallback(data.project))
 	RPGIcons.use_project(data)
 	for e in data.load_errors:
 		push_error("RPG data: %s: %s" % [e.file, e.message])

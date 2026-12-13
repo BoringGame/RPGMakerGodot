@@ -1,0 +1,14 @@
+{
+  "records": [
+    {
+      "id": "bronze_sword",
+      "name": "Bronze Sword",
+      "description": "An ordinary bronze sword."
+    },
+    {
+      "id": "iron_sword",
+      "name": "Iron Sword",
+      "description": "A sturdy iron sword."
+    }
+  ]
+}

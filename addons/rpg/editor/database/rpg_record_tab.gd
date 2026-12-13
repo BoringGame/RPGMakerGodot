@@ -406,6 +406,10 @@ func mark_dirty() -> void:
 	if get_parent() is TabContainer:
 		var tc: TabContainer = get_parent()
 		tc.set_tab_title(get_index(), str(config.get("label", name)) + " *")
+	# The tab edits the file as written; other tabs read the merged (localized) view, so it has
+	# to follow every edit — a picker must not show the name this tab just replaced.
+	if config.has("edited") and (config.edited as Callable).is_valid():
+		(config.edited as Callable).call()
 
 
 ## Marks the tab saved without writing (another tab wrote the same file).

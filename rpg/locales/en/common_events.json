@@ -1,0 +1,12 @@
+{
+  "common_events": [
+    {
+      "id": "rain",
+      "name": "Rain"
+    },
+    {
+      "id": "full_heal",
+      "name": "Fully healed"
+    }
+  ]
+}

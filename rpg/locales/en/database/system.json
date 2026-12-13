@@ -1,0 +1,16 @@
+{
+  "system": {
+    "currency": "Gold",
+    "vehicles": {
+      "airship": {
+        "name": "Airship"
+      },
+      "boat": {
+        "name": "Boat"
+      },
+      "ship": {
+        "name": "Ship"
+      }
+    }
+  }
+}

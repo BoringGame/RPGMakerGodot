@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "potion",
+      "name": "治疗药水",
+      "description": "恢复 50 点 HP。"
+    },
+    {
+      "id": "hi_potion",
+      "name": "高级治疗药水",
+      "description": "恢复 150 点 HP。"
+    },
+    {
+      "id": "antidote",
+      "name": "解毒剂",
+      "description": "解除中毒。"
+    },
+    {
+      "id": "house_key",
+      "name": "房屋钥匙",
+      "description": "打开镇上的房屋。"
+    }
+  ]
+}

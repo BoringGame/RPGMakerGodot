@@ -1,0 +1,94 @@
+{
+  "records": [
+    {
+      "id": "elements",
+      "name": "Element",
+      "entries": [
+        {
+          "id": "fire",
+          "name": "Fire"
+        },
+        {
+          "id": "ice",
+          "name": "Ice"
+        },
+        {
+          "id": "physical",
+          "name": "Physical"
+        }
+      ]
+    },
+    {
+      "id": "skill_types",
+      "name": "Skill Type",
+      "entries": [
+        {
+          "id": "magic",
+          "name": "Magic"
+        },
+        {
+          "id": "special",
+          "name": "Special"
+        }
+      ]
+    },
+    {
+      "id": "weapon_types",
+      "name": "Weapon Type",
+      "entries": [
+        {
+          "id": "sword",
+          "name": "Sword"
+        },
+        {
+          "id": "staff",
+          "name": "Staff"
+        },
+        {
+          "id": "bow",
+          "name": "Bow"
+        }
+      ]
+    },
+    {
+      "id": "armor_types",
+      "name": "Armor Type",
+      "entries": [
+        {
+          "id": "light",
+          "name": "Light Armor"
+        },
+        {
+          "id": "shield",
+          "name": "Shield"
+        },
+        {
+          "id": "heavy",
+          "name": "Heavy Armor"
+        }
+      ]
+    },
+    {
+      "id": "equip_slots",
+      "name": "Equip Slot",
+      "entries": [
+        {
+          "id": "weapon",
+          "name": "Weapon"
+        },
+        {
+          "id": "shield",
+          "name": "Shield"
+        },
+        {
+          "id": "body",
+          "name": "Body"
+        },
+        {
+          "id": "accessory",
+          "name": "Accessory"
+        }
+      ]
+    }
+  ]
+}

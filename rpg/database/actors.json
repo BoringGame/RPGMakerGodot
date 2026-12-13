@@ -50,5 +50,7 @@
 			"traits": []
 		}
 	],
-	"retired_ids": ["hero_2"]
+	"retired_ids": [
+		"hero_2"
+	]
 }

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "town",
+      "name": "城市和田野",
+      "notes": "初始图块集（CC0，由 tools/generate_starter_assets.gd 生成）。"
+    }
+  ]
+}

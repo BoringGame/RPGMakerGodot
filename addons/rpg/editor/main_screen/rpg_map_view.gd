@@ -103,7 +103,7 @@ func open_map(p_data: RPGProjectData, id: String) -> void:
 	close_map()
 	map_id = id
 	tile_size = data.tile_size()
-	props = data.map_props(id).duplicate(true)
+	props = data.map_props_base(id).duplicate(true)
 	map_size = Vector2i(int(props.get("width", 20)), int(props.get("height", 15)))
 	map_node = RPGMapFiles.load_map(data, id)
 	world.add_child(map_node)
@@ -146,7 +146,7 @@ func set_foreground_view(v: String) -> void:
 func refresh_images(fresh := false) -> void:
 	if map_node == null:
 		return
-	props = data.map_props(map_id).duplicate(true)
+	props = data.map_props_base(map_id).duplicate(true)
 	map_node.setup_images(data, props, tile_size, fresh)
 	apply_foreground_view()
 	overlay.queue_redraw()

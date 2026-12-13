@@ -1,7 +1,7 @@
 {
 	"schema_version": 1,
 	"system": {
-		"currency": "金币",
+		"currency": "Gold",
 		"default_battle_scene": "res://addons/rpg/runtime/ui/battle/battle_scene.gd",
 		"music": {
 			"battle": "battle",
@@ -24,7 +24,7 @@
 		"starting_party": [
 			"hero"
 		],
-		"title": "示例任务",
+		"title": "My Game",
 		"window_skin": "system"
 	}
 }

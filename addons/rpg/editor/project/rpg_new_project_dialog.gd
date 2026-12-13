@@ -8,6 +8,7 @@ signal project_created(folder: String, open_editor: bool)
 var name_edit: LineEdit
 var folder_edit: LineEdit
 var style_pick: OptionButton
+var locale_pick: OptionButton
 var open_check: CheckBox
 var message: Label
 var folder_picker: FileDialog
@@ -55,6 +56,16 @@ func _init() -> void:
 		style_pick.add_item(RPGI18n.TF("%s (%d×%d)", [style.name, style.screen.x, style.screen.y]))
 		style_pick.set_item_metadata(style_pick.item_count - 1, key)
 	box.add_child(style_pick)
+	_label(box, RPGI18n.T("Game language"))
+	locale_pick = OptionButton.new()
+	locale_pick.tooltip_text = RPGI18n.T("The starter data (names, terms, the first map) uses this language. The editor interface follows Godot's own language setting.")
+	var default_code := RPGI18n.default_locale()
+	for code in RPGI18n.locales():
+		locale_pick.add_item(RPGI18n.locale_name(str(code)))
+		locale_pick.set_item_metadata(locale_pick.item_count - 1, str(code))
+		if str(code) == default_code:
+			locale_pick.select(locale_pick.item_count - 1)
+	box.add_child(locale_pick)
 	open_check = CheckBox.new()
 	open_check.text = RPGI18n.T("Open the new project in another editor window")
 	open_check.button_pressed = true
@@ -86,7 +97,7 @@ func _create() -> void:
 	if get_ok_button().disabled:
 		return
 	get_ok_button().disabled = true
-	var result := NewProject.create(folder_edit.text, name_edit.text, str(style_pick.get_selected_metadata()))
+	var result := NewProject.create(folder_edit.text, name_edit.text, str(style_pick.get_selected_metadata()), str(locale_pick.get_selected_metadata()))
 	if result.error != OK:
 		message.text = "\n".join(PackedStringArray(result.messages))
 		get_ok_button().disabled = false

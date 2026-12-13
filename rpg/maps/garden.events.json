@@ -5,7 +5,10 @@
 		{
 			"id": "to_field_a",
 			"name": "传送",
-			"position": [9, 14],
+			"position": [
+				9,
+				14
+			],
 			"notes": "",
 			"pages": [
 				{
@@ -22,7 +25,10 @@
 							"fade": "black",
 							"to": {
 								"map": "field",
-								"position": [15, 2]
+								"position": [
+									15,
+									2
+								]
 							}
 						}
 					],
@@ -47,7 +53,10 @@
 		{
 			"id": "to_field_b",
 			"name": "传送",
-			"position": [10, 14],
+			"position": [
+				10,
+				14
+			],
 			"notes": "",
 			"pages": [
 				{
@@ -64,7 +73,10 @@
 							"fade": "black",
 							"to": {
 								"map": "field",
-								"position": [15, 2]
+								"position": [
+									15,
+									2
+								]
 							}
 						}
 					],
@@ -89,7 +101,10 @@
 		{
 			"id": "gardener",
 			"name": "园丁",
-			"position": [6, 8],
+			"position": [
+				6,
+				8
+			],
 			"notes": "",
 			"pages": [
 				{
