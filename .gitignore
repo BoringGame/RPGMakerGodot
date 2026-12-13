@@ -14,6 +14,7 @@ tools/godot_path.local
 rpg/.backup/
 rpg/.schema/
 .workbuddy/
+.workbuddy-ai/
 
 # Local-only third-party MCP tooling (never committed)
 addons/godot_ai/
