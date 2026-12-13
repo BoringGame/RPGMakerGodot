@@ -263,7 +263,7 @@ func test_state_from_dict_rebinds_rules_for_restored_actors() -> void:
 	loaded.from_dict(saved.to_dict(), RPGBattler)
 	var back: RPGBattler = loaded.actor("hero")
 	assert_true(back != null, "actor restored")
-	assert_true(back.rules != null, "rule system rebound on load")
+	assert_eq(back.rules, rules, "the very rule system is rebound on load")
 	assert_eq(int(rules.effective_stat(back, "dex")), dex, "dex survives the save")
 	assert_eq(int(rules.effective_stat(back, "atk")), atk, "atk survives the save")
 	var snap := back.snapshot()
