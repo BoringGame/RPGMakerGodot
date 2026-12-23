@@ -1,6 +1,6 @@
 # rpgodot_mkr 中文文档
 
-**rpgodot_mkr**（RPG Kit）把 RPG Maker 式的工作流搬进了 **Godot 4.5**。你用自动图块（autotile）画地图，用表单搭建事件，填好数据库，按下“试玩”。对话框、菜单、商店、存档和战斗都由这套工具包提供；等你不再满足于它们时，可以把每一个都换成普通的 Godot 场景。
+**rpgodot_mkr**（RPG Kit）把 RPG Maker 式的工作流搬进了 **Godot 4.8**。你用自动图块（autotile）画地图，用表单搭建事件，填好数据库，按下“试玩”。对话框、菜单、商店、存档和战斗都由这套工具包提供；等你不再满足于它们时，可以把每一个都换成普通的 Godot 场景。
 
 ![Godot 中的地图编辑器](images/editor_rpg.png)
 

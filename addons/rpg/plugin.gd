@@ -8,18 +8,25 @@ extends EditorPlugin
 const MainScreen := preload("res://addons/rpg/editor/main_screen/rpg_main_screen.gd")
 const ExportCheck := preload("res://addons/rpg/editor/rpg_export_check.gd")
 const MidiImporter := preload("res://addons/rpg/import/midi/rpg_midi_importer.gd")
+const Screens := preload("res://addons/rpg/editor/rpg_main_screens.gd")
 const DATABASE_PLUGIN := "rpg_database"
 
 var screen: Control
 var export_check: EditorExportPlugin
 var midi_importer: EditorImportPlugin
+var _tab_on := false
 
 
 func _enter_tree() -> void:
 	screen = MainScreen.new()
 	screen.setup(self)
 	EditorInterface.get_editor_main_screen().add_child(screen)
+	Screens.register("RPG", screen)
 	screen.visible = false
+	# Godot 4.8 shows and hides the dock the screen lives in instead of calling _make_visible, and
+	# it only ever sets the screen visible, never back, so both nodes have to be watched.
+	screen.visibility_changed.connect(_on_tab_visibility)
+	screen.get_parent().visibility_changed.connect(_on_tab_visibility)
 	export_check = ExportCheck.new()
 	add_export_plugin(export_check)
 	midi_importer = MidiImporter.new()
@@ -27,6 +34,7 @@ func _enter_tree() -> void:
 	if not ProjectSettings.has_setting("autoload/RPG"):
 		add_autoload_singleton("RPG", "res://addons/rpg/runtime/rpg_service.gd")
 	_register_settings()
+	_fix_fullscreen_shortcut()
 	_enable_database.call_deferred()
 	_offer_recovery.call_deferred()
 	if OS.get_environment("RPG_EDITOR_SHOT") != "":
@@ -49,6 +57,24 @@ func _register_settings() -> void:
 		ProjectSettings.set_setting(BANK, "")
 	ProjectSettings.set_initial_value(BANK, "")
 	ProjectSettings.add_property_info({"name": BANK, "type": TYPE_STRING, "hint": PROPERTY_HINT_FILE, "hint_string": "*.sf2,*.dls"})
+
+
+## Projects made before Godot 4.8 know nothing about the engine's own Alt+Enter full screen
+## shortcut, so it is on there and cancels out the kit's (rpg_game.gd handles Alt+Enter and F4
+## itself and remembers the choice). Turn it off once per project; a later manual change stands.
+func _fix_fullscreen_shortcut() -> void:
+	const KEY := "display/window/size/enable_toggle_fullscreen_shortcut"
+	if not ProjectSettings.has_setting(KEY):
+		return  # an engine without a shortcut of its own
+	var settings := EditorInterface.get_editor_settings()
+	if str(settings.get_project_metadata("rpg_kit", "fullscreen_shortcut", "")) != "":
+		return
+	settings.set_project_metadata("rpg_kit", "fullscreen_shortcut", "checked")
+	if not bool(ProjectSettings.get_setting(KEY)):
+		return
+	ProjectSettings.set_setting(KEY, false)
+	ProjectSettings.save()
+	print("RPG Kit: Godot 4.8's own full screen shortcut is off in this project now — the game handles Alt+Enter and F4 itself.")
 
 
 ## Spec: "On startup, it detects interrupted writes ... and offers to recover from backups."
@@ -100,6 +126,11 @@ func _on_filesystem_changed() -> void:
 
 
 func _exit_tree() -> void:
+	Screens.unregister("RPG")
+	if screen != null:
+		var dock: Node = screen.get_parent()
+		if is_instance_valid(dock) and dock.visibility_changed.is_connected(_on_tab_visibility):
+			dock.visibility_changed.disconnect(_on_tab_visibility)
 	if EditorInterface.get_resource_filesystem().filesystem_changed.is_connected(_on_filesystem_changed):
 		EditorInterface.get_resource_filesystem().filesystem_changed.disconnect(_on_filesystem_changed)
 	if export_check:
@@ -118,13 +149,31 @@ func _has_main_screen() -> bool:
 	return true
 
 
+## The editor tells a plugin when its main screen is shown (4.7 calls this; 4.8 gives every main
+## screen its own dock and calls nothing, see _on_tab_visibility).
 func _make_visible(visible: bool) -> void:
 	if screen:
 		screen.visible = visible
-		# The Database tab keeps its own copy of the data; pick up what it saved.
-		if visible and screen.data != null:
-			screen.check_disk_changes.call_deferred()
-	load("res://addons/rpg/editor/rpg_maker_view.gd").shared().tab_visible("RPG", visible)
+	_tab_changed(visible)
+
+
+## The RPG tab came on screen or left it: pick up what the Database tab may have saved, and tell
+## the maker view. The callback and the signals can both fire for one change, so repeats are
+## dropped.
+func _tab_changed(on: bool) -> void:
+	if on == _tab_on:
+		return
+	_tab_on = on
+	if on and screen != null and screen.data != null:
+		screen.check_disk_changes.call_deferred()
+	load("res://addons/rpg/editor/rpg_maker_view.gd").shared().tab_visible("RPG", on)
+
+
+## Whether the screen is really on display is is_visible_in_tree(): a hidden dock keeps its child
+## visible, and a shown one flips the child first.
+func _on_tab_visibility() -> void:
+	if screen != null:
+		_tab_changed(screen.is_visible_in_tree())
 
 
 func _get_plugin_name() -> String:

@@ -12,10 +12,11 @@ const QUICK_DIALOG := "res://addons/rpg/editor/event_editor/rpg_quick_event_dial
 const QUICK_EVENTS := "res://addons/rpg/core/rpg_quick_events.gd"
 const PLAYTEST_FILE := "user://rpg_playtest.json"
 const RPGMakerView := preload("res://addons/rpg/editor/rpg_maker_view.gd")
+const Screens := preload("res://addons/rpg/editor/rpg_main_screens.gd")
 const PopupPlace := preload("res://addons/rpg/editor/rpg_popup_place.gd")
 const NewProjectDialog := preload("res://addons/rpg/editor/project/rpg_new_project_dialog.gd")
 const GAME_SCENE := "res://addons/rpg/runtime/game.tscn"
-const TOOL_TABS := ["Event search", "Sound test", "Resources", "Extensions", "Deploy"]
+const TOOL_TABS := ["Event search", "Sound test", "Resources", "Extensions", "Maintenance", "Deploy"]
 
 var plugin: EditorPlugin
 var data: RPGProjectData
@@ -166,7 +167,7 @@ func _build_ui() -> void:
 	toolbar.add_child(spacer)
 	_button("Tiles", "Tile settings: passability and flags for this map's tileset", open_tile_settings, ["TileSet"])
 	_button("", "Database (F8)", open_database, ["Object", "ResourcePreloader"], "Database")
-	_button("", "Event search, sound test, resources, extensions, deploy", func(): open_tools("Event search"), ["Tools"], "Tools")
+	_button("", "Event search, sound test, resources, extensions, maintenance, deploy", func(): open_tools("Event search"), ["Tools"], "Tools")
 	var pt := _button("Playtest", "Run the game from the title screen (F9)", func(): playtest({}), ["Play"])
 	pt.flat = false
 	_button("From here", "Playtest from a tile: click this, then click the tile to start on", playtest_from_picked_tile, ["PlayStart", "PlayScene"])
@@ -735,7 +736,7 @@ func reload_project() -> void:
 func _database_screen() -> Node:
 	if plugin == null:
 		return null
-	return EditorInterface.get_editor_main_screen().get_node_or_null("Database")
+	return Screens.screen("Database")
 
 
 ## The map that was open when the editor last closed (per project, in Godot's project metadata).
@@ -1914,7 +1915,7 @@ func open_database_record(file: String, id: String) -> void:
 	if plugin == null:
 		return
 	EditorInterface.set_main_screen_editor(RPGI18n.T("Database"))
-	var db: Node = EditorInterface.get_editor_main_screen().get_node_or_null("Database")
+	var db: Node = Screens.screen("Database")
 	if db != null and db.has_method("select_record_for_file"):
 		db.select_record_for_file(file, id)
 

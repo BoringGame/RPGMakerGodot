@@ -20,6 +20,7 @@ extends Control
 
 const FormColumn := preload("res://addons/rpg/editor/database/rpg_form_column.gd")
 const Preview := preload("res://addons/rpg/editor/database/rpg_record_preview.gd")
+const Screens := preload("res://addons/rpg/editor/rpg_main_screens.gd")
 const NO_PROJECT_TEXT := "This Godot project has no RPG project yet.\n\nCreate it on the RPG tab first (\"Create RPG project\"). This tab then shows the starter database: actors, classes, skills, items, monsters and the rest."
 
 ## Set by the plugin: called with the troop ID when "Battle test" is pressed.
@@ -804,7 +805,7 @@ func _pick_on_map(callback: Callable, current: Variant) -> void:
 			callback.call(map_id, cell)
 		EditorInterface.set_main_screen_editor(RPGI18n.T("Database"))
 	EditorInterface.set_main_screen_editor("RPG")
-	var main: Node = EditorInterface.get_editor_main_screen().get_node_or_null("RPG")
+	var main: Node = Screens.screen("RPG")
 	if main != null and main.has_method("pick_location"):
 		main.pick_location(back, current)
 
@@ -1054,7 +1055,7 @@ func go_to_problem(p: Dictionary) -> void:
 		if plugin == null:
 			return
 		EditorInterface.set_main_screen_editor("RPG")
-		var main: Node = EditorInterface.get_editor_main_screen().get_node_or_null("RPG")
+		var main: Node = Screens.screen("RPG")
 		if main != null and main.has_method("open_map"):
 			main.open_map(loc.map)
 			main._select_mode("event")

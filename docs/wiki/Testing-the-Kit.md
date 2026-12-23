@@ -4,7 +4,7 @@
 
 ## 运行测试
 
-把 `GODOT` 指向你的 Godot 4.5 **控制台版**可执行文件，或把它的路径单独一行写进 `tools/godot_path.local`（已被 git 忽略）。然后：
+把 `GODOT` 指向你的 Godot 4.8 **控制台版**可执行文件，或把它的路径单独一行写进 `tools/godot_path.local`（已被 git 忽略）。然后：
 
 ```bash
 bash tools/t.sh

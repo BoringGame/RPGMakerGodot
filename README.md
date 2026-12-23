@@ -1,6 +1,6 @@
 # RPG Kit（暂定名）
 
-在 **Godot 4.5** 里复刻 RPG Maker 式的工作流，依据 `Godot as RPG Maker Design Spec.md` 构建：
+在 **Godot 4.8** 里复刻 RPG Maker 式的工作流，依据 `Godot as RPG Maker Design Spec.md` 构建：
 
 - 自动图块地图绘制，或者用一张整图做成的 [图片底图地图](docs/wiki/Image-Backed-Maps.md)：在图上手绘通行度，并留出可以走到其后方的前景
 - 用表单和快速事件模板搭建的事件
@@ -32,7 +32,7 @@
 
 ## 环境要求
 
-- Godot **4.7.2**（标准版或 .NET 版均可；本插件是纯 GDScript）。更早的版本面向 4.5.1，插件本身仍支持 4.5 以上；当前工程在 4.7.2 稳定版上验证过。测试运行器用到了 4.5 引入的 `Logger` API。
+- Godot **4.8**（标准版或 .NET 版均可；本插件是纯 GDScript）。更早的版本面向 4.5.1，插件本身仍支持 4.5 以上；当前工程在 4.8 稳定版上验证过。测试运行器用到了 4.5 引入的 `Logger` API。
 - 没有其他依赖。`assets/starter/` 里的初始美术和音效由 `tools/generate_starter_assets.gd` 生成，并已捐献到公有领域（CC0）。
 - 初始图标（物品、武器、防具、技能、状态、属性）由 `tools/generate_icons.gd` 生成，同样是 CC0：是我们自己画的像素图，不是 RPG Maker 的图标。数据库记录用 **图标** 字段来选（图标表按格选取，可按名字搜索）。菜单、商店、战斗列表和 `\I[n]` 文本代码都会绘制它们。*系统 > 图标表* 可以换用另一张 IconSet 风格的图标表；关掉 *系统 > 显示图标* 就回到没有图标的旧样式。
 

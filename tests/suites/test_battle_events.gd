@@ -103,13 +103,19 @@ func _finish(scene, out: Dictionary) -> void:
 		return
 	scene.auto = true
 	env.rpg.ui.auto_advance = true
-	var end := Time.get_ticks_msec() + 20000
+	# The scene's own Run Scene timeout is 60 real seconds (_run_battle). Waiting must not give up
+	# first: a loaded machine would then read as "the battle did not finish" instead of the
+	# timeout the scene reports, and the wait would be the thing that failed.
+	var end := Time.get_ticks_msec() + 45000
 	while not out.has("r") and Time.get_ticks_msec() < end:
 		if is_instance_valid(scene) and scene.phase != "":
 			if scene.phase == "party":
 				scene.cmd_list.select(0)
 			scene.handle_action("ok")
 		await tree.process_frame
+	if not out.has("r"):
+		fail("the battle is still on screen after 45 s, before the scene's own 60 s timeout")
+		return
 	assert_eq(out.get("r", {}).get("status", ""), "finished", "the battle ends")
 
 

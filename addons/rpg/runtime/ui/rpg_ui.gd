@@ -388,7 +388,9 @@ func run_contract_scene(path: String, args: Dictionary, context: Variant, token:
 	var sigs: Array = [node.finished, node.cancelled, token.cancelled]
 	var timer: SceneTreeTimer = null
 	if timeout > 0.0:
-		timer = get_tree().create_timer(timeout, false)
+		# Real seconds, not game seconds: Engine.time_scale (a fast-forward, a slow motion) must
+		# not shorten or stretch the safety limit.
+		timer = get_tree().create_timer(timeout, false, false, true)
 		sigs.append(timer.timeout)
 	var freed_at := sigs.size()
 	sigs.append(node.tree_exited)

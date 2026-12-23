@@ -4,8 +4,10 @@ extends EditorPlugin
 ## the RPG Kit plugin). The screen itself lives in addons/rpg/editor/database/.
 
 const SCREEN := "res://addons/rpg/editor/database/rpg_database_screen.gd"
+const Screens := preload("res://addons/rpg/editor/rpg_main_screens.gd")
 
 var screen: Control
+var _tab_on := false
 
 
 func _enter_tree() -> void:
@@ -22,10 +24,20 @@ func _enter_tree() -> void:
 		screen.setup(self)
 	if "battle_test" in screen:
 		screen.battle_test = _battle_test
+	Screens.register("Database", screen)
 	screen.visible = false
+	# Godot 4.8 shows and hides the dock the screen lives in instead of calling _make_visible, and
+	# it only ever sets the screen visible, never back, so both nodes have to be watched.
+	screen.visibility_changed.connect(_on_tab_visibility)
+	screen.get_parent().visibility_changed.connect(_on_tab_visibility)
 
 
 func _exit_tree() -> void:
+	Screens.unregister("Database")
+	if screen != null:
+		var dock: Node = screen.get_parent()
+		if is_instance_valid(dock) and dock.visibility_changed.is_connected(_on_tab_visibility):
+			dock.visibility_changed.disconnect(_on_tab_visibility)
 	if screen:
 		screen.queue_free()
 	if ResourceLoader.exists("res://addons/rpg/editor/rpg_maker_view.gd"):
@@ -67,14 +79,32 @@ func _has_main_screen() -> bool:
 	return true
 
 
+## The editor tells a plugin when its main screen is shown (4.7 calls this; 4.8 gives every main
+## screen its own dock and calls nothing, see _on_tab_visibility).
 func _make_visible(visible: bool) -> void:
 	if screen:
 		screen.visible = visible
-		# The RPG tab keeps its own copy of the data; pick up what it saved.
-		if visible and screen.has_method("check_disk_changes"):
-			screen.check_disk_changes.call_deferred()
+	_tab_changed(visible)
+
+
+## The Database tab came on screen or left it: pick up what the RPG tab may have saved, and tell
+## the maker view. The callback and the signals can both fire for one change, so repeats are
+## dropped.
+func _tab_changed(on: bool) -> void:
+	if on == _tab_on:
+		return
+	_tab_on = on
+	if on and screen != null and screen.has_method("check_disk_changes"):
+		screen.check_disk_changes.call_deferred()
 	if ResourceLoader.exists("res://addons/rpg/editor/rpg_maker_view.gd"):
-		load("res://addons/rpg/editor/rpg_maker_view.gd").shared().tab_visible("Database", visible)
+		load("res://addons/rpg/editor/rpg_maker_view.gd").shared().tab_visible("Database", on)
+
+
+## Whether the screen is really on display is is_visible_in_tree(): a hidden dock keeps its child
+## visible, and a shown one flips the child first.
+func _on_tab_visibility() -> void:
+	if screen != null:
+		_tab_changed(screen.is_visible_in_tree())
 
 
 func _get_plugin_name() -> String:

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs the headless tests and prints a compact report; exits non-zero when a test fails.
-# Usage: tools/t.sh [suite]      (set GODOT to your Godot 4.5 console executable)
+# Usage: tools/t.sh [suite]      (set GODOT to your Godot 4.8 console executable)
 # A local Godot path can live in tools/godot_path.local (one line; git-ignored).
 LOCAL_GODOT=""
 [ -f "$(dirname "$0")/godot_path.local" ] && LOCAL_GODOT="$(head -n1 "$(dirname "$0")/godot_path.local" | tr -d '\r')"

@@ -4,6 +4,8 @@ extends RefCounted
 ## of every screen and dialog into a folder, then quits. Started by plugin.gd when the
 ## RPG_EDITOR_SHOT environment variable names that folder.
 
+const Screens := preload("res://addons/rpg/editor/rpg_main_screens.gd")
+
 var plugin: EditorPlugin
 var screen: Node
 var folder := ""
@@ -68,7 +70,7 @@ func run(p_plugin: EditorPlugin, p_screen: Node, p_folder: String) -> void:
 		_shot(qd, "editor_real_quick_event")
 		_close(qd)
 	# Tools window tabs.
-	for tab in ["Event search", "Sound test", "Resources", "Extensions", "Deploy"]:
+	for tab in ["Event search", "Sound test", "Resources", "Extensions", "Maintenance", "Deploy"]:
 		before = _windows(screen)
 		screen.open_tools(tab)
 		await _wait(1.0)
@@ -78,7 +80,7 @@ func run(p_plugin: EditorPlugin, p_screen: Node, p_folder: String) -> void:
 	# Database tabs.
 	EditorInterface.set_main_screen_editor(RPGI18n.T("Database"))
 	await _wait(0.8)
-	var db: Node = EditorInterface.get_editor_main_screen().get_node_or_null("Database")
+	var db: Node = Screens.screen("Database")
 	if db != null and "_tabs" in db:
 		for i in db._tabs.get_tab_count():
 			var t: String = db._tabs.get_tab_title(i)

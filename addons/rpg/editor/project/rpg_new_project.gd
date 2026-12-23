@@ -114,7 +114,7 @@ static func _config(game_name: String, screen: Vector2i) -> ConfigFile:
 	config.set_value("", "config_version", 5)
 	config.set_value("application", "config/name", game_name)
 	config.set_value("application", "run/main_scene", "res://addons/rpg/runtime/game.tscn")
-	config.set_value("application", "config/features", PackedStringArray(["4.5", "GL Compatibility"]))
+	config.set_value("application", "config/features", PackedStringArray([_engine_feature(), "GL Compatibility"]))
 	config.set_value("autoload", "RPG", "*res://addons/rpg/runtime/rpg_service.gd")
 	config.set_value("editor_plugins", "enabled", PackedStringArray(["res://addons/rpg/plugin.cfg", "res://addons/rpg_database/plugin.cfg"]))
 	config.set_value("display", "window/size/viewport_width", screen.x)
@@ -124,9 +124,19 @@ static func _config(game_name: String, screen: Vector2i) -> ConfigFile:
 	config.set_value("display", "window/size/window_height_override", screen.y * scale)
 	config.set_value("display", "window/stretch/mode", "canvas_items")
 	config.set_value("display", "window/stretch/scale_mode", "fractional")
+	# The game owns Alt+Enter and F4 itself (rpg_game.gd: it also remembers the choice), so the
+	# engine's own full screen shortcut must stay off or the two cancel each other out.
+	config.set_value("display", "window/size/enable_toggle_fullscreen_shortcut", false)
 	config.set_value("rendering", "renderer/rendering_method", "gl_compatibility")
 	config.set_value("rendering", "renderer/rendering_method.mobile", "gl_compatibility")
 	config.set_value("rendering", "textures/canvas_textures/default_texture_filter", 0)
 	config.set_value("rendering", "2d/snap/snap_2d_transforms_to_pixel", true)
 	config.set_value("rendering", "2d/snap/snap_2d_vertices_to_pixel", true)
 	return config
+
+
+## The "major.minor" the project is stamped with in config/features: the engine that created it,
+## so Godot never offers its one-time project upgrade for a project it just made.
+static func _engine_feature() -> String:
+	var v := Engine.get_version_info()
+	return "%d.%d" % [int(v.major), int(v.minor)]

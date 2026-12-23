@@ -1,10 +1,10 @@
 # 安装
 
-你只需要两样东西：**Godot 4.5.1** 和**本工具包**。其余一概不需要：工具包是纯 GDScript 实现的，没有额外的模块、插件或程序要装。
+你只需要两样东西：**Godot 4.8** 和**本工具包**。其余一概不需要：工具包是纯 GDScript 实现的，没有额外的模块、插件或程序要装。
 
 ## 1. 获取 Godot
 
-1. 从 <https://godotengine.org/download> 下载 **4.5.1**。标准版就够用，.NET 版也可以，但工具包不使用 C#。
+1. 从 <https://godotengine.org/download> 下载 **4.8**。标准版就够用，.NET 版也可以，但工具包不使用 C#。
 2. 解压到任意位置。Godot 无需安装；`.exe`（Windows）、`.app`（macOS）或二进制文件（Linux）直接运行即可。
 
 更早版本的 Godot 未经验证。测试运行器使用了 4.5 新增的 `Logger` API。
