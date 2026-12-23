@@ -67,7 +67,8 @@ func test_tools_window_builds_and_searches() -> void:
 	assert_eq(w.tabs.get_tab_title(w.tabs.current_tab), "Event search")
 	w._search_text.text = "goblin"
 	assert_true(w.run_search().size() > 0)
-	assert_eq(w.tabs.get_tab_count(), 5)
+	assert_eq(w.tabs.get_tab_count(), 6)
+	assert_eq(w.run_clean_map_scenes().scenes.size(), 0, "a clean project has nothing to clean")
 	w.free()
 
 

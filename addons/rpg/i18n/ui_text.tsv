@@ -599,7 +599,7 @@ Event ID	事件 ID
 Event error: 	事件错误：
 Event mode: place and edit events (F6)	事件模式：放置和编辑事件（F6）
 Event search	事件搜索
-Event search, sound test, resources, extensions, deploy	事件搜索、声音测试、资源、扩展、部署
+Event search, sound test, resources, extensions, maintenance, deploy	事件搜索、声音测试、资源、扩展、维护、部署
 Event search...	事件搜索...
 Event touch	事件接触
 Events keep running	事件继续运行
@@ -3110,3 +3110,9 @@ Update the kit.	请更新工具。
 """skip"" must be true or false."	“skip”必须是 true 或 false。
 Game language	游戏语言
 The starter data (names, terms, the first map) uses this language. The editor interface follows Godot's own language setting.	示例数据（角色名、术语、第一张地图）用这个语言。编辑器界面跟随 Godot 自己的语言设置。
+Maintenance	维护
+Clean map scenes	清理地图场景
+Rewrite map scenes that Godot's own Save filled with tile sets	重写被 Godot 自带保存写入图块集的场景
+Saving a map scene from Godot's own Save (or any editor save) writes the generated tile sets into the file, which makes it many times larger. Saving from the RPG tab never does. This cleans the project's maps and the sample maps; the painted cells stay. Close a map in the editor before cleaning it.	用 Godot 自带的保存（或任何编辑器保存）保存地图场景，会把生成的图块集写进文件，让文件大出好几倍；从 RPG 页签保存不会。这里会把工程的地图和示例地图清理一遍，画好的格子保留。清理前请先在编辑器里关掉该地图。
+Nothing to clean: no map scene carries embedded tile sets.	没有需要清理的：没有地图场景内嵌了图块集。
+Cleaned %d scene(s), %d layer(s). Close and reopen a map in the editor to see it.	已清理 %d 个场景、%d 个图层。编辑器里请关掉再打开地图才能看到。

@@ -2,7 +2,7 @@
 
 这是 `Godot as RPG Maker Design Spec.md`（修订 1.2）所描述插件的实现地图。行为以该规格为准；本文件固定代码实际使用的具体名称、路径与数据形状，好让各部分保持一致。
 
-Godot 基线：**4.5**（早期版本用 4.5.1 测试；当前项目已用 4.7.2 验证）。语言：仅 GDScript。缩进用制表符。
+Godot 基线：**4.5**（早期版本用 4.5.1 测试；当前项目已用 4.8 验证）。语言：仅 GDScript。缩进用制表符。
 
 ## 本地化契约
 
@@ -81,7 +81,7 @@ tools/                            无界面构建脚本（示例项目生成器�
 ## 以无界面模式运行 Godot
 
 ```
-GODOT="path/to/Godot_v4.7.2-stable_win64_console.exe"   # 或把路径写进 tools/godot_path.local 供 tools/t.sh 使用
+GODOT="path/to/Godot_v4.8-stable_win64_console.exe"   # 或把路径写进 tools/godot_path.local 供 tools/t.sh 使用
 "$GODOT" --headless --path . --import          # 添加带 class_name 的脚本后刷新类缓存
 "$GODOT" --headless --path . --script res://tests/run_tests.gd   # 全部套件
 "$GODOT" --headless --path . --script res://tests/run_tests.gd -- --suite=formula
@@ -122,6 +122,13 @@ GODOT="path/to/Godot_v4.7.2-stable_win64_console.exe"   # 或把路径写进 too
 并带 `@export var map_id: String`。它的图块子节点是名为
 `Layer1`、`Layer2`、`Layer3`、`Layer4` 的 `TileMapLayer`（2000/2003 配置使用 Layer1 = 下层、Layer2 = 上层），
 外加 `Regions` 与 `Shadows`。地图还可以有 `Layer1Base`，绘制在 `Layer1` 之下：它承载 VX/MV 叠加型自动图块的隐藏底层（深海下面的海、灌木下面的地面），由 `RPGAutotile` 在 `Layer1` 上绘制时写入，且不属于 `RPGMap.tile_layers`（通行性读取的是可见图层）。2000/2003 的 TileSet 有一个 source 4，存放深浅水的混合块；绘制时会把水格切换到它（TileSet 元数据 `rpg_autotile_blend`）。生成的 TileSet 带有以下**自定义数据层**：
+
+**场景里不存 TileSet。** 图块集的 TileSet 由 `RPGMap.assign_tilesets()` 在载入时生成，是缓存，所以 `RPGMapFiles.save_scene()`
+在 `pack()` 前先把每个图层的 `tile_set` 置空——插件保存的场景因此只有格子数据。用 Godot 编辑器自己的 *保存*
+（Ctrl+S / Save All Scenes，或引擎升级时对工程的一次性重存）则会把这个无路径的 TileSet 连同它的 `Image`
+一起序列化进 `.tscn`，文件会大出 20～70 倍，且载入后 `assign_tilesets()` 因为 `tile_set != null` 不再重新生成。
+出现这种情况用 *工具 > 维护 > 清理地图场景*（`RPGMapFiles.strip_project_scenes()`）修：重写工程地图与示例地图，
+格子保留、TileSet 去掉。这不是某个引擎版本的新行为，4.7 一样会这样保存。
 
 | 名称 | 类型 | 含义 |
 | --- | --- | --- |
@@ -205,6 +212,27 @@ GODOT="path/to/Godot_v4.7.2-stable_win64_console.exe"   # 或把路径写进 too
 - **能力声明。**`RPGExportCheck.capability_problems` 把战斗场景的 `CAPABILITIES` 与扩展的
   `requires_capabilities` 同规则系统的 `capabilities` 比对。它在试玩和导出之前运行。
 - **规则切换。**`RPGRuleMigration.preview` / `apply` 会先写一份备份到 `rpg/.backup/`。
+
+## 主界面页签（RPG / Database）
+
+Godot 4.8 起每个主界面页签是一个独立的 `EditorDock`。`EditorInterface.get_editor_main_screen()`
+仍可 `add_child` 注册页签，但它返回的是兼容容器、没有子节点，**按节点名找兄弟页签不再有效**。
+两个插件在 `_enter_tree` 里把自己的界面登记到 `editor/rpg_main_screens.gd`（`register` /
+`unregister`，放在 `Engine` 元数据里，按 id `"RPG"` / `"Database"` 取），跨页签跳转一律走
+`Screens.screen("RPG")` / `Screens.screen("Database")`，并处理它返回 `null` 的情况（配套插件
+可能没启用，或已经退出）。切页签仍用 `EditorInterface.set_main_screen_editor(...)`。
+
+页签出现/离开也不能再只靠 `_make_visible`：4.8 显示页签时直接把界面设成可见（但不设回去），
+也不再回调插件。所以两个插件另外监听界面本身和它所在 `EditorDock` 的 `visibility_changed`，
+用 `screen.is_visible_in_tree()` 判断是否真的在屏幕上，两边统一进 `_tab_changed(on)`（重复的
+同值调用直接丢弃）。`_make_visible` 保留给 4.7。制造者视图和"切回本页签时重新读盘"都挂在这条
+路径上。
+
+工程设置里有一条是 4.8 必须显式关掉的：`display/window/size/enable_toggle_fullscreen_shortcut`
+为 `false`。4.8 默认打开引擎自带的 Alt+Enter 全屏，它和 `rpg_game.gd` 自己处理的 Alt+Enter / F4
+（还要把选择写进选项存档）会互相抵消，按下去窗口不动。新建工程由 `RPGNewProject._config` 写入
+这一条，`config/features` 也按创建时的引擎版本写（`Engine.get_version_info()`），否则 4.8 打开
+新工程还会再提供一次工程升级。
 
 ## 运行时指令契约
 

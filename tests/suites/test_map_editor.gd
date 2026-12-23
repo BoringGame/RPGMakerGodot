@@ -664,3 +664,53 @@ func test_deep_water_blend_in_the_editor() -> void:
 	view._end_stroke("Fill")
 	assert_eq(RPGAutotile.group_of(l1, Vector2i(5, 5)), RPGChipset2k.group_keys().find("terrain_0"), "the fill covers the blended water cell")
 	assert_eq(RPGAutotile.group_of(l1, Vector2i(4, 4)), RPGChipset2k.group_keys().find("water_c"), "and stops at deep water")
+
+
+# --- editor saves: embedded tile sets ------------------------------------------------------------
+
+## A generated TileSet has no path, so the editor writes it into the scene together with its image.
+func _runtime_tileset() -> TileSet:
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(16, 16)
+	var src := TileSetAtlasSource.new()
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	img.fill(Color.RED)
+	src.texture = ImageTexture.create_from_image(img)
+	src.texture_region_size = Vector2i(16, 16)
+	src.create_tile(Vector2i.ZERO)
+	ts.add_source(src, 0)
+	return ts
+
+
+func test_strip_embedded_tilesets() -> void:
+	var clean := ROOT + "/maps/meadow.tscn"
+	assert_false(RPGMapFiles.has_embedded_tilesets(clean), "a save through save_scene() carries no tile set")
+	var before := FileAccess.get_file_as_string(clean)
+	assert_eq(RPGMapFiles.strip_embedded_tilesets(clean), 0, "nothing to clean")
+	assert_eq(FileAccess.get_file_as_string(clean), before, "a clean scene is left untouched")
+
+	# What the editor's own Save writes: the layer's generated tile set, image and all, inline.
+	var node := RPGMapFiles.new_map_node("meadow")
+	var layer := node.get_node("Layer1") as TileMapLayer
+	layer.tile_set = _runtime_tileset()
+	layer.set_cell(Vector2i(1, 1), 0, Vector2i.ZERO)
+	var packed := PackedScene.new()
+	assert_eq(packed.pack(node), OK)
+	var dirty := ROOT + "/maps/editor_save.tscn"
+	assert_eq(ResourceSaver.save(packed, dirty), OK)
+	node.free()
+	assert_true(RPGMapFiles.has_embedded_tilesets(dirty), "an editor save embeds the tile set")
+
+	assert_eq(RPGMapFiles.strip_embedded_tilesets(dirty), 1, "one layer cleaned")
+	assert_false(RPGMapFiles.has_embedded_tilesets(dirty), "the tile set is gone")
+	var reloaded: Node = (ResourceLoader.load(dirty, "", ResourceLoader.CACHE_MODE_REPLACE) as PackedScene).instantiate()
+	var kept := reloaded.get_node("Layer1") as TileMapLayer
+	assert_true(kept.tile_set == null, "the layer has no tile set again")
+	assert_eq(kept.get_used_cells(), [Vector2i(1, 1)], "the painted cells stay")
+	reloaded.free()
+
+
+func test_scene_paths_cover_samples() -> void:
+	var paths := RPGMapFiles.scene_paths(data)
+	assert_true(paths.has(ROOT + "/maps/meadow.tscn"), "the project's own maps")
+	assert_true(paths.has(RPGMapFiles.SAMPLE_MAPS_DIR + "/town.tscn"), "and the addon's sample maps")

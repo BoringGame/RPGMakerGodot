@@ -64,6 +64,7 @@ var _ext_note: Label
 var _ext_settings_box: VBoxContainer
 var _ext_settings_form: RPGFormBuilder
 var _ext_settings_id := ""
+var _maintenance_result: Label
 var _build_started := 0
 var _build_started_unix := 0
 var _build_out := ""
@@ -90,6 +91,7 @@ func setup(p_data: RPGProjectData, p_registry: RPGCommandRegistry) -> void:
 	_build_sound_test()
 	_build_resources()
 	_build_extensions()
+	_build_maintenance()
 	_build_deploy()
 	confirmed.connect(_close)
 	canceled.connect(_close)
@@ -1256,6 +1258,29 @@ func set_extensions(enabled_ids: Array, disabled_ids: Array) -> Error:
 	if err == OK:
 		data.project = file
 	return err
+
+
+# --- maintenance ---------------------------------------------------------------------------------
+
+func _build_maintenance() -> void:
+	var v := _page("Maintenance")
+	_note(v, RPGI18n.T("Saving a map scene from Godot's own Save (or any editor save) writes the generated tile sets into the file, which makes it many times larger. Saving from the RPG tab never does. This cleans the project's maps and the sample maps; the painted cells stay. Close a map in the editor before cleaning it."))
+	var clean := Button.new()
+	clean.text = RPGI18n.T("Clean map scenes")
+	clean.tooltip_text = RPGI18n.T("Rewrite map scenes that Godot's own Save filled with tile sets")
+	clean.pressed.connect(run_clean_map_scenes)
+	v.add_child(clean)
+	_maintenance_result = _note(v, "")
+
+
+## Runs the maintenance button; returns its result so tests can check it.
+func run_clean_map_scenes() -> Dictionary:
+	var res := RPGMapFiles.strip_project_scenes(data)
+	if res.scenes.is_empty():
+		_maintenance_result.text = RPGI18n.T("Nothing to clean: no map scene carries embedded tile sets.")
+	else:
+		_maintenance_result.text = RPGI18n.TF("Cleaned %d scene(s), %d layer(s). Close and reopen a map in the editor to see it.", [res.scenes.size(), int(res.layers)])
+	return res
 
 
 # --- deploy --------------------------------------------------------------------------------------

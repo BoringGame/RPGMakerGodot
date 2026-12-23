@@ -392,3 +392,74 @@ static func resize(data: RPGProjectData, map_node: RPGMap, w: int, h: int) -> Di
 			removed_events.append(ev.get("id", ""))
 	ev_file["events"] = kept
 	return {"removed_cells": removed_cells, "removed_events": removed_events, "events_file": ev_file}
+
+
+## Marker of an editor-saved scene: the generated TileSets are written inline, images and all.
+## TileSets made by assign_tilesets() have no path, so the editor cannot store them as a reference.
+## Any Godot version writes this when a map scene is saved from the editor instead of through
+## save_scene() (4.7 saves do it too; 4.8 just re-saves scenes once while upgrading a project).
+const EMBEDDED_IMAGE := "SubResource(\"Image"
+
+
+## True when `path` carries inline TileSet/Image sub-resources, i.e. was saved by the editor.
+static func has_embedded_tilesets(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	return FileAccess.get_file_as_string(path).contains(EMBEDDED_IMAGE)
+
+
+## Rewrites a scene without its tile layers' TileSets (the cells stay). Returns how many layers
+## were cleaned: 0 when the file was already clean or could not be rewritten.
+static func strip_embedded_tilesets(path: String) -> int:
+	if not has_embedded_tilesets(path):
+		return 0
+	var packed: PackedScene = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE)
+	if packed == null:
+		return 0
+	# Instancing does not run _ready, so nothing assigns TileSets back.
+	var node := packed.instantiate(PackedScene.GEN_EDIT_STATE_DISABLED)
+	if node == null:
+		return 0
+	var cleared := _clear_tilesets(node)
+	var err := ERR_DOES_NOT_EXIST
+	if cleared > 0:
+		err = save_scene(node, path)
+	node.free()
+	return cleared if err == OK else 0
+
+
+static func _clear_tilesets(node: Node) -> int:
+	var n := 0
+	for c in node.get_children():
+		if c is TileMapLayer and c.tile_set != null:
+			c.tile_set = null
+			n += 1
+		n += _clear_tilesets(c)
+	return n
+
+
+## Every scene the kit owns: the project's maps, then the sample maps shipped with the addon
+## (a bloated sample is copied into every new project).
+static func scene_paths(data: RPGProjectData) -> Array:
+	var out := []
+	for id in data.maps:
+		out.append(data.map_scene_path(str(id)))
+	var dir := DirAccess.open(SAMPLE_MAPS_DIR)
+	if dir != null:
+		var files := dir.get_files()
+		files.sort()
+		for f in files:
+			if f.ends_with(".tscn"):
+				out.append(SAMPLE_MAPS_DIR.path_join(f))
+	return out
+
+
+## Cleans every scene from scene_paths(). Returns {"scenes": [cleaned paths], "layers": count}.
+static func strip_project_scenes(data: RPGProjectData) -> Dictionary:
+	var out := {"scenes": [], "layers": 0}
+	for path in scene_paths(data):
+		var n := strip_embedded_tilesets(str(path))
+		if n > 0:
+			out.scenes.append(path)
+			out.layers += n
+	return out
